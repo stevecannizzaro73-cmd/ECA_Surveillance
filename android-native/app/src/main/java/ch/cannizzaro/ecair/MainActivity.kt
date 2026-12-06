@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,9 +25,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -74,7 +79,10 @@ data class ScreenState(
     val journal: List<JournalEntry> = emptyList(),
     @Transient val now: Long = SystemClock.elapsedRealtime(),
     val interrupted: Boolean = false,
-    @Transient val storageError: Boolean = false
+    val signalsMuted: Boolean = false,
+    val notificationsRequested: Boolean = false,
+    @Transient val storageError: Boolean = false,
+    @Transient val serviceRunning: Boolean = false
 )
 
 class SurveillanceViewModel(application: Application) : AndroidViewModel(application) {
@@ -96,7 +104,7 @@ class SurveillanceViewModel(application: Application) : AndroidViewModel(applica
                 return@launch
             }
             mutableReady.value = true
-            state.map { it.copy(now = 0, storageError = false) }.distinctUntilChanged().collect { snapshot ->
+            state.map { it.copy(now = 0, storageError = false, serviceRunning = false) }.distinctUntilChanged().collect { snapshot ->
                 try {
                     store.write(snapshot.copy(now = state.value.now))
                     mutable.update { it.copy(storageError = false) }
@@ -106,10 +114,13 @@ class SurveillanceViewModel(application: Application) : AndroidViewModel(applica
             }
         }
         viewModelScope.launch {
-            while (true) {
-                delay(250)
-                mutable.update { evaluate(it, SystemClock.elapsedRealtime()) }
-            }
+            state.map { screen -> screen.teams.any { it.status == Status.ACTIVE } }
+                .distinctUntilChanged().collectLatest { active ->
+                    if (active) while (true) {
+                        delay(250)
+                        mutable.update { evaluate(it, SystemClock.elapsedRealtime()) }
+                    }
+                }
         }
     }
 
@@ -118,6 +129,7 @@ class SurveillanceViewModel(application: Application) : AndroidViewModel(applica
         return if (alert == null) state.copy(now = now) else state.copy(
             now = now,
             alert = alert,
+            signalsMuted = false,
             teams = state.teams.map { team ->
                 if (team.id == alert.teamId) team.copy(triggered = team.triggered + alert.key) else team
             },
@@ -162,10 +174,20 @@ class SurveillanceViewModel(application: Application) : AndroidViewModel(applica
     }
     fun enableSound(value: Boolean) = mutable.update { it.copy(soundEnabled = value) }
     fun enableVibration(value: Boolean) = mutable.update { it.copy(vibrationEnabled = value) }
+    fun setServiceRunning(value: Boolean) = mutable.update { it.copy(serviceRunning = value) }
+    fun markNotificationsRequested() = mutable.update { it.copy(notificationsRequested = true) }
+    fun silence() = mutable.update { it.copy(signalsMuted = true) }
     fun enableFlash(value: Boolean) = mutable.update { it.copy(flashEnabled = value) }
-    fun reset() { mutable.value = ScreenState() }
+    fun reset() = mutable.update { ScreenState(notificationsRequested = it.notificationsRequested) }
     fun dismissInterruption() = mutable.update { it.copy(interrupted = false) }
     fun requireNames(value: Boolean) = mutable.update { it.copy(namesRequired = value) }
+}
+
+class ECAirApplication : Application(), ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+    val surveillance by lazy {
+        ViewModelProvider(this, ViewModelProvider.AndroidViewModelFactory.getInstance(this))[SurveillanceViewModel::class.java]
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -174,7 +196,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFFE2001A))) {
-                SurveillanceApp()
+                SurveillanceApp((application as ECAirApplication).surveillance)
             }
         }
     }
@@ -183,7 +205,7 @@ class MainActivity : ComponentActivity() {
 private val destinations = listOf("Équipes", "Surveillance", "Alertes", "Réglages")
 
 @Composable
-private fun SurveillanceApp(model: SurveillanceViewModel = viewModel()) {
+private fun SurveillanceApp(model: SurveillanceViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val ready by model.ready.collectAsStateWithLifecycle()
     if (!ready) {
@@ -210,11 +232,6 @@ private fun SurveillanceApp(model: SurveillanceViewModel = viewModel()) {
         }
     }
     val signals = remember(context) { AlertSignals(context.applicationContext) }
-    LaunchedEffect(state.alert, state.interrupted) {
-        if (!state.interrupted) state.alert?.let {
-            signals.play(it.type, state.soundEnabled, state.vibrationEnabled, state.flashEnabled)
-        }
-    }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     Scaffold(
@@ -229,6 +246,9 @@ private fun SurveillanceApp(model: SurveillanceViewModel = viewModel()) {
                 Column {
                     Text("ECAir", style = MaterialTheme.typography.headlineSmall)
                     Text("Surveillance ARI — suivi des porteurs")
+                    if (state.teams.any { it.status == Status.ACTIVE } && !state.serviceRunning) {
+                        Text("Surveillance en arrière-plan indisponible", color = MaterialTheme.colorScheme.error)
+                    }
                     if (state.storageError) Text("Sauvegarde locale indisponible", color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -302,8 +322,17 @@ private fun SurveillanceApp(model: SurveillanceViewModel = viewModel()) {
             }
             composable("tab3") {
                 var confirmReset by rememberSaveable { mutableStateOf(false) }
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text("Réglages surveillance ARI", style = MaterialTheme.typography.titleLarge)
+                    Text("Les notifications permettent de retrouver la surveillance et de couper les signaux depuis Android.")
+                    TextButton(onClick = {
+                        context.startActivity(android.content.Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                        ).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName))
+                    }) { Text("Notifications Android") }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Exiger le nom des porteurs", Modifier.weight(1f))
                         Switch(state.namesRequired, model::requireNames)
@@ -352,7 +381,8 @@ private fun SurveillanceApp(model: SurveillanceViewModel = viewModel()) {
             onDismissRequest = {},
             title = { Text(alert.teamLabel) },
             text = { Text(alert.message) },
-            confirmButton = { Button(onClick = model::acknowledge) { Text("Valider") } }
+            confirmButton = { Button(onClick = model::acknowledge) { Text("Valider") } },
+            dismissButton = { TextButton(onClick = model::silence) { Text("Couper les signaux") } }
         )
     }
 }
@@ -388,6 +418,8 @@ private fun TeamsScreen(state: ScreenState, model: SurveillanceViewModel) {
 
 @Composable
 private fun TeamCard(team: Team, state: ScreenState, model: SurveillanceViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Field("Nom équipe", team.label) { value -> model.editTeam(team.id) { it.copy(label = value) } }
@@ -407,6 +439,17 @@ private fun TeamCard(team: Team, state: ScreenState, model: SurveillanceViewMode
                     onClick = {
                         val now = SystemClock.elapsedRealtime()
                         model.editTeam(team.id) { if (it.status == Status.ACTIVE) it.pause(now) else it.start(now) }
+                        if (team.status != Status.ACTIVE) {
+                            SurveillanceService.start(context)
+                            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                                android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                                !state.notificationsRequested
+                            ) {
+                                model.markNotificationsRequested()
+                                askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        }
                     }
                 ) {
                     Text(when (team.status) {

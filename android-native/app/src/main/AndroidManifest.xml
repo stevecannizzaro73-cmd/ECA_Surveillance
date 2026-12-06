@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE"/>
-    <application android:allowBackup="false" android:label="ECAir"
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <application android:name=".ECAirApplication" android:allowBackup="false" android:label="ECAir"
         android:icon="@drawable/ecair_logo" android:theme="@style/Theme.ECAir">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -8,5 +12,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <service android:name=".SurveillanceService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started firefighter breathing-apparatus monitoring, team timers and local alerts"/>
+        </service>
     </application>
 </manifest>

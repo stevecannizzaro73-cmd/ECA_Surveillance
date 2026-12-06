@@ -16,4 +16,6 @@ L’identifiant est `ch.cannizzaro.ecair`. Si une version Capacitor portant cet 
 
 Dans Android Studio, ouvre **Build → Generate Signed Bundle / APK**, choisis **Android App Bundle** pour Google Play ou **APK** pour une installation directe, puis sélectionne **release**. Crée ou sélectionne le magasin de clés sur ta machine. Conserve ce fichier, les mots de passe et une sauvegarde chiffrée hors de Git. Une mise à jour exige le même identifiant, une signature compatible et un `versionCode` supérieur. Les builds non signés peuvent être générés avec `./gradlew assembleRelease bundleRelease`.
 
+Le service de premier plan est lancé depuis l’application lors du démarrage ou de la reprise. La permission de notification rend son état et son action de coupure accessibles dans le volet Android. Après un arrêt forcé ou un redémarrage, rouvre ECAir et confirme la reprise. Le type de service `specialUse` nécessite une déclaration et une validation spécifiques si le projet est soumis à Google Play.
+
 Cette version de développement nécessite encore la validation de la surveillance hors écran et des essais matériels avant un usage opérationnel.
