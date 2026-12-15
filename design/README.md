@@ -12,7 +12,7 @@ Chaque version permet d’engager en un geste, de déclencher une alarme de dém
 
 ## Système provisoire
 
-Le style s’inspire de la capture ECA Vaud fournie pour le projet. Le fond jour est blanc, les surfaces secondaires gris clair `#F2F2F2`, le texte anthracite `#161616` et l’accent rouge `#D51A28`. Arial et Helvetica utilisent les polices locales. Le mode nuit adapte les contrastes et les commandes C conservent une hauteur de 68 px. Chaque état reste identifiable par son libellé. Le triangle et le lettrage de l’en-tête forment un repère provisoire, en attente du fichier de logo autorisé.
+Le style s’inspire de la capture ECA Vaud fournie pour le projet. Le fond jour est blanc, les surfaces secondaires gris clair `#F2F2F2`, le texte anthracite `#161616` et l’accent rouge `#D51A28`. Arial et Helvetica utilisent les polices locales. Le mode nuit adapte les contrastes et les commandes C conservent une hauteur de 68 px. Chaque état reste identifiable par son libellé. Le logo intégré reprend le triangle de l’application historique, avec un contour gris, un centre rouge et la signature « Prévenir Secourir Assurer » tirée de la capture. Il s’agit d’une reconstitution pour le prototype.
 
 L’en-tête reprend la sobriété de la référence, avec un filet gris et une hiérarchie rouge et noire. La palette reste une interprétation visuelle de la capture.
 

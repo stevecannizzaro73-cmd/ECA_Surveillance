@@ -39,8 +39,10 @@ body[data-night] {
 header { border-bottom: 1px solid var(--line); background: var(--card); }
 .shell { max-width: 1380px; margin: auto; padding: 16px clamp(14px, 3.4vw, 46px); }
 .brand { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; }
-.brand-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 2rem; font-weight: 800; }
-.brand-mark::before { content: ""; width: 30px; height: 27px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.brand-logo { display: inline-grid; gap: 2px; color: var(--muted); }
+.brand-wordmark { display: flex; align-items: center; gap: 5px; font-size: 2.25rem; font-weight: 800; line-height: 1; }
+.brand-wordmark svg { display: block; width: 1.12em; height: auto; }
+.brand-signature { font-size: .75rem; line-height: 1.2; white-space: nowrap; }
 .brand p { margin: 0; font-size: .875rem; font-weight: 700; color: var(--muted); }
 .page-title { margin: 12px 0 18px; font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
 .page-title span { color: var(--accent); }
@@ -96,7 +98,15 @@ a { color: var(--accent); }
 </style>
 </head>
 <body>
-<header><div class="shell brand"><span class="brand-mark" aria-hidden="true">ECA</span><p>Prototype de formation · non validé pour la surveillance opérationnelle</p></div></header>
+<header><div class="shell brand"><div class="brand-logo">
+  <div class="brand-wordmark">
+    <svg viewBox="0 0 96 78" aria-hidden="true" focusable="false">
+      <path d="M48 6 90 72H6L48 6Z" fill="#e2001a" stroke="currentColor" stroke-width="12" stroke-linejoin="round"/>
+    </svg>
+    <span>ECA</span>
+  </div>
+  <span class="brand-signature">Prévenir Secourir Assurer</span>
+</div><p>Prototype de formation · non validé pour la surveillance opérationnelle</p></div></header>
 <main class="shell">
 <h1 class="page-title"><span>ECA</span> Surveillance</h1>
 <div class="toolbar">
