@@ -17,3 +17,9 @@ Le projet suit le versionnement sémantique :
 - configuration PWA pour installation et fonctionnement hors ligne sur Android ;
 - centralisation du numéro de version dans `package.json`.
 
+
+## Refonte — prototype 0.1
+
+- Trois variantes interactives de tableau de surveillance et vues tablette et smartphone.
+- Deux équipes initiales, ajout d’équipe, chronomètres fictifs et traitement indépendant des alarmes simulées.
+- Cahier des charges, matrice REGIS 500, analyse des risques et registre des décisions initialisés.

@@ -63,3 +63,9 @@ npm run version:major
 ```
 
 Après chaque changement de version, compléter `CHANGELOG.md`, exécuter `npm run build`, puis publier le contenu du dossier `dist/`.
+
+## Refonte ECA Surveillance
+
+Le [prototype autonome](design/index.html) présente les variantes Tableau, Deux cartes et Commandes XXL. Ouvrir le fichier dans un navigateur pour comparer les versions tablette et smartphone. Le [guide du prototype](design/README.md) décrit les essais. Ce prototype est une simulation pour revue ergonomique.
+
+Documents de départ : [cahier des charges](docs/CAHIER-DES-CHARGES.md), [matrice REGIS 500](docs/REGIS-500.md), [risques](docs/RISQUES.md), [décisions](docs/DECISIONS.md) et [roadmap](ROADMAP.md).
