@@ -12,9 +12,9 @@ Chaque version permet d’engager en un geste, de déclencher une alarme de dém
 
 ## Système provisoire
 
-Fond jour `#EEF1F5` (238, 241, 245), texte `#162332` (22, 35, 50), commande `#123650` (18, 54, 80), accent `#AE1733` (174, 23, 51), nuit `#101923` (16, 25, 35). Typographie système embarquée par l’appareil, chiffres tabulaires, espacements usuels 8/12/16 px. Cibles de 48 px et de 68 px pour les commandes C. Libellés et encadrements distinguent les états sans dépendre de la seule couleur. Le symbole typographique ECA est un emplacement provisoire.
+Le style s’inspire de la capture ECA Vaud fournie pour le projet. Le fond jour est blanc, les surfaces secondaires gris clair `#F2F2F2`, le texte anthracite `#161616` et l’accent rouge `#D51A28`. Arial et Helvetica utilisent les polices locales. Le mode nuit adapte les contrastes et les commandes C conservent une hauteur de 68 px. Chaque état reste identifiable par son libellé. Le triangle et le lettrage de l’en-tête forment un repère provisoire, en attente du fichier de logo autorisé.
 
-Le site [ECA Vaud](https://www.eca-vaud.ch/) a répondu HTTP 403. Palette, typographie et symbole sont des choix de prototype. Les boutons, pictogrammes, contrastes, espacements, logo et hiérarchie du site restent à documenter depuis une copie accessible ou une charte officielle. ECASmoke était absent du workspace et son interface reste à comparer.
+L’en-tête reprend la sobriété de la référence, avec un filet gris et une hiérarchie rouge et noire. La palette reste une interprétation visuelle de la capture.
 
 ## Scénario de test
 

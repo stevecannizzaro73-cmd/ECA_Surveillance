@@ -5,19 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECA Surveillance — Prototype</title>
 <style>
-:root{font-family:system-ui,sans-serif;color-scheme:light;--page:#eef1f5;--card:#fff;--text:#162332;--muted:#475569;--line:#cbd4df;--accent:#ae1733;--action:#123650;--action-text:#fff;--ok:#17624b;--alert:#a6112f}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text)}body[data-night]{color-scheme:dark;--page:#101923;--card:#192634;--text:#f4f7fb;--muted:#c7d2df;--line:#526274;--accent:#ff92a5;--action:#b3dafa;--action-text:#122736;--ok:#83dcc0;--alert:#ffa0ad}
-header{border-bottom:1px solid var(--line);background:var(--card)}.shell{max-width:1320px;margin:auto;padding:16px clamp(12px,3vw,36px)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--accent);border-radius:8px;color:var(--accent);font-weight:900}.brand h1{font-size:1.25rem;margin:0}.brand p{margin:3px 0 0;color:var(--accent);font-weight:700}
-button,input{font:inherit}button{min-height:48px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;cursor:pointer;font-weight:700}button.primary,button[aria-pressed=true]{background:var(--action);color:var(--action-text);border-color:var(--action)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.toolbar,.actions,.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar{justify-content:space-between;margin:14px 0}.status{position:sticky;top:0;z-index:1;background:var(--page);justify-content:space-between;padding:12px 0;font-size:.9rem;color:var(--muted)}.notice{border-left:4px solid var(--accent);background:var(--card);padding:12px;margin:0 0 12px}.viewport{margin:auto;container-type:inline-size}.viewport[data-device=phone]{max-width:390px}.viewport[data-device=tablet]{max-width:1024px}.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.team{min-width:0;border:1px solid var(--line);border-top:5px solid var(--ok);background:var(--card);border-radius:12px;padding:16px}.team[data-state=alert]{border-color:var(--alert);border-width:2px;border-top-width:5px}.team[data-state=ended]{border-top-color:var(--muted)}.team-heading{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center}.team-heading h2{margin:0;font-size:1.2rem}.state{font-weight:750;color:var(--ok)}.team[data-state=alert] .state{color:var(--alert)}.team[data-state=ended] .state{color:var(--muted)}.timer{display:block;font-variant-numeric:tabular-nums;font-size:clamp(2rem,6cqi,3.5rem);line-height:1.2;font-weight:850;margin:10px 0}.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.person{display:grid;gap:6px;min-width:0}.person input{width:100%;min-height:48px;padding:8px;border-radius:7px;background:var(--page);color:var(--text);border:1px solid var(--line)}.person span{color:var(--muted);font-size:.85rem}.team .actions button{flex:1}.teams[data-design=a]{gap:8px}.teams[data-design=a] .team{border-radius:3px;padding:10px}.teams[data-design=a] .timer{font-size:2rem}.teams[data-design=c] .team .actions button{min-height:68px}.teams[data-design=c] .timer{font-size:clamp(3rem,8cqi,5rem)}.teams[data-design=c] .people input{min-height:58px}.alert-summary{color:var(--alert);font-weight:800}.comparison{margin-top:24px}.comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.comparison article{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px}.comparison h3{margin-top:0}.comparison p{color:var(--muted)}a{color:var(--accent)}.history{margin-top:16px}.history summary{cursor:pointer;padding:14px 0;font-weight:700}.history li{padding:5px}
-@container (max-width:660px){.teams{grid-template-columns:1fr}.people{grid-template-columns:1fr 1fr}.team{padding:12px}}
-@container (min-width:980px){.teams[data-design=a]:has(.team:nth-child(3)):not(:has(.team:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.comparison-grid{grid-template-columns:1fr}.toolbar{align-items:start}.brand p{font-size:.85rem}}
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: light;
+  --page: #fff;
+  --card: #fff;
+  --soft: #f2f2f2;
+  --text: #161616;
+  --muted: #555557;
+  --line: #d8d8d9;
+  --accent: #d51a28;
+  --action: #cb1524;
+  --action-text: #fff;
+  --ok: #37624f;
+  --alert: #bd1624;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); }
+body[data-night] {
+  color-scheme: dark;
+  --page: #171717;
+  --card: #222;
+  --soft: #303030;
+  --text: #fafafa;
+  --muted: #ccc;
+  --line: #555;
+  --accent: #ff848c;
+  --action: #ff848c;
+  --action-text: #250608;
+  --ok: #9ddabc;
+  --alert: #ff9aa3;
+}
+header { border-bottom: 1px solid var(--line); background: var(--card); }
+.shell { max-width: 1380px; margin: auto; padding: 16px clamp(14px, 3.4vw, 46px); }
+.brand { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; }
+.brand-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 2rem; font-weight: 800; }
+.brand-mark::before { content: ""; width: 30px; height: 27px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.brand p { margin: 0; font-size: .875rem; font-weight: 700; color: var(--muted); }
+.page-title { margin: 12px 0 18px; font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+.page-title span { color: var(--accent); }
+button, input { font: inherit; }
+button { min-height: 48px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); color: var(--text); cursor: pointer; font-weight: 700; }
+button.primary { background: var(--action); color: var(--action-text); border-color: var(--action); }
+button[aria-pressed=true] { color: var(--accent); background: var(--card); border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.toolbar, .actions, .status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar { justify-content: space-between; margin: 14px 0; }
+.status { position: sticky; top: 0; z-index: 1; background: var(--page); justify-content: space-between; padding: 12px 0; font-size: .9rem; color: var(--muted); }
+.notice { border-left: 3px solid var(--accent); background: var(--soft); padding: 10px 12px; margin: 0 0 12px; }
+.viewport { margin: auto; container-type: inline-size; }
+.viewport[data-device=phone] { max-width: 390px; }
+.viewport[data-device=tablet] { max-width: 1024px; }
+.teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.team { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 16px; }
+.team[data-state=alert] { border: 2px solid var(--alert); padding: 15px; }
+.team-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.team-heading h2 { margin: 0; font-size: 1.2rem; }
+.state { font-weight: 700; color: var(--ok); }
+.team[data-state=alert] .state { color: var(--alert); }
+.team[data-state=ended] .state { color: var(--muted); }
+.timer { display: block; font-variant-numeric: tabular-nums; font-size: clamp(2rem, 6cqi, 3.5rem); line-height: 1.2; font-weight: 700; margin: 10px 0; }
+.people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.person { display: grid; gap: 6px; min-width: 0; }
+.person input { width: 100%; min-height: 48px; padding: 8px; border-radius: 4px; background: var(--soft); color: var(--text); border: 1px solid var(--line); }
+.person span { color: var(--muted); font-size: .85rem; }
+.team .actions button { flex: 1; }
+.teams[data-design=a] { gap: 8px; }
+.teams[data-design=a] .team { border-radius: 2px; padding: 10px; }
+.teams[data-design=a] .timer { font-size: 2rem; }
+.teams[data-design=c] .team .actions button { min-height: 68px; }
+.teams[data-design=c] .timer { font-size: clamp(3rem, 8cqi, 5rem); }
+.teams[data-design=c] .people input { min-height: 58px; }
+.alert-summary { color: var(--muted); font-weight: 700; }
+.alert-summary[data-active] { color: var(--alert); }
+.comparison { margin-top: 24px; border-top: 1px solid var(--line); }
+.comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.comparison article { padding: 14px; background: var(--soft); border-radius: 5px; }
+.comparison h3 { margin-top: 0; }
+.comparison p { color: var(--muted); }
+a { color: var(--accent); }
+.history { margin-top: 16px; }
+.history summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
+.history li { padding: 5px; }
+@container (max-width: 660px) { .teams { grid-template-columns: 1fr; } }
+@container (min-width: 980px) {
+  .teams[data-design=a]:has(.team:nth-child(3)):not(:has(.team:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) { .comparison-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header><div class="shell brand"><span class="brand-mark" aria-hidden="true">ECA</span><div><h1>ECA Surveillance</h1><p>Prototype de formation · non validé pour la surveillance opérationnelle</p></div></div></header>
+<header><div class="shell brand"><span class="brand-mark" aria-hidden="true">ECA</span><p>Prototype de formation · non validé pour la surveillance opérationnelle</p></div></header>
 <main class="shell">
+<h1 class="page-title"><span>ECA</span> Surveillance</h1>
 <div class="toolbar">
 <div class="actions" aria-label="Proposition">
 <button data-design="a">A · Tableau</button><button data-design="b">B · Deux cartes</button><button data-design="c">C · Commandes XXL</button>
@@ -83,7 +164,9 @@ function renderTeam(team) {
   team.card.querySelector('[data-action=end]').disabled = team.phase !== 'active' || team.alarm;
   document.querySelector('#engaged').textContent = teams.filter(t => t.phase === 'active').length + ' équipe(s) engagée(s)';
   const alarms = teams.filter(t => t.alarm).map(t => t.name);
-  document.querySelector('#global-alert').textContent = alarms.length ? 'Alarme simulée · ' + alarms.join(', ') : 'Aucune alarme simulée';
+  const globalAlert = document.querySelector('#global-alert');
+  globalAlert.toggleAttribute('data-active', alarms.length > 0);
+  globalAlert.textContent = alarms.length ? 'Alarme simulée · ' + alarms.join(', ') : 'Aucune alarme simulée';
 }
 function tick() {
   const now = performance.now();
