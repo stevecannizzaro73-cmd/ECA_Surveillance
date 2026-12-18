@@ -8,7 +8,22 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
-## 3.0.0 — 16 août 2026
+## ECA Surveillance V0.0.2 — 18 décembre 2026 (prototype, non validé)
+
+- analyse du dépôt, du REGIS 500 (documentation Dräger publique) et de la charte logo ECA 2024 ;
+- documentation : AGENTS.md, cahier des charges, matrice REGIS 500, analyse des risques, registre des
+  décisions, architecture, plan de tests, questions métier, roadmap, sécurité ;
+- système de design (couleurs ECA, états, zones tactiles, jour/nuit) ;
+- prototype web `web/` : moteur métier testé (14 tests), trois propositions de design A/B/C,
+  adaptation tablette/smartphone, ajout d'équipes, chronomètres de démonstration accélérables,
+  alarmes simulées, acquittement, contrôle des pressions, sortie partielle, journal, test des alarmes,
+  page de comparaison des designs ;
+- CI GitHub Actions : tests et build du prototype.
+
+Limites : aucune règle opérationnelle validée ; flash et gestion du volume indisponibles en web ;
+pas de fonctionnement garanti en arrière-plan ; logo ECA officiel non intégré.
+
+## ECAir 3.0.0 — 16 août 2026
 
 - extraction de la surveillance ARI dans une application ECAir autonome ;
 - reprise des équipes, porteurs, missions, pressions, alarmes et chronomètres ;

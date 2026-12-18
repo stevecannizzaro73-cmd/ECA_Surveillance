@@ -1,5 +1,51 @@
-# ECAAir
+# ECA Surveillance
 
+Application de surveillance des porteurs d'appareils respiratoires (APR) destinée à remplacer à terme
+le tableau Dräger REGIS 500, pour les sapeurs-pompiers vaudois. Cible finale : **application Android
+native, hors ligne**, installable par APK.
+
+> ⚠️ **État actuel : prototype de design V0.0.2, non validé pour une surveillance opérationnelle.**
+> Données fictives uniquement. Ne pas utiliser en intervention.
+
+## Où trouver quoi
+
+| Besoin | Fichier |
+|---|---|
+| Reprendre le développement (humain ou IA) | [AGENTS.md](AGENTS.md) |
+| Phases et prochaines étapes | [ROADMAP.md](ROADMAP.md) |
+| Questions à valider (métier) | [docs/questions-metier.md](docs/questions-metier.md) |
+| Cahier des charges | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) |
+| Comparaison REGIS 500 | [docs/matrice-regis500.md](docs/matrice-regis500.md) |
+| Analyse des risques | [docs/analyse-risques.md](docs/analyse-risques.md) |
+| Décisions prises | [docs/registre-decisions.md](docs/registre-decisions.md) |
+| Système de design | [design/design-system.md](design/design-system.md) |
+| Architecture, tests | [docs/architecture.md](docs/architecture.md), [docs/plan-de-tests.md](docs/plan-de-tests.md) |
+
+## Ouvrir le prototype
+
+**Le plus simple :** télécharger `index.html` depuis l'onglet *Actions* de GitHub (artefact
+« eca-surveillance-prototype » du dernier passage vert), puis l'ouvrir dans Chrome. Il fonctionne
+sans Internet.
+
+**Depuis le code :**
+
+```bash
+cd web
+npm ci
+npm run dev      # puis ouvrir l'adresse affichée (aussi depuis la tablette sur le même Wi-Fi)
+npm run build    # crée web/dist/index.html, autonome
+```
+
+La page d'accueil compare les designs A, B et C ; « Ouvrir en plein écran » lance l'application.
+
+---
+
+# Ancienne application ECAir 3.0.0 (référence)
+
+Les fichiers à la racine (`src/`, `public/`, `package.json`…) sont l'application ECAir existante,
+conservée sans modification comme référence (décision D-01). Sa documentation d'origine suit.
+
+## ECAAir
 Application autonome de surveillance ARI, extraite de la version publiée de l’outil « Aide engagement CI ».
 
 Version actuelle : **3.0.0**.

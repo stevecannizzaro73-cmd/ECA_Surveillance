@@ -1,0 +1,9 @@
+/* Inter (SIL Open Font License 1.1) — sous-ensemble latin embarqué localement.
+   Aucun appel réseau pendant l'utilisation. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
