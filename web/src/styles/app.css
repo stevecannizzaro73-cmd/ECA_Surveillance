@@ -441,7 +441,8 @@ body { background: #fff; }
 .strip-chip { font-family: var(--font); }
 .proto-bar { font-family: var(--font); }
 
-/* Logo officiel ECA (fourni par Steve), version sans descripteur pour la petite taille (charte : < 25 mm). */
-.brand-logo { height: 40px; width: auto; display: block; }
-.is-narrow .brand-logo { height: 30px; }
+/* Logo officiel ECA complet avec « Prévenir Secourir Assurer » (demande de Steve). */
+.brand-logo { height: 52px; width: auto; display: block; }
+.is-narrow .brand-logo { height: 40px; }
+.is-narrow .brand { margin-right: 10px; }
 .meta-radio { font-weight: 700; color: var(--text); }

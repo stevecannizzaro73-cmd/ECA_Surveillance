@@ -26,7 +26,7 @@ import {
 } from '../core/engine';
 import { clearSession, loadSession, saveSession } from '../core/persistence';
 import { buildScenario, type ScenarioId } from '../core/scenarios';
-import ecaLogo from '../assets/eca-logo-compact.png';
+import ecaLogo from '../assets/eca-logo.png';
 
 /** Vitesse par défaut du prototype (Steve, 18.12.2026) : ×30. Choix possibles : ×1, ×30, ×60. */
 export const DEMO_DEFAULT_SPEED = 30;
