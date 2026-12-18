@@ -10,12 +10,29 @@ export type ShareResult = 'shared' | 'cancelled' | 'downloaded-mail' | 'failed';
 
 const pdfBlob = (r: JournalReport) => new Blob([journalPdf(r) as BlobPart], { type: 'application/pdf' });
 
-export const downloadJournalPdf = (r: JournalReport) => {
-  const url = URL.createObjectURL(pdfBlob(r));
+type ClaudeDownloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
+type ClaudeHost = { use: (name: string) => Promise<ClaudeDownloads | null> };
+
+/**
+ * Télécharge le PDF. Dans la visionneuse claude.ai (aperçu du prototype), les téléchargements
+ * directs sont bloqués : on passe alors par le service « downloads » de la visionneuse.
+ * Résout `false` si le fichier n'a pas pu être proposé.
+ */
+export const downloadJournalPdf = async (r: JournalReport): Promise<boolean> => {
+  const blob = pdfBlob(r);
+  const host = (window as unknown as { claude?: ClaudeHost }).claude;
+  if (host?.use) {
+    try {
+      const d = await host.use('downloads');
+      if (d) { await d.save({ filename: r.fileName, data: blob }); return true; }
+    } catch { return false; }
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = r.fileName; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return true;
 };
 
 export const emailJournalPdf = async (r: JournalReport): Promise<ShareResult> => {
@@ -32,7 +49,7 @@ export const emailJournalPdf = async (r: JournalReport): Promise<ShareResult> =>
     // autre échec : on bascule sur téléchargement + mail préparé
   }
   try {
-    downloadJournalPdf(r);
+    if (!(await downloadJournalPdf(r))) return 'failed';
     const mail = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Joindre le fichier ' + r.fileName + ' qui vient d’être téléchargé.)')}`;
     window.open(mail, '_blank') ?? (window.location.href = mail);
     return 'downloaded-mail';

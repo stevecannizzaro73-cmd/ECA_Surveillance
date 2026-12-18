@@ -266,7 +266,7 @@ export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) 
     <Sheet title="Journal des événements" onClose={onClose}>
       <div className="journal-actions">
         <Btn tone="primary" size="main" onClick={async () => { setNote(null); setNote(shareNote[await emailJournalPdf(report())]); }}>ENVOYER PAR MAIL (PDF)</Btn>
-        <Btn tone="neutral" size="main" onClick={() => { downloadJournalPdf(report()); setNote('PDF téléchargé.'); }}>TÉLÉCHARGER LE PDF</Btn>
+        <Btn tone="neutral" size="main" onClick={async () => { setNote(null); setNote((await downloadJournalPdf(report())) ? 'PDF téléchargé.' : 'Téléchargement annulé ou impossible sur cet appareil.'); }}>TÉLÉCHARGER LE PDF</Btn>
       </div>
       {note && <p className="note" role="status">{note}</p>}
       {session.journal.length === 0 && <p className="note">Aucun événement.</p>}
