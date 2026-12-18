@@ -17,7 +17,7 @@ dans `docs/registre-decisions.md`.
 
 | Élément | État |
 |---|---|
-| Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS)** retenu le 18.12.2026 ; règles métier (lot 1) en attente |
+| Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; affichage standard unique (pas de jour/nuit) |
 | Version | V0.0.2 — prototype interactif web, **non validé** |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | Android natif | pas commencé (phase 3) |

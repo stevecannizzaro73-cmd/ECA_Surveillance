@@ -10,8 +10,8 @@ const parse = (): Route => {
   const h = window.location.hash.replace('#', '');
   const m = h.match(/^app-([abc])$/i);
   if (m) return { view: 'app', design: m[1].toUpperCase() as DesignId };
-  if (h === 'app') return { view: 'app', design: 'A' };
-  return { view: 'compare' };
+  if (h === 'comparer') return { view: 'compare' };
+  return { view: 'app', design: 'A' };
 };
 
 let lastDesign: DesignId = 'A'; // design retenu (D-15)

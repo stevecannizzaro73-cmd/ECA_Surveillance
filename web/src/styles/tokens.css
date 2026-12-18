@@ -1,7 +1,7 @@
 /* =====================================================================
    ECA Surveillance — jetons du système de design (voir design/design-system.md)
    Couleurs institutionnelles : charte logo ECA 2024 (Pantone 485 C / 425 C).
-   Couleurs d'état : PROPOSITION, à valider. Jamais la couleur seule :
+   Couleurs d'état : changement de couleur en alarme validé par Steve (18.12.2026). Jamais la couleur seule :
    chaque état a aussi un pictogramme et un libellé.
    ===================================================================== */
 :root {
@@ -34,12 +34,13 @@
   --hold-ms: 1200ms;
 }
 
-/* ---------- Mode jour (plein soleil : contraste maximal) ---------- */
-.theme-day {
-  --bg: #e9e9ec;
+/* ---------- Affichage standard unique (mode jour/nuit supprimé, 18.12.2026) ----------
+   Fond blanc et gris très clair, inspiré d'eca-vaud.ch ; contraste élevé pour le plein soleil. */
+.theme-std {
+  --bg: #f4f4f5;
   --surface: #ffffff;
-  --surface-2: #f3f3f5;
-  --line: #c9c9cf;
+  --surface-2: #f4f4f5;
+  --line: #dcdce0;
   --text: #121214;
   --text-2: #4a4a50;
   --text-inverse: #ffffff;
@@ -54,30 +55,4 @@
   --st-exited: #2f2f35;
   --st-failure: #000000;
 
-  --lcd-bg: #1d2a1f;
-  --lcd-fg: #c8ff9a;
-}
-
-/* ---------- Mode nuit (préserve la vision nocturne, pas de blanc pur) ---------- */
-.theme-night {
-  --bg: #08080a;
-  --surface: #17171b;
-  --surface-2: #222228;
-  --line: #3a3a42;
-  --text: #ececef;
-  --text-2: #a8a8b2;
-  --text-inverse: #08080a;
-
-  --st-available: #8d8d96;
-  --st-preparation: #4f9cf0;
-  --st-engaged: #3fbf6f;
-  --st-control: #f0b000;
-  --st-intermediate: #ff9a1f;
-  --st-critical: #ff3347;
-  --st-retreat: #a58bff;
-  --st-exited: #5c5c66;
-  --st-failure: #ffffff;
-
-  --lcd-bg: #0c140d;
-  --lcd-fg: #9be36a;
 }

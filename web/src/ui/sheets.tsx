@@ -20,7 +20,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
   const [rows, setRows] = useState<WearerInput[]>(() =>
     team.wearers.map((w) => ({ id: w.id, name: w.name, initialPressure: initialPressure(w)?.value ?? null }))
   );
-  const [profileId, setProfileId] = useState(team.profileId);
+  const [profileId] = useState(team.profileId);
   const [mission, setMission] = useState(team.mission);
   const [sector, setSector] = useState(team.sector);
   const [keypadFor, setKeypadFor] = useState<number | null>(null);
@@ -58,14 +58,9 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
         </>
       }
     >
-      <div className="field-label">Profil de surveillance <span className="tag-hyp">valeurs fabricant · non validées</span></div>
-      <div className="segmented">
-        {profiles.map((p) => (
-          <button key={p.id} type="button" className={`seg${p.id === profileId ? ' is-on' : ''}`} onClick={() => setProfileId(p.id)}>
-            <strong>{p.shortName}</strong>
-            <small>{p.name}</small>
-          </button>
-        ))}
+      <div className="profile-line">
+        Profil <strong>{profiles.find((p) => p.id === profileId)?.name} · {profiles.find((p) => p.id === profileId)?.shortName}</strong>
+        <span className="tag-hyp">temps d’alarme provisoires</span>
       </div>
 
       <div className="field-label">Porteurs</div>
@@ -272,9 +267,9 @@ export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) 
 
 // ------------------------------------------------------------ réglages
 
-export const SettingsPanel = ({ design, theme, speed, engaged, onDesign, onTheme, onSpeed, onScenario, onCompare, onClose }: Base & {
-  design: DesignId; theme: 'day' | 'night'; speed: number; engaged: number; onCompare?: () => void;
-  onDesign: (d: DesignId) => void; onTheme: (t: 'day' | 'night') => void; onSpeed: (n: number) => void; onScenario: (s: ScenarioId | 'reset') => void;
+export const SettingsPanel = ({ design, speed, engaged, onDesign, onSpeed, onScenario, onCompare, onClose }: Base & {
+  design: DesignId; speed: number; engaged: number; onCompare?: () => void;
+  onDesign: (d: DesignId) => void; onSpeed: (n: number) => void; onScenario: (s: ScenarioId | 'reset') => void;
 }) => (
   <Sheet title="Réglages du prototype" onClose={onClose}>
     <div className="field-label">Proposition de design</div>
@@ -288,11 +283,6 @@ export const SettingsPanel = ({ design, theme, speed, engaged, onDesign, onTheme
     </div>
     {onCompare && <Btn tone="neutral" size="min" onClick={onCompare}>Ouvrir la page de comparaison des designs A · B · C</Btn>}
     {onCompare && engaged > 0 && <p className="note">La surveillance et les alarmes continuent pendant la consultation de la page de comparaison ; un bandeau permet d’y revenir.</p>}
-    <div className="field-label">Affichage</div>
-    <div className="segmented">
-      <button type="button" className={`seg${theme === 'day' ? ' is-on' : ''}`} onClick={() => onTheme('day')}><strong>Jour</strong></button>
-      <button type="button" className={`seg${theme === 'night' ? ' is-on' : ''}`} onClick={() => onTheme('night')}><strong>Nuit</strong></button>
-    </div>
     <div className="field-label">Vitesse des chronomètres (démonstration uniquement)</div>
     <div className="segmented">
       {[1, 10, 30, 60].map((n) => (

@@ -44,7 +44,7 @@ Légende état : ✅ prototype web · 🟡 partiel / simulé · ⬜ non commenc�
 |---|---|---|---|---|---|---|---|
 | 1 | Nombre d'équipes | 3 simultanées | S1–S3 | 2 affichées, ajout jusqu'à 6 (provisoire) | ✅ | Q-04 capacité réelle | Test auto + essai ergonomique 4/6 équipes |
 | 2 | Porteurs par équipe | 3 max | S1–S3 | 2 par défaut, 3e ajoutable | ✅ | Q-03 doctrine VD | Test auto |
-| 3 | Sélection de la durée | Fiche de codage rouge 25' / bleue 120' | S2 | Profils numériques configurables (25' et 120' repris) | ✅ | **Q-05 profils VD** | Test auto (durées), revue profils |
+| 3 | Sélection de la durée | Fiche de codage rouge 25' / bleue 120' | S2 | Profil unique « Standard » 30 min (Steve) ; longue durée non utilisée | ✅ | ✅ Q-05 | Test auto (durées) |
 | 4 | Démarrage | Insertion de la fiche = démarrage | S1 | Bouton DÉMARRER à appui maintenu (1,2 s) | ✅ | Q-02 infos obligatoires | Test auto + essai gants |
 | 5 | Décompte | Temps restant affiché | S1 | Restant géant + écoulé + heure de départ | ✅ | — | Test auto, comparaison chronomètre |
 | 6 | Alarme 1/3 | Oui (répétiteur) | S2 | Intermédiaire | ✅ | Q-06 | Test auto (8:20 pour 25') |
@@ -68,6 +68,8 @@ Légende état : ✅ prototype web · 🟡 partiel / simulé · ⬜ non commenc�
 | 24 | Batterie | Non documenté (300 : alerte 2 h) | S4 | Niveau affiché ; alertes faible/critique en natif | 🟡 | Q-13 seuils | Essai décharge |
 | 25 | Test de fonctionnement | Non documenté (300 : test via boutons) | S4 | TESTER LES ALARMES + panneau de contrôle + confirmation perçue | 🟡 | Q-11 conditions minimales | Essai bruit réel |
 | 26 | Robustesse physique | Boîtier, protections caoutchouc | S1 | Dépend de la tablette (coque, IP) | ❓ | Q-14 matériel | — |
+
+**Écart volontaire (D-19)** : ECA Surveillance applique les temps vaudois fournis par Steve (10, 20, 30 min) au lieu des seuils REGIS 500 des lignes 6 à 10 (1/3, mi-temps, 2/3, 10 et 5 min restantes).
 
 ## Améliorations proposées (n'existent PAS sur le REGIS 500)
 

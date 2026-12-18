@@ -40,14 +40,14 @@ export const designs: { id: DesignId; name: string; idea: string; pros: string[]
   }
 ];
 
-const Frame = ({ device, design, scenario, theme, maxW }: { device: Device; design: DesignId; scenario: ScenarioId; theme: 'day' | 'night'; maxW: number }) => {
+const Frame = ({ device, design, scenario, maxW }: { device: Device; design: DesignId; scenario: ScenarioId; maxW: number }) => {
   const scale = Math.min(1, maxW / device.w);
   return (
     <figure className="frame">
       <figcaption>{device.label} · {device.w}×{device.h}</figcaption>
       <div className="frame-outer" style={{ width: device.w * scale, height: device.h * scale }}>
         <div className="frame-inner" style={{ width: device.w, height: device.h, transform: `scale(${scale})` }}>
-          <Board design={design} scenario={scenario} theme={theme} />
+          <Board design={design} scenario={scenario} />
         </div>
       </div>
     </figure>
@@ -58,7 +58,6 @@ export const ComparePage = ({ onOpen, onBack }: { onOpen: (d: DesignId) => void;
   const [scenario, setScenario] = useState<ScenarioId>('alarm');
   const [tablet, setTablet] = useState(tablets[0]);
   const [phone, setPhone] = useState(phones[0]);
-  const [theme, setTheme] = useState<'day' | 'night'>('day');
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
   useLayoutEffect(() => {
@@ -73,7 +72,7 @@ export const ComparePage = ({ onOpen, onBack }: { onOpen: (d: DesignId) => void;
   const phoneMax = stacked ? Math.min(width - 8, 420) : width * 0.3;
 
   return (
-    <div className="compare theme-day" ref={ref}>
+    <div className="compare theme-std" ref={ref}>
       <header className="compare-head">
         {onBack && <button type="button" className="btn btn-primary btn-min" onClick={onBack}>← Retour à la surveillance</button>}
         <h1>ECA Surveillance — comparaison des propositions de design</h1>
@@ -87,7 +86,6 @@ export const ComparePage = ({ onOpen, onBack }: { onOpen: (d: DesignId) => void;
           <div className="chips">
             {tablets.map((d) => <button key={d.id} type="button" className={`chip${d === tablet ? ' is-on' : ''}`} onClick={() => setTablet(d)}>{d.label}</button>)}
             {phones.map((d) => <button key={d.id} type="button" className={`chip${d === phone ? ' is-on' : ''}`} onClick={() => setPhone(d)}>{d.label}</button>)}
-            <button type="button" className={`chip${theme === 'night' ? ' is-on' : ''}`} onClick={() => setTheme(theme === 'day' ? 'night' : 'day')}>Mode nuit</button>
           </div>
         </div>
       </header>
@@ -100,8 +98,8 @@ export const ComparePage = ({ onOpen, onBack }: { onOpen: (d: DesignId) => void;
           </div>
           <p>{d.idea}</p>
           <div className={`frames${stacked ? ' is-stacked' : ''}`}>
-            <Frame key={`${d.id}-${scenario}-t-${tablet.id}`} device={tablet} design={d.id} scenario={scenario} theme={theme} maxW={tabletMax} />
-            <Frame key={`${d.id}-${scenario}-p-${phone.id}`} device={phone} design={d.id} scenario={scenario} theme={theme} maxW={phoneMax} />
+            <Frame key={`${d.id}-${scenario}-t-${tablet.id}`} device={tablet} design={d.id} scenario={scenario} maxW={tabletMax} />
+            <Frame key={`${d.id}-${scenario}-p-${phone.id}`} device={phone} design={d.id} scenario={scenario} maxW={phoneMax} />
           </div>
           <div className="proscons">
             <div><h3>Avantages</h3><ul>{d.pros.map((p) => <li key={p}>{p}</li>)}</ul></div>

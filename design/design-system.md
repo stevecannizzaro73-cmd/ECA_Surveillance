@@ -29,17 +29,17 @@ dans une application opérationnelle.
 
 Jamais la couleur seule : chaque état = **couleur + pictogramme + libellé en majuscules**.
 
-| État | Pictogramme | Jour | Nuit |
-|---|---|---|---|
-| Disponible | cercle vide | `#6B6B72` | `#8D8D96` |
-| En préparation | crayon | `#0B5CAD` | `#4F9CF0` |
-| Engagée | triangle « lecture » plein | `#137A3E` | `#3FBF6F` |
-| Contrôle attendu | chronomètre | `#B36B00` | `#F0B000` |
-| Alarme intermédiaire | triangle d'avertissement | `#E07800` | `#FF9A1F` |
-| Alarme critique | triangle + **motif hachuré** + bordure 6 px | `#C8001A` | `#FF3347` |
-| En retrait | flèche retour | `#5B3FB5` | `#A58BFF` |
-| Sortie confirmée | coche | `#2F2F35` | `#5C5C66` |
-| Défaillance système | bandeau noir/blanc inversé | `#000` | `#FFF` |
+| État | Pictogramme | Couleur |
+|---|---|---|
+| Disponible | cercle vide | `#6B6B72` |
+| En préparation | crayon | `#0B5CAD` |
+| Engagée | triangle « lecture » plein | `#137A3E` |
+| Contrôle attendu | chronomètre | `#B36B00` |
+| Alarme intermédiaire | triangle d'avertissement | `#E07800` |
+| Alarme critique | triangle + **motif hachuré** + bordure 6 px | `#C8001A` |
+| En retrait | flèche retour | `#5B3FB5` |
+| Sortie confirmée | coche | `#2F2F35` |
+| Défaillance système | bandeau noir/blanc inversé | `#000` |
 
 Le rouge critique est distinct du rouge ECA (décision D-08).
 
@@ -68,14 +68,14 @@ Carte encadrée (6 px), motif, pictogramme, motif d'alarme en texte, bouton ACQU
 pulsation lente (≤ 1 Hz, désactivée si « réduire les animations ») ; pas de modale ; indicateur
 global dans l'en-tête ; bandeau d'alarme au-dessus de toute fiche ouverte.
 
-## Modes jour / nuit
+## Affichage
 
-Jour : contraste maximal pour le plein soleil. Nuit : fond quasi noir, pas de blanc pur, couleurs
-d'état éclaircies pour rester distinctes.
+Un seul affichage standard (mode jour/nuit supprimé à la demande de Steve, D-17) : fond blanc et gris
+très clair, texte quasi noir, contraste élevé pour le plein soleil. La lisibilité de nuit sera vérifiée en essai.
 
 ## Les trois propositions
 
-- **A — Tableau numérique type REGIS** : colonnes, voyant LED, afficheur LCD, étiquettes jaunes.
+- **A — Tableau numérique type REGIS** ✅ retenu, version épurée (D-17) : voyant, numéro, grand décompte sur fond gris clair, étiquettes nominatives neutres, bandeau d'état fin en haut de carte, carte entièrement colorée en alarme.
 - **B — Deux grandes cartes** : bandeau d'état coloré, chronomètre géant, barre d'échéances, pressions.
 - **C — Terrain XXL** : bord d'état épais, état et chronomètre très grands, une commande principale 96 px.
 

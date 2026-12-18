@@ -13,31 +13,37 @@ export const regis500Thresholds: Threshold[] = [
   { id: 'r0', kind: 'remaining', value: 0, level: 'critical', label: 'Fin du temps de surveillance' }
 ];
 
-export const profiles: Profile[] = [
-  {
-    id: 'std25',
-    name: 'Standard / courte durée',
-    shortName: '25 min',
-    apparatus: 'APR circuit ouvert (fiche rouge)',
-    durationMin: 25,
-    thresholds: regis500Thresholds,
-    source: 'Fiche de codage rouge REGIS 500 (R 54 996), valeur fabricant',
-    validated: false
-  },
-  {
-    id: 'long120',
-    name: 'Longue durée / circuit fermé',
-    shortName: '120 min',
-    apparatus: 'APR longue durée ou circuit fermé (fiche bleue)',
-    durationMin: 120,
-    thresholds: regis500Thresholds,
-    source: 'Fiche de codage bleue REGIS 500 (R 54 997), valeur fabricant',
-    validated: false
-  }
+// Profil Standard fourni par Steve (18.12.2026) : alarmes à 10, 20 et 30 minutes.
+// Lecture retenue : 10' et 20' = alarmes intermédiaires (contrôle), 30' = fin du temps de
+// surveillance (alarme critique, décompte négatif ensuite). À confirmer (Q-06).
+export const standardThresholds: Threshold[] = [
+  { id: 'e10', kind: 'elapsed', value: 10, level: 'intermediate', label: '10 min écoulées' },
+  { id: 'e20', kind: 'elapsed', value: 20, level: 'intermediate', label: '20 min écoulées' },
+  { id: 'r0', kind: 'remaining', value: 0, level: 'critical', label: 'Fin du temps de surveillance (30 min)' }
 ];
 
+export const profiles: Profile[] = [
+  {
+    id: 'std30',
+    name: 'Standard',
+    shortName: '30 min',
+    apparatus: 'APR circuit ouvert',
+    durationMin: 30,
+    thresholds: standardThresholds,
+    source: 'Temps fournis par Steve le 18.12.2026 (10, 20, 30 min) — validation formelle à confirmer',
+    validated: false
+  }
+  // Profil longue durée (120 min) retiré : non utilisé (Steve, 18.12.2026).
+  // Seuils REGIS 500 (regis500Thresholds) conservés pour la comparaison documentaire.
+];
+
+/** Un identifiant inconnu (ex. ancien profil enregistré) retombe sur le profil Standard. */
 export const profileById = (id: string): Profile => profiles.find((p) => p.id === id) ?? profiles[0];
 
 /** Temps écoulé (ms) auquel un seuil se déclenche. */
 export const thresholdAtMs = (t: Threshold, durationMs: number): number =>
-  t.kind === 'fraction' ? Math.round(durationMs * t.value) : durationMs - t.value * 60_000;
+  t.kind === 'elapsed'
+    ? t.value * 60_000
+    : t.kind === 'fraction'
+      ? Math.round(durationMs * t.value)
+      : durationMs - t.value * 60_000;

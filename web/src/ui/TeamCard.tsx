@@ -141,7 +141,7 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
     );
   }
 
-  const removable = canRemoveTeam(team) && team.number > 2;
+  const removable = canRemoveTeam(team) && team.number > 1;
 
   // ----- chronomètre -----
   const timer = (

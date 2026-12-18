@@ -12,8 +12,8 @@ Statut : ❓ ouverte · ✅ répondue (réponse recopiée ici et dans le registr
 | Q-01 | Pouvez-vous fournir le **mode d'emploi officiel du REGIS 500** (PDF), et les éventuels documents vaudois sur la surveillance PR (règlement, fiche réflexe, support de cours) ? Fichiers à déposer dans `docs/sources/` (ex. `regis500-mode-emploi.pdf`). | Confirmer acquittement, signaux, comportement après zéro. Ne rien inventer. | — |
 | Q-02 | Quelles informations sont **obligatoires avant de démarrer** un engagement ? (nom, pression, mission, secteur, type d'APR…) | Équilibre rapidité / sécurité. | Nom + pression de départ pour chaque porteur inscrit ; mission et secteur facultatifs. |
 | Q-03 | Combien de porteurs par équipe selon la doctrine vaudoise (2 ? 3 possibles) ? | Mise en page des cartes. | 2 par défaut, 3e ajoutable. |
-| Q-05 | Quels **profils APR** sont réellement utilisés dans le canton (appareils, durées de surveillance) ? | Remplacer les fiches de codage. | 25 min et 120 min (valeurs Dräger). |
-| Q-06 | Quelles **alarmes intermédiaires** sont exigées : toutes celles du REGIS 500 (1/3, 1/2, 2/3, 10, 5, 0 min) ou une partie ? | Éviter trop d'alarmes (fatigue) ou trop peu. | Toutes, comme le REGIS 500. |
+| Q-05 | ✅ Profils : **Standard uniquement**, pas de longue durée (Steve, 18.12.2026). | Remplacer les fiches de codage. | Standard 30 min. |
+| Q-06 | ✅ Alarmes du profil Standard : **10, 20 et 30 min** (Steve, 18.12.2026). À confirmer : 30 min = fin du temps de surveillance. | Éviter trop d'alarmes (fatigue) ou trop peu. | 10' et 20' intermédiaires, 30' critique (fin). |
 | Q-07 | Que doit faire le surveillant à une alarme intermédiaire : acquitter seulement, ou acquitter **puis** effectuer un contrôle radio des pressions ? | Définit l'état « Contrôle attendu ». | Acquitter → « Contrôle attendu » jusqu'à la saisie du contrôle. |
 | ✅ | Proposition de design retenue | Choix de la base de la phase 2. | **A — tableau type REGIS** (Steve, 18.12.2026) |
 

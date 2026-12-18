@@ -40,7 +40,6 @@ type SheetState =
 
 type Props = {
   design: DesignId;
-  theme?: 'day' | 'night';
   scenario?: ScenarioId;
   /** Instance principale : persistance, sons, écran allumé. Les aperçus sont muets et éphémères. */
   live?: boolean;
@@ -67,7 +66,7 @@ const layoutFor = (n: number, w: number, h: number) => {
   return { cols: 2, rows: 3, narrow: false };
 };
 
-export const Board = ({ design, theme: initialTheme = 'day', scenario, live = false, onDesignChange, onOpenCompare, onLiveAlarm }: Props) => {
+export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCompare, onLiveAlarm }: Props) => {
   const [session, setSession] = useState<Session>(() => {
     const now = Date.now();
     if (scenario) return buildScenario(scenario, now);
@@ -75,7 +74,6 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
   });
   const [now, setNow] = useState(() => Date.now());
   const [sheet, setSheet] = useState<SheetState>(null);
-  const [theme, setTheme] = useState(initialTheme);
   const [battery, setBattery] = useState<BatteryInfo>(null);
   const [visualTest, setVisualTest] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -83,7 +81,6 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
   const rootRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef({ wall: Date.now(), mono: performance.now() });
 
-  useEffect(() => setTheme(initialTheme), [initialTheme]);
   useEffect(() => {
     if (scenario) setSession(buildScenario(scenario, Date.now()));
   }, [scenario]);
@@ -159,7 +156,7 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
   const gLevel = globalAlarmLevel(session);
   const ringing = session.teams.filter((t) => unackedAlarms(t).length);
   const alarmTeams = session.teams.filter((t) => teamAlarmLevel(t));
-  const showStrip = narrow || session.teams.length > 4;
+  const showStrip = (narrow && session.teams.length > 1) || session.teams.length > 4;
   const scrollTo = (id: string) => rootRef.current?.querySelector(`#team-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const alarmBanner = ringing.length ? (
@@ -173,7 +170,7 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
   return (
     <div
       ref={rootRef}
-      className={`eca-app theme-${theme} design-${design}${narrow ? ' is-narrow' : ''}${medium ? ' is-medium' : ''}${visualTest ? ' visual-test' : ''}`}
+      className={`eca-app theme-std design-${design}${narrow ? ' is-narrow' : ''}${medium ? ' is-medium' : ''}${visualTest ? ' visual-test' : ''}`}
       onPointerDown={live ? unlockAudio : undefined}
     >
       <div className="proto-bar">
@@ -279,13 +276,11 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
       {sheet?.kind === 'settings' && (
         <SettingsPanel
           design={design}
-          theme={theme}
           speed={session.speed}
           engaged={engaged}
           onClose={() => setSheet(null)}
           onDesign={(d) => onDesignChange?.(d)}
           onCompare={onOpenCompare}
-          onTheme={setTheme}
           onSpeed={(n) => update((s, t) => setSpeed(s, n, t))}
           onScenario={(sc) => {
             if (engagedCount(session) > 0) return; // ne jamais écraser un engagement actif

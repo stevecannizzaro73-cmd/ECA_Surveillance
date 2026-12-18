@@ -6,8 +6,8 @@ export type AlarmLevel = 'intermediate' | 'critical';
 
 export type Threshold = {
   id: string;
-  /** 'fraction' : part de la durée écoulée (ex. 1/3). 'remaining' : minutes restantes. */
-  kind: 'fraction' | 'remaining';
+  /** 'elapsed' : minutes écoulées. 'fraction' : part de la durée (ex. 1/3). 'remaining' : minutes restantes. */
+  kind: 'elapsed' | 'fraction' | 'remaining';
   value: number;
   level: AlarmLevel;
   label: string;

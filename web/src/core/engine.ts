@@ -7,6 +7,8 @@ import type { Alarm, JournalEvent, Session, Team, TeamStatus, Wearer } from './t
 export const MAX_TEAMS = 6;
 export const MAX_WEARERS = 3;
 export const DEFAULT_WEARERS = 2;
+/** Équipes affichées au démarrage (Steve, 18.12.2026 : une seule suffit). */
+export const DEFAULT_TEAMS = 1;
 
 let seq = 0;
 export const uid = (prefix = 'id') =>
@@ -19,7 +21,7 @@ export const makeTeam = (number: number): Team => ({
   number,
   label: `Équipe ${number}`,
   wearers: Array.from({ length: DEFAULT_WEARERS }, () => makeWearer()),
-  profileId: 'std25',
+  profileId: 'std30',
   mission: '',
   sector: '',
   phase: 'idle',
@@ -33,7 +35,7 @@ export const makeTeam = (number: number): Team => ({
 
 export const createSession = (): Session => ({
   version: 1,
-  teams: [makeTeam(1), makeTeam(2)],
+  teams: Array.from({ length: DEFAULT_TEAMS }, (_, i) => makeTeam(i + 1)),
   journal: [],
   directory: [],
   speed: 1,
