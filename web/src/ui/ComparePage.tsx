@@ -54,7 +54,7 @@ const Frame = ({ device, design, scenario, theme, maxW }: { device: Device; desi
   );
 };
 
-export const ComparePage = ({ onOpen }: { onOpen: (d: DesignId) => void }) => {
+export const ComparePage = ({ onOpen, onBack }: { onOpen: (d: DesignId) => void; onBack?: () => void }) => {
   const [scenario, setScenario] = useState<ScenarioId>('alarm');
   const [tablet, setTablet] = useState(tablets[0]);
   const [phone, setPhone] = useState(phones[0]);
@@ -75,6 +75,7 @@ export const ComparePage = ({ onOpen }: { onOpen: (d: DesignId) => void }) => {
   return (
     <div className="compare theme-day" ref={ref}>
       <header className="compare-head">
+        {onBack && <button type="button" className="btn btn-primary btn-min" onClick={onBack}>← Retour à la surveillance</button>}
         <h1>ECA Surveillance — comparaison des propositions de design</h1>
         <p>Prototype V0.0.2 · <strong>non validé pour une surveillance opérationnelle</strong> · données fictives · chronomètres en temps réel. Les aperçus sont interactifs ; ouvrez une proposition en plein écran pour la tester sur votre tablette.</p>
         <div className="compare-controls">

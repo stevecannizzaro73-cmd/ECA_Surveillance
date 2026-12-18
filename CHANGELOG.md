@@ -14,7 +14,7 @@ Le projet suit le versionnement sémantique :
 - documentation : AGENTS.md, cahier des charges, matrice REGIS 500, analyse des risques, registre des
   décisions, architecture, plan de tests, questions métier, roadmap, sécurité ;
 - système de design (couleurs ECA, états, zones tactiles, jour/nuit) ;
-- prototype web `web/` : moteur métier testé (14 tests), trois propositions de design A/B/C,
+- prototype web `web/` : moteur métier testé (15 tests), trois propositions de design A/B/C,
   adaptation tablette/smartphone, ajout d'équipes, chronomètres de démonstration accélérables,
   alarmes simulées, acquittement, contrôle des pressions, sortie partielle, journal, test des alarmes,
   page de comparaison des designs ;

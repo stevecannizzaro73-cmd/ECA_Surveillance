@@ -46,6 +46,8 @@ type Props = {
   live?: boolean;
   onDesignChange?: (d: DesignId) => void;
   onOpenCompare?: () => void;
+  /** Appelé quand une alarme sonne alors que l'application est masquée (page de comparaison). */
+  onLiveAlarm?: () => void;
 };
 
 /** Choix de la grille selon la place réellement disponible (et non le type d'appareil). */
@@ -65,7 +67,7 @@ const layoutFor = (n: number, w: number, h: number) => {
   return { cols: 2, rows: 3, narrow: false };
 };
 
-export const Board = ({ design, theme: initialTheme = 'day', scenario, live = false, onDesignChange, onOpenCompare }: Props) => {
+export const Board = ({ design, theme: initialTheme = 'day', scenario, live = false, onDesignChange, onOpenCompare, onLiveAlarm }: Props) => {
   const [session, setSession] = useState<Session>(() => {
     const now = Date.now();
     if (scenario) return buildScenario(scenario, now);
@@ -123,7 +125,8 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
   const sLevel = soundLevel(session);
   useEffect(() => {
     if (live) setSoundLevel(sLevel);
-  }, [sLevel, live]);
+    if (sLevel && onLiveAlarm) onLiveAlarm();
+  }, [sLevel, live, onLiveAlarm]);
   const engaged = engagedCount(session);
   useEffect(() => {
     if (live) void keepScreenOn(engaged > 0);
@@ -278,12 +281,14 @@ export const Board = ({ design, theme: initialTheme = 'day', scenario, live = fa
           design={design}
           theme={theme}
           speed={session.speed}
+          engaged={engaged}
           onClose={() => setSheet(null)}
           onDesign={(d) => onDesignChange?.(d)}
           onCompare={onOpenCompare}
           onTheme={setTheme}
           onSpeed={(n) => update((s, t) => setSpeed(s, n, t))}
           onScenario={(sc) => {
+            if (engagedCount(session) > 0) return; // ne jamais écraser un engagement actif
             if (sc === 'reset') { clearSession(); setSession(createSession()); }
             else setSession(buildScenario(sc, Date.now()));
             setSheet(null);

@@ -14,6 +14,8 @@ const parse = (): Route => {
   return { view: 'compare' };
 };
 
+let lastDesign: DesignId = 'B';
+
 export const App = () => {
   const [route, setRoute] = useState<Route>(parse);
   useEffect(() => {
@@ -23,10 +25,17 @@ export const App = () => {
   }, []);
   const go = (h: string) => { window.location.hash = h; };
 
-  if (route.view === 'compare') return <ComparePage onOpen={(d) => go(`app-${d.toLowerCase()}`)} />;
+  // L'instance principale reste montée en permanence : le moteur, la persistance et les
+  // alarmes continuent pendant la consultation de la page de comparaison.
+  const compare = route.view === 'compare';
+  const design = route.view === 'app' ? route.design : lastDesign;
+  if (route.view === 'app') lastDesign = route.design;
   return (
-    <div className="fullscreen">
-      <Board key="live" live design={route.design} onDesignChange={(d) => go(`app-${d.toLowerCase()}`)} onOpenCompare={() => go('comparer')} />
-    </div>
+    <>
+      {compare && <ComparePage onOpen={(d) => go(`app-${d.toLowerCase()}`)} onBack={() => go(`app-${design.toLowerCase()}`)} />}
+      <div className="fullscreen" hidden={compare}>
+        <Board key="live" live design={design} onDesignChange={(d) => go(`app-${d.toLowerCase()}`)} onOpenCompare={() => go('comparer')} onLiveAlarm={compare ? () => go(`app-${design.toLowerCase()}`) : undefined} />
+      </div>
+    </>
   );
 };

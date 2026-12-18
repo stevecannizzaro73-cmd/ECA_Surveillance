@@ -2,7 +2,7 @@
 
 ## Tests automatiques (existants, `web/src/core/engine.test.ts`)
 
-14 tests : deux équipes par défaut · ajout jusqu'à la capacité · refus de retirer une équipe engagée ·
+15 tests : deux équipes par défaut · ajout jusqu'à la capacité · refus de retirer une équipe engagée ·
 blocage du démarrage sans porteur/pression · anti-double-engagement · chronomètres indépendants ·
 alarme 1/3 à 8:20 (profil 25') · pas de redéclenchement · acquittement → contrôle attendu → contrôle ·
 fin du temps : alarme critique persistante et décompte négatif · acquittement d'une équipe sans effet

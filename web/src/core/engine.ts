@@ -158,6 +158,16 @@ export const duplicateOf = (s: Session, name: string, exceptWearerId?: string): 
   return null;
 };
 
+const norm = (n: string) => n.trim().toLocaleLowerCase('fr');
+
+/** Noms présents plusieurs fois dans une liste (même personne inscrite deux fois). */
+export const repeatedNames = (names: string[]): Set<string> => {
+  const seen = new Set<string>();
+  const rep = new Set<string>();
+  for (const n of names.map(norm).filter(Boolean)) (seen.has(n) ? rep : seen).add(n);
+  return rep;
+};
+
 export type WearerInput = { id?: string; name: string; initialPressure: number | null };
 
 /** Met à jour la préparation d'une équipe (avant engagement uniquement). */
@@ -196,6 +206,7 @@ export const startBlockers = (s: Session, t: Team): string[] => {
   if (t.phase !== 'idle') r.push('Équipe déjà engagée');
   const named = namedWearers(t);
   if (!named.length) r.push('Aucun porteur inscrit');
+  for (const n of repeatedNames(named.map((w) => w.name))) r.push(`Porteur inscrit deux fois dans l’équipe : ${n}`);
   for (const w of named) {
     if (!initialPressure(w)) r.push(`Pression de départ manquante : ${w.name}`);
     const dup = duplicateOf(s, w.name, w.id);
@@ -267,12 +278,18 @@ export const acknowledge = (s: Session, teamId: string, now: number): Session =>
 };
 
 /**
- * Contrôle effectué (HYPOTHÈSE H-05) : la saisie des pressions de contrôle résout
- * les alarmes intermédiaires acquittées. L'alarme critique ne se résout qu'à la sortie.
+ * Contrôle effectué (HYPOTHÈSE H-05) : les alarmes intermédiaires acquittées ne sont
+ * résolues que si une pression est saisie pour CHAQUE porteur encore engagé.
+ * Un contrôle incomplet est enregistré mais laisse l'équipe en « Contrôle attendu ».
+ * L'alarme critique ne se résout qu'à la sortie.
  */
 export const recordControl = (s: Session, teamId: string, pressures: Record<string, number | null>, now: number): Session => {
   const t = findTeam(s, teamId);
   if (!t || !isRunning(t)) return s;
+  const active = activeWearers(t);
+  const given = active.filter((w) => pressures[w.id] !== undefined && pressures[w.id] !== null);
+  if (!given.length) return s;
+  const complete = given.length === active.length;
   const next = mapTeam(s, teamId, (x) => ({
     ...x,
     wearers: x.wearers.map((w) => {
@@ -281,14 +298,12 @@ export const recordControl = (s: Session, teamId: string, pressures: Record<stri
         ? { ...w, pressures: [...w.pressures, { value: v, at: now, kind: 'intermediate' as const }] }
         : w;
     }),
-    alarms: x.alarms.map((a) =>
-      a.level === 'intermediate' && a.acknowledgedAt !== null && a.resolvedAt === null ? { ...a, resolvedAt: now } : a
-    )
+    alarms: complete
+      ? x.alarms.map((a) => (a.level === 'intermediate' && a.acknowledgedAt !== null && a.resolvedAt === null ? { ...a, resolvedAt: now } : a))
+      : x.alarms
   }));
-  const txt = activeWearers(t)
-    .map((w) => `${w.name} ${pressures[w.id] ?? '—'} bar`)
-    .join(', ');
-  return log(next, now, t, 'control', `Contrôle : ${txt}`);
+  const txt = active.map((w) => `${w.name} ${pressures[w.id] ?? '—'} bar`).join(', ');
+  return log(next, now, t, 'control', `Contrôle${complete ? '' : ' incomplet'} : ${txt}`);
 };
 
 export const toggleRetreat = (s: Session, teamId: string, now: number): Session => {

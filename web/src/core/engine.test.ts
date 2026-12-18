@@ -68,6 +68,12 @@ describe('démarrage', () => {
     expect(startBlockers(s, s.teams[1]).join()).toMatch(/déjà inscrit dans Équipe 1/);
   });
 
+  it('refuse la même personne deux fois dans une équipe', () => {
+    const s = prepared(createSession(), 0, ['Muller', ' muller']);
+    expect(startBlockers(s, s.teams[0]).join()).toMatch(/inscrit deux fois/);
+    expect(startTeam(s, s.teams[0].id, T0).teams[0].phase).toBe('idle');
+  });
+
   it('chronomètres indépendants par équipe', () => {
     let s = prepared(prepared(createSession(), 0), 1, ['Favre']);
     s = startTeam(s, s.teams[0].id, T0);
@@ -103,7 +109,11 @@ describe('alarmes (seuils REGIS 500 documentés, profil 25 min)', () => {
     s = acknowledge(s, s.teams[0].id, T0 + 9 * MIN);
     expect(soundLevel(s)).toBeNull();
     expect(teamStatus(s.teams[0])).toBe('control');
-    s = recordControl(s, s.teams[0].id, { [s.teams[0].wearers[0].id]: 220 }, T0 + 10 * MIN);
+    const [a, b] = s.teams[0].wearers;
+    expect(recordControl(s, s.teams[0].id, {}, T0 + 10 * MIN)).toBe(s); // contrôle vide : rien
+    s = recordControl(s, s.teams[0].id, { [a.id]: 220 }, T0 + 10 * MIN);
+    expect(teamStatus(s.teams[0])).toBe('control'); // contrôle incomplet
+    s = recordControl(s, s.teams[0].id, { [a.id]: 220, [b.id]: 210 }, T0 + 10 * MIN);
     expect(teamStatus(s.teams[0])).toBe('engaged');
   });
 

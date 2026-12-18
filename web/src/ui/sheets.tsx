@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { activeWearers, duplicateOf, formatTimeOfDay, initialPressure, MAX_WEARERS, type WearerInput } from '../core/engine';
+import { activeWearers, duplicateOf, repeatedNames, formatTimeOfDay, initialPressure, MAX_WEARERS, type WearerInput } from '../core/engine';
 import { profiles } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
@@ -29,7 +29,13 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
   const set = (i: number, patch: Partial<WearerInput>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const value = { wearers: rows, profileId, mission, sector };
   const named = rows.filter((r) => r.name.trim());
-  const dupes = rows.map((r) => (r.name.trim() ? duplicateOf(session, r.name, r.id) : null)).map((d) => (d && d !== team.label ? d : null));
+  const repeated = repeatedNames(rows.map((r) => r.name));
+  const dupes = rows.map((r) => {
+    if (!r.name.trim()) return null;
+    if (repeated.has(r.name.trim().toLocaleLowerCase('fr'))) return 'cette équipe (deux fois)';
+    const d = duplicateOf(session, r.name, r.id);
+    return d && d !== team.label ? d : null;
+  });
   const ready = named.length > 0 && named.every((r) => r.initialPressure !== null) && dupes.every((d) => !d);
 
   const suggestions = (q: string) => {
@@ -128,7 +134,11 @@ export const ControlSheet = ({ team, onValidate, onClose, alarmBanner }: Base & 
       title={`${team.label} — contrôle des pressions`}
       onClose={onClose}
       alarmBanner={alarmBanner}
-      footer={<Btn tone="primary" wide onClick={() => onValidate(vals)}>VALIDER LE CONTRÔLE</Btn>}
+      footer={
+        <Btn tone="primary" wide disabled={ws.some((w) => vals[w.id] === null)} onClick={() => onValidate(vals)}>
+          {ws.some((w) => vals[w.id] === null) ? 'SAISIR LA PRESSION DE CHAQUE PORTEUR' : 'VALIDER LE CONTRÔLE'}
+        </Btn>
+      }
     >
       <p className="note">Saisir la pression annoncée par chaque porteur. Une valeur non saisie reste « inconnue » : elle n’est jamais estimée.</p>
       {ws.map((w) => (
@@ -262,8 +272,8 @@ export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) 
 
 // ------------------------------------------------------------ réglages
 
-export const SettingsPanel = ({ design, theme, speed, onDesign, onTheme, onSpeed, onScenario, onCompare, onClose }: Base & {
-  design: DesignId; theme: 'day' | 'night'; speed: number; onCompare?: () => void;
+export const SettingsPanel = ({ design, theme, speed, engaged, onDesign, onTheme, onSpeed, onScenario, onCompare, onClose }: Base & {
+  design: DesignId; theme: 'day' | 'night'; speed: number; engaged: number; onCompare?: () => void;
   onDesign: (d: DesignId) => void; onTheme: (t: 'day' | 'night') => void; onSpeed: (n: number) => void; onScenario: (s: ScenarioId | 'reset') => void;
 }) => (
   <Sheet title="Réglages du prototype" onClose={onClose}>
@@ -277,6 +287,7 @@ export const SettingsPanel = ({ design, theme, speed, onDesign, onTheme, onSpeed
       ))}
     </div>
     {onCompare && <Btn tone="neutral" size="min" onClick={onCompare}>Ouvrir la page de comparaison des designs A · B · C</Btn>}
+    {onCompare && engaged > 0 && <p className="note">La surveillance et les alarmes continuent pendant la consultation de la page de comparaison ; un bandeau permet d’y revenir.</p>}
     <div className="field-label">Affichage</div>
     <div className="segmented">
       <button type="button" className={`seg${theme === 'day' ? ' is-on' : ''}`} onClick={() => onTheme('day')}><strong>Jour</strong></button>
@@ -289,12 +300,13 @@ export const SettingsPanel = ({ design, theme, speed, onDesign, onTheme, onSpeed
       ))}
     </div>
     <div className="field-label">Scénarios de démonstration (données fictives)</div>
+    {engaged > 0 && <p className="note"><strong>{engaged} équipe(s) engagée(s) :</strong> charger un scénario ou effacer les données est impossible tant que des équipes ne sont pas sorties.</p>}
     <div className="test-grid">
       {(Object.keys(scenarioLabels) as ScenarioId[]).map((s) => (
-        <Btn key={s} tone="neutral" size="min" onClick={() => onScenario(s)}>{scenarioLabels[s]}</Btn>
+        <Btn key={s} tone="neutral" size="min" disabled={engaged > 0} onClick={() => onScenario(s)}>{scenarioLabels[s]}</Btn>
       ))}
     </div>
-    <HoldButton tone="danger" size="min" onConfirm={() => onScenario('reset')} hint="Maintenir">Effacer toutes les données du prototype</HoldButton>
+    <HoldButton tone="danger" size="min" disabled={engaged > 0} onConfirm={() => onScenario('reset')} hint="Maintenir">Effacer toutes les données du prototype</HoldButton>
     <div className="field-label">Profils de surveillance</div>
     <table className="caps">
       <tbody>
