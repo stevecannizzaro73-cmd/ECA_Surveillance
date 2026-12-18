@@ -56,7 +56,7 @@ export const findTeam = (s: Session, teamId: string) => s.teams.find((t) => t.id
 
 // ---------------------------------------------------------------- temps
 
-export const isRunning = (t: Team) => t.phase === 'engaged' || t.phase === 'retreat';
+export const isRunning = (t: Team) => t.phase === 'engaged';
 
 export const elapsedMs = (t: Team, now: number, speed: number): number =>
   t.elapsedBaseMs + (t.runningSince !== null ? Math.max(0, now - t.runningSince) * speed : 0);
@@ -115,7 +115,6 @@ export const teamStatus = (t: Team): TeamStatus => {
   if (t.phase === 'idle') return namedWearers(t).length ? 'preparation' : 'available';
   if (unackedAlarms(t).length) return 'alarm';
   if (openAlarms(t).some((a) => a.level === 'critical')) return 'alarm';
-  if (t.phase === 'retreat') return 'retreat';
   if (openAlarms(t).length) return 'control';
   return 'engaged';
 };
@@ -134,7 +133,6 @@ export const statusLabel: Record<TeamStatus, string> = {
   engaged: 'Engagée',
   control: 'Contrôle attendu',
   alarm: 'Alarme',
-  retreat: 'En retrait',
   exited: 'Sortie confirmée'
 };
 
@@ -324,13 +322,6 @@ export const recordControl = (s: Session, teamId: string, pressures: Record<stri
   }));
   const txt = active.map((w) => `${wearerLabel(t, w)} ${pressures[w.id] ?? '—'} bar`).join(', ');
   return log(next, now, t, 'control', `Contrôle${complete ? '' : ' incomplet'} : ${txt}`);
-};
-
-export const toggleRetreat = (s: Session, teamId: string, now: number): Session => {
-  const t = findTeam(s, teamId);
-  if (!t || !isRunning(t)) return s;
-  const phase = t.phase === 'retreat' ? 'engaged' : 'retreat';
-  return log(mapTeam(s, teamId, (x) => ({ ...x, phase })), now, t, 'retreat', phase === 'retreat' ? 'Équipe en retrait' : 'Retrait annulé');
 };
 
 /**

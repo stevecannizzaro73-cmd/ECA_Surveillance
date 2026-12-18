@@ -11,7 +11,8 @@ export const loadSession = (): Session | null => {
     const s = JSON.parse(raw) as Session;
     if (!(s && s.version === 1 && Array.isArray(s.teams))) return null;
     // Ancien champ « mission » → canal radio
-    s.teams = s.teams.map((t) => ({ ...t, radioChannel: t.radioChannel ?? (t as unknown as { mission?: string }).mission ?? '' }));
+    // Fonction « retrait » supprimée (Steve, 18.12.2026) : une équipe en retrait reste engagée.
+    s.teams = s.teams.map((t) => ({ ...t, phase: (t.phase as string) === 'retreat' ? 'engaged' : t.phase, radioChannel: t.radioChannel ?? (t as unknown as { mission?: string }).mission ?? '' }));
     return s;
   } catch {
     return null;

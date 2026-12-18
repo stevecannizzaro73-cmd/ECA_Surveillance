@@ -27,7 +27,7 @@ import { Btn, HoldButton } from './controls';
 import { IconClose, StatusIcon } from './icons';
 
 export type DesignId = 'A' | 'B' | 'C';
-export type TeamAction = 'prepare' | 'start' | 'ack' | 'control' | 'retreat' | 'exit' | 'release' | 'remove';
+export type TeamAction = 'prepare' | 'start' | 'ack' | 'control' | 'exit' | 'release' | 'remove';
 
 type Props = {
   team: Team;
@@ -100,7 +100,7 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
   const level = teamAlarmLevel(team);
   const unacked = unackedAlarms(team);
   const open = openAlarms(team);
-  const running = team.phase === 'engaged' || team.phase === 'retreat';
+  const running = team.phase === 'engaged';
   const rem = running || team.phase === 'exited' ? remainingMs(team, now, session.speed) : durationMs(team);
   const el = running || team.phase === 'exited' ? elapsedMs(team, now, session.speed) : 0;
   const over = rem < 0;
@@ -139,9 +139,6 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
     actions = (
       <>
         <Btn tone={st === 'control' ? 'warning' : 'neutral'} size={design === 'C' ? 'main' : big} onClick={() => onAction('control')}>CONTRÔLE</Btn>
-        {design !== 'C' && (
-          <Btn tone="neutral" size={big} onClick={() => onAction('retreat')}>{team.phase === 'retreat' ? 'ANNULER RETRAIT' : 'RETRAIT'}</Btn>
-        )}
         <Btn tone="primary" size={big} onClick={() => onAction('exit')}>SORTIE</Btn>
       </>
     );

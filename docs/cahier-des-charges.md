@@ -29,7 +29,7 @@ Ce n'est **pas** un logiciel administratif : le porteur s'inscrit vite, le surve
 | EF-01 | Au démarrage : 2 équipes disponibles, sans dossier administratif préalable. | ✅ |
 | EF-02 | Ajout d'équipes (grand bouton), capacité max réaliste [H : 6]. Retrait impossible si engagée. | ✅ |
 | EF-03 | Carte par équipe : indicatif, état, porteurs, pressions, profil, heure de départ, écoulé, restant, mission, secteur, prochaine échéance, alarmes, commandes. | ✅ |
-| EF-04 | États : Disponible, En préparation, Engagée, Contrôle attendu, Alarme, En retrait, Sortie confirmée — avec icône + texte, jamais la couleur seule. | ✅ |
+| EF-04 | États : Disponible, En préparation, Engagée, Contrôle attendu, Alarme, Sortie confirmée (« En retrait » supprimé, D-25) — avec icône + texte, jamais la couleur seule. | ✅ |
 | EF-05 | 2 porteurs par défaut, 3e ajoutable [H] ; répertoire local, recherche, anti-double-engagement. | ✅ |
 | EF-06 | Clavier numérique XXL ; aucune pression préremplie ; pressions intermédiaires horodatées ; pression inconnue clairement signalée. | ✅ |
 | EF-07 | Démarrage simple et protégé contre l'erreur ; retour visuel et sonore. | ✅ |

@@ -51,7 +51,7 @@ export type Alarm = {
   resolvedAt: number | null;
 };
 
-export type TeamPhase = 'idle' | 'engaged' | 'retreat' | 'exited';
+export type TeamPhase = 'idle' | 'engaged' | 'exited';
 
 export type Team = {
   id: string;
@@ -80,7 +80,6 @@ export type TeamStatus =
   | 'engaged'
   | 'control'
   | 'alarm'
-  | 'retreat'
   | 'exited';
 
 export type JournalEvent = {
@@ -94,7 +93,6 @@ export type JournalEvent = {
     | 'alarm'
     | 'acknowledged'
     | 'control'
-    | 'retreat'
     | 'exit-partial'
     | 'exit'
     | 'released'

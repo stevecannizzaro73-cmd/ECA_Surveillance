@@ -12,7 +12,6 @@ export const IconPreparation = ({ size = 24 }: P) => svg(size, <><path d="M4 20h
 export const IconEngaged = ({ size = 24 }: P) => svg(size, <path d="M7 4l13 8-13 8z" fill="currentColor" />);
 export const IconControl = ({ size = 24 }: P) => svg(size, <><circle cx="12" cy="13" r="8" /><path d="M12 13l3-3M9 2h6" /></>);
 export const IconAlarm = ({ size = 24 }: P) => svg(size, <><path d="M12 3l10 18H2z" fill="currentColor" stroke="none" /><path d="M12 10v5M12 18v.5" stroke="var(--icon-cut, #fff)" /></>);
-export const IconRetreat = ({ size = 24 }: P) => svg(size, <><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 010 10h-3" /></>);
 export const IconExited = ({ size = 24 }: P) => svg(size, <path d="M4 12l5 5L20 6" />);
 export const IconPlus = ({ size = 24 }: P) => svg(size, <path d="M12 5v14M5 12h14" />);
 export const IconBell = ({ size = 24 }: P) => svg(size, <><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /><path d="M10 21h4" /></>);
@@ -31,7 +30,6 @@ export const StatusIcon = ({ status, size = 24 }: { status: TeamStatus; size?: n
     case 'engaged': return <IconEngaged size={size} />;
     case 'control': return <IconControl size={size} />;
     case 'alarm': return <IconAlarm size={size} />;
-    case 'retreat': return <IconRetreat size={size} />;
     case 'exited': return <IconExited size={size} />;
   }
 };

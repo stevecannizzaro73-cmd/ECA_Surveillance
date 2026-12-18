@@ -39,7 +39,6 @@ Jamais la couleur seule : chaque état = **couleur + pictogramme + libellé en m
 | Contrôle attendu | chronomètre | `#B36B00` |
 | Alarme intermédiaire | triangle d'avertissement | `#E07800` |
 | Alarme critique | triangle + **motif hachuré** + bordure 6 px | `#C8001A` |
-| En retrait | flèche retour | `#5B3FB5` |
 | Sortie confirmée | coche | `#2F2F35` |
 | Défaillance système | bandeau noir/blanc inversé | `#000` |
 

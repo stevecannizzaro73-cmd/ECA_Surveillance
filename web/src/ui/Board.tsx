@@ -22,7 +22,6 @@ import {
   teamAlarmLevel,
   teamStatus,
   tick,
-  toggleRetreat,
   unackedAlarms
 } from '../core/engine';
 import { clearSession, loadSession, saveSession } from '../core/persistence';
@@ -153,7 +152,6 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
       case 'prepare': case 'control': case 'exit': setSheet({ kind: a, teamId }); break;
       case 'start': update((s, t) => startTeam(s, teamId, t)); if (live) patterns.start(); break;
       case 'ack': update((s, t) => acknowledge(s, teamId, t)); break;
-      case 'retreat': update((s, t) => toggleRetreat(s, teamId, t)); break;
       case 'release': update((s, t) => releaseTeam(s, teamId, t)); break;
       case 'remove': update((s, t) => removeTeam(s, teamId, t)); break;
     }
@@ -229,7 +227,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
           {session.teams.map((t) => {
             const st = teamStatus(t);
             const lv = teamAlarmLevel(t);
-            const running = t.phase === 'engaged' || t.phase === 'retreat';
+            const running = t.phase === 'engaged';
             return (
               <button key={t.id} type="button" className={`strip-chip st-${st === 'alarm' ? lv : st}`} onClick={() => scrollTo(t.id)}>
                 <StatusIcon status={st} size={18} />

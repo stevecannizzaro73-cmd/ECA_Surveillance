@@ -153,7 +153,6 @@ button { font-family: inherit; }
 .st-control { --tone: var(--st-control); }
 .st-intermediate { --tone: var(--st-intermediate); }
 .st-critical { --tone: var(--st-critical); }
-.st-retreat { --tone: var(--st-retreat); }
 .st-exited { --tone: var(--st-exited); }
 
 .card-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
@@ -213,7 +212,7 @@ button { font-family: inherit; }
 .card.is-ringing { animation: ring 2s ease-in-out infinite; }
 @keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 var(--tone); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--tone) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .card.is-ringing { animation: none; } }
-.card.st-engaged, .card.st-control, .card.st-retreat, .card.st-preparation { border-color: var(--tone); }
+.card.st-engaged, .card.st-control, .card.st-preparation { border-color: var(--tone); }
 
 .visual-test .card { animation: ring 1s ease-in-out 3; border-color: var(--st-critical) !important; border-width: 6px; }
 
@@ -235,7 +234,7 @@ button { font-family: inherit; }
 .card.design-A.st-critical .badge, .card.design-A.st-intermediate .badge { background: var(--tone); color: #fff; padding: 6px 12px; --icon-cut: var(--tone); }
 .card.design-A.st-intermediate .badge { color: #121214; }
 .led { width: 22px; height: 22px; border-radius: 50%; background: var(--line); flex: none; }
-.led-engaged, .led-control, .led-retreat, .led-preparation { background: var(--tone); }
+.led-engaged, .led-control, .led-preparation { background: var(--tone); }
 .led-intermediate, .led-critical { background: var(--tone); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 25%, transparent); }
 .card.is-ringing .led { animation: led 1s steps(2, jump-none) infinite; }
 @keyframes led { 50% { opacity: .3; } }
