@@ -183,7 +183,6 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
         <div className="brand">
           <img className="brand-logo" src={ecaLogo} alt="ECA" />
           {!narrow && <span className="brand-name">Surveillance</span>}
-          <span className="app-version" title="Version du prototype">V{__APP_VERSION__}</span>
         </div>
         <span className="head-clock tabnum">{new Date(now).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}</span>
         {!narrow && (
@@ -248,6 +247,8 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
           </button>
         )}
       </main>
+
+      <footer className="app-foot">ECA Surveillance · version <strong className="tabnum">V{__APP_VERSION__}</strong></footer>
 
 
       {sheet?.kind === 'prepare' && sheetTeam && (

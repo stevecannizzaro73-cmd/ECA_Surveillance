@@ -18,7 +18,7 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | V0.0.5 — prototype interactif web, **non validé** (source unique : `web/package.json`) |
+| Version | V0.0.6 — prototype interactif web, **non validé** (source unique : `web/package.json`) |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | Android natif | pas commencé (phase 3) |
 | Ancienne app ECAir 3.0.0 | conservée à la racine (`src/`, `package.json`…) comme référence. Ne pas supprimer sans accord. |

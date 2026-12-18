@@ -8,11 +8,15 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance V0.0.6 — 18 décembre 2026 (prototype, non validé)
+
+- numéro de version déplacé en bas de l'écran, visible sur tablette et téléphone (demande de Steve, D-29) ;
+- Q-17 : pas de destinataire prérempli pour l'envoi du journal (réponse de Steve).
+
 ## ECA Surveillance V0.0.5 — 18 décembre 2026 (prototype, non validé)
 
 - journal des événements exporté en PDF (A4, généré sur l'appareil, hors ligne) : bouton « Télécharger le PDF » (D-30) ;
-- bouton « Envoyer par mail (PDF) » : menu Partager du téléphone ou de la tablette avec le PDF joint ; sinon PDF téléchargé et mail préparé (D-30) ;
-- numéro de version masqué dans l'en-tête sur téléphone (place), visible dans les Réglages.
+- bouton « Envoyer par mail (PDF) » : menu Partager du téléphone ou de la tablette avec le PDF joint ; sinon PDF téléchargé et mail préparé (D-30).
 
 ## ECA Surveillance V0.0.4 — 18 décembre 2026 (prototype, non validé)
 

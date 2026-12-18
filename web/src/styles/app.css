@@ -447,9 +447,10 @@ body { background: #fff; }
 .is-narrow .brand { margin-right: 10px; }
 .meta-radio { font-weight: 700; color: var(--text); }
 
-/* Numéro de version (source unique : web/package.json). */
-.app-version { align-self: flex-end; margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--eca-grey); white-space: nowrap; }
-.is-narrow .app-version { display: none; }
+/* Numéro de version en bas de l'écran (demande de Steve ; source unique : web/package.json). */
+.app-foot { flex: none; margin-top: auto; text-align: center; padding: 6px var(--s2); font-size: 13px; color: var(--eca-grey); border-top: 1px solid #e6e6e6; background: var(--bg); }
+.app-foot strong { color: var(--text); }
+
 
 /* Journal : export PDF / envoi par mail. */
 .journal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s2); }
