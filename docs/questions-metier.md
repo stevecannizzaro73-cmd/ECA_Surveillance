@@ -35,4 +35,4 @@ Statut : ❓ ouverte · ✅ répondue (réponse recopiée ici et dans le registr
 | Q-13 | Seuils de batterie faible / critique pour l'engagement ? |
 | Q-14 | Quelles tablettes et smartphones seront utilisés (modèle, version Android, coque, gants) ? |
 | Q-15 | Durée de conservation des données d'engagement et accès autorisés ? |
-| Q-16 | Ressources officielles ECA : logo vectoriel (SVG/PDF), police institutionnelle, pictogrammes. À déposer dans `assets/eca/`. |
+| Q-16 | 🟡 Logo reçu (JPG, 18.12.2026). Restent : logo vectoriel (SVG/PDF), police institutionnelle, pictogrammes. À déposer dans `assets/eca/`. |

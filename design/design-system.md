@@ -21,8 +21,8 @@ Version 0.1 — 18.12.2026. Implémentation : `web/src/styles/tokens.css`.
 
 **Logo** : symbole triangle + « ECA » + « Prévenir Secourir Assurer », éléments indissociables ;
 taille minimale 25 mm (sans descripteur en dessous) ; version négative sur fond rouge ; ne pas
-déformer, recolorer ou séparer. Le prototype affiche un **emplacement « ECA »**, pas le logo :
-le fichier vectoriel officiel est à fournir (Q-16).
+déformer, recolorer ou séparer. Le prototype affiche un **logo officiel**, pas le logo :
+Logo officiel fourni par Steve le 18.12.2026 (`assets/eca/Logo_ECA_positif_CMJN.jpg`) ; l'en-tête utilise une version PNG transparente sans descripteur (`web/src/assets/eca-logo-compact.png`). Une version vectorielle (SVG/PDF) reste souhaitable pour l'Android.
 
 **À valider avec l'ECA** : police institutionnelle, pictogrammes officiels, droit d'usage du logo
 dans une application opérationnelle.

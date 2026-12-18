@@ -27,6 +27,11 @@ import {
 } from '../core/engine';
 import { clearSession, loadSession, saveSession } from '../core/persistence';
 import { buildScenario, type ScenarioId } from '../core/scenarios';
+import ecaLogo from '../assets/eca-logo-compact.png';
+
+/** Vitesse par défaut du prototype (Steve, 18.12.2026) : ×30. Choix possibles : ×1, ×30, ×60. */
+export const DEMO_DEFAULT_SPEED = 30;
+const demo = (s: Session, now: number) => (s.speed === DEMO_DEFAULT_SPEED ? s : { ...setSpeed(s, DEMO_DEFAULT_SPEED, now), journal: s.journal });
 import type { Session } from '../core/types';
 import { keepScreenOn, patterns, readBattery, setSoundLevel, unlockAudio, type BatteryInfo } from '../platform/feedback';
 import { IconBattery, IconBell, IconGear, IconList, IconPlus, StatusIcon } from './icons';
@@ -66,11 +71,11 @@ const layoutFor = (n: number, w: number, h: number) => {
   return { cols: 2, rows: 3, narrow: false };
 };
 
-export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCompare, onLiveAlarm }: Props) => {
+export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) => {
   const [session, setSession] = useState<Session>(() => {
     const now = Date.now();
-    if (scenario) return buildScenario(scenario, now);
-    return (live && loadSession()) || buildScenario('available', now);
+    if (scenario) return demo(buildScenario(scenario, now), now);
+    return (live && loadSession()) || demo(buildScenario('available', now), now);
   });
   const [now, setNow] = useState(() => Date.now());
   const [sheet, setSheet] = useState<SheetState>(null);
@@ -82,7 +87,7 @@ export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCo
   const clockRef = useRef({ wall: Date.now(), mono: performance.now() });
 
   useEffect(() => {
-    if (scenario) setSession(buildScenario(scenario, Date.now()));
+    if (scenario) setSession(demo(buildScenario(scenario, Date.now()), Date.now()));
   }, [scenario]);
 
   // Mesure du conteneur (fonctionne aussi pour les aperçus de la page de comparaison)
@@ -180,9 +185,7 @@ export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCo
 
       <header className="app-head">
         <div className="brand">
-          {/* Évocation provisoire : le logo officiel vectoriel reste à fournir (Q-16). */}
-          <svg className="brand-tri" viewBox="0 0 40 34" aria-hidden><path d="M20 0 40 34H0Z" fill="var(--eca-red)" /></svg>
-          <span className="brand-eca">ECA</span>
+          <img className="brand-logo" src={ecaLogo} alt="ECA" />
           {!narrow && <span className="brand-name">Surveillance</span>}
         </div>
         <span className="head-clock tabnum">{new Date(now).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}</span>
@@ -191,7 +194,7 @@ export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCo
             <IconBattery size={20} /> {battery ? `${Math.round(battery.level * 100)} %` : 'n/d'}
           </span>
         )}
-        <span className="head-chip"><strong className="tabnum">{engaged}</strong>&nbsp;{narrow ? 'eng.' : `engagée${engaged > 1 ? 's' : ''}`}</span>
+        {!narrow && <span className="head-chip"><strong className="tabnum">{engaged}</strong>&nbsp;engagée{engaged > 1 ? 's' : ''}</span>}
         {narrow ? null : gLevel ? (
           <button type="button" className={`global-alarm ga-${gLevel}`} onClick={() => alarmTeams[0] && scrollTo(alarmTeams[0].id)}>
             <StatusIcon status="alarm" size={22} /> {alarmTeams.map((t) => t.label.replace('Équipe ', 'É')).join(' ')}
@@ -272,17 +275,14 @@ export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCo
       {sheet?.kind === 'history' && <HistoryPanel session={session} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'settings' && (
         <SettingsPanel
-          design={design}
           speed={session.speed}
           engaged={engaged}
           onClose={() => setSheet(null)}
-          onDesign={(d) => onDesignChange?.(d)}
-          onCompare={onOpenCompare}
           onSpeed={(n) => update((s, t) => setSpeed(s, n, t))}
           onScenario={(sc) => {
             if (engagedCount(session) > 0) return; // ne jamais écraser un engagement actif
-            if (sc === 'reset') { clearSession(); setSession(createSession()); }
-            else setSession(buildScenario(sc, Date.now()));
+            if (sc === 'reset') { clearSession(); setSession(demo(createSession(), Date.now())); }
+            else setSession(demo(buildScenario(sc, Date.now()), Date.now()));
             setSheet(null);
           }}
         />

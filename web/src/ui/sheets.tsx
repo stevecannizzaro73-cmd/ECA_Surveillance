@@ -5,7 +5,6 @@ import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
 import { audioState, canVibrate, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
-import type { DesignId } from './TeamCard';
 
 type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
 
@@ -268,25 +267,14 @@ export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) 
 
 // ------------------------------------------------------------ réglages
 
-export const SettingsPanel = ({ design, speed, engaged, onDesign, onSpeed, onScenario, onCompare, onClose }: Base & {
-  design: DesignId; speed: number; engaged: number; onCompare?: () => void;
-  onDesign: (d: DesignId) => void; onSpeed: (n: number) => void; onScenario: (s: ScenarioId | 'reset') => void;
+export const SettingsPanel = ({ speed, engaged, onSpeed, onScenario, onClose }: Base & {
+  speed: number; engaged: number;
+  onSpeed: (n: number) => void; onScenario: (s: ScenarioId | 'reset') => void;
 }) => (
   <Sheet title="Réglages du prototype" onClose={onClose}>
-    <div className="field-label">Proposition de design</div>
-    <div className="segmented">
-      {(['A', 'B', 'C'] as DesignId[]).map((d) => (
-        <button key={d} type="button" className={`seg${d === design ? ' is-on' : ''}`} onClick={() => onDesign(d)}>
-          <strong>{d}</strong>
-          <small>{d === 'A' ? 'Tableau type REGIS' : d === 'B' ? 'Deux grandes cartes' : 'Terrain XXL'}</small>
-        </button>
-      ))}
-    </div>
-    {onCompare && <Btn tone="neutral" size="min" onClick={onCompare}>Ouvrir la page de comparaison des designs A · B · C</Btn>}
-    {onCompare && engaged > 0 && <p className="note">La surveillance et les alarmes continuent pendant la consultation de la page de comparaison ; un bandeau permet d’y revenir.</p>}
     <div className="field-label">Vitesse des chronomètres (démonstration uniquement)</div>
     <div className="segmented">
-      {[1, 10, 30, 60].map((n) => (
+      {[1, 30, 60].map((n) => (
         <button key={n} type="button" className={`seg${n === speed ? ' is-on' : ''}`} onClick={() => onSpeed(n)}><strong>×{n}</strong><small>{n === 1 ? 'temps réel' : 'accéléré'}</small></button>
       ))}
     </div>
@@ -306,6 +294,6 @@ export const SettingsPanel = ({ design, speed, engaged, onDesign, onSpeed, onSce
         ))}
       </tbody>
     </table>
-    <p className="note">Dernière mise à jour de la page : {formatTimeOfDay(Date.now())}. Prototype V0.0.2.</p>
+    <p className="note">Dernière mise à jour de la page : {formatTimeOfDay(Date.now())}. Prototype V0.0.3.</p>
   </Sheet>
 );

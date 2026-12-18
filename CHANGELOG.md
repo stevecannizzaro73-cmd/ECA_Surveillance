@@ -11,6 +11,7 @@ Le projet suit le versionnement sémantique :
 ## ECA Surveillance V0.0.3 — 18 décembre 2026 (prototype, non validé)
 
 - design A (tableau type REGIS) retenu et épuré dans l'esprit d'eca-vaud.ch ;
+- logo officiel ECA dans l'en-tête ; choix du design retiré des réglages ; vitesse de démonstration ×30 par défaut (×1, ×30, ×60) ;
 - habillage inspiré d'eca-vaud.ch (fond blanc, Manrope, rouge ECA, boutons arrondis) ;
 - démarrage possible sans nom (« Porteur 1, 2 »), pression de départ 300 bar par défaut ;
 - message « annoncer la pression » si la pression de départ est inférieure à 270 bar ;
