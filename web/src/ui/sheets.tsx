@@ -13,20 +13,20 @@ type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
 export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBanner }: Base & {
   team: Team;
   session: Session;
-  onSave: (v: { wearers: WearerInput[]; profileId: string; mission: string; sector: string }) => void;
-  onStart: (v: { wearers: WearerInput[]; profileId: string; mission: string; sector: string }) => void;
+  onSave: (v: { wearers: WearerInput[]; profileId: string; radioChannel: string; sector: string }) => void;
+  onStart: (v: { wearers: WearerInput[]; profileId: string; radioChannel: string; sector: string }) => void;
 }) => {
   const [rows, setRows] = useState<WearerInput[]>(() =>
     team.wearers.map((w) => ({ id: w.id, name: w.name, initialPressure: initialPressure(w)?.value ?? DEFAULT_START_PRESSURE }))
   );
   const [profileId] = useState(team.profileId);
-  const [mission, setMission] = useState(team.mission);
+  const [radioChannel, setRadioChannel] = useState(team.radioChannel);
   const [sector, setSector] = useState(team.sector);
   const [keypadFor, setKeypadFor] = useState<number | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
 
   const set = (i: number, patch: Partial<WearerInput>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const value = { wearers: rows, profileId, mission, sector };
+  const value = { wearers: rows, profileId, radioChannel, sector };
   const repeated = repeatedNames(rows.map((r) => r.name));
   const dupes = rows.map((r) => {
     if (!r.name.trim()) return null;
@@ -97,8 +97,8 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
 
       <div className="two-col">
         <label>
-          <span className="field-label">Mission (facultatif)</span>
-          <input className="input" value={mission} onChange={(e) => setMission(e.target.value)} placeholder="ex. Extinction" />
+          <span className="field-label">Canal radio (facultatif)</span>
+          <input className="input" value={radioChannel} onChange={(e) => setRadioChannel(e.target.value)} placeholder="ex. Feu 3" />
         </label>
         <label>
           <span className="field-label">Secteur (facultatif)</span>

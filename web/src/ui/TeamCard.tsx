@@ -192,9 +192,9 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
         )}
       </header>
 
-      {design !== 'A' && (team.mission || team.sector) && (
+      {(team.radioChannel || team.sector) && (
         <div className="card-meta">
-          {team.mission && <span>{team.mission}</span>}
+          {team.radioChannel && <span className="meta-radio">Canal radio {team.radioChannel}</span>}
           {team.sector && <span>Secteur {team.sector}</span>}
           <span>{profile.shortName}</span>
         </div>

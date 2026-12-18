@@ -33,7 +33,7 @@ const prepared = (s: Session, idx: number, names = ['Muller', 'Rochat']) =>
   prepareTeam(
     s,
     s.teams[idx].id,
-    { wearers: names.map((n) => ({ name: n, initialPressure: 300 })), profileId: 'std30', mission: 'Extinction', sector: 'Rez' },
+    { wearers: names.map((n) => ({ name: n, initialPressure: 300 })), profileId: 'std30', radioChannel: 'Extinction', sector: 'Rez' },
     T0
   );
 
@@ -71,7 +71,7 @@ describe('démarrage', () => {
 
   it('pression de départ basse (< 270 bar) annoncée dans le journal', () => {
     let s = createSession();
-    s = prepareTeam(s, s.teams[0].id, { wearers: [{ name: 'Muller', initialPressure: 260 }], profileId: 'std30', mission: '', sector: '' }, T0);
+    s = prepareTeam(s, s.teams[0].id, { wearers: [{ name: 'Muller', initialPressure: 260 }], profileId: 'std30', radioChannel: '', sector: '' }, T0);
     s = startTeam(s, s.teams[0].id, T0);
     expect(s.journal.some((e) => /Pression de départ basse : Muller 260 bar/.test(e.text))).toBe(true);
     expect(isLowStart(270)).toBe(false);

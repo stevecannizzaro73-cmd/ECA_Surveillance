@@ -59,7 +59,8 @@ export type Team = {
   label: string;
   wearers: Wearer[];
   profileId: string;
-  mission: string;
+  /** Canal radio de l'équipe (remplace « mission », Steve 18.12.2026). */
+  radioChannel: string;
   sector: string;
   phase: TeamPhase;
   /** Heure murale du démarrage (affichage uniquement). */

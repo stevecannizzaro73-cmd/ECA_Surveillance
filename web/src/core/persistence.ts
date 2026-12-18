@@ -9,7 +9,10 @@ export const loadSession = (): Session | null => {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Session;
-    return s && s.version === 1 && Array.isArray(s.teams) ? s : null;
+    if (!(s && s.version === 1 && Array.isArray(s.teams))) return null;
+    // Ancien champ « mission » → canal radio
+    s.teams = s.teams.map((t) => ({ ...t, radioChannel: t.radioChannel ?? (t as unknown as { mission?: string }).mission ?? '' }));
+    return s;
   } catch {
     return null;
   }

@@ -22,7 +22,7 @@ export const makeTeam = (number: number): Team => ({
   label: `Équipe ${number}`,
   wearers: Array.from({ length: DEFAULT_WEARERS }, () => makeWearer()),
   profileId: 'std30',
-  mission: '',
+  radioChannel: '',
   sector: '',
   phase: 'idle',
   engagedAt: null,
@@ -187,7 +187,7 @@ export type WearerInput = { id?: string; name: string; initialPressure: number |
 export const prepareTeam = (
   s: Session,
   teamId: string,
-  input: { wearers: WearerInput[]; profileId: string; mission: string; sector: string },
+  input: { wearers: WearerInput[]; profileId: string; radioChannel: string; sector: string },
   now: number
 ): Session => {
   const t = findTeam(s, teamId);
@@ -205,7 +205,7 @@ export const prepareTeam = (
     ...x,
     wearers,
     profileId: input.profileId,
-    mission: input.mission,
+    radioChannel: input.radioChannel,
     sector: input.sector
   }));
 };

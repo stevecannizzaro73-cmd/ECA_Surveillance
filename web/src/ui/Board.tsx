@@ -75,7 +75,10 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
   const [session, setSession] = useState<Session>(() => {
     const now = Date.now();
     if (scenario) return demo(buildScenario(scenario, now), now);
-    return (live && loadSession()) || demo(buildScenario('available', now), now);
+    const saved = live ? loadSession() : null;
+    // Vitesse ×30 par défaut : appliquée aussi à une session enregistrée sans équipe en cours.
+    if (saved) return engagedCount(saved) > 0 ? saved : demo(saved, now);
+    return demo(buildScenario('available', now), now);
   });
   const [now, setNow] = useState(() => Date.now());
   const [sheet, setSheet] = useState<SheetState>(null);

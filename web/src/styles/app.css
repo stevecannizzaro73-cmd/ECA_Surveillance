@@ -445,3 +445,4 @@ body { background: #fff; }
 /* Logo officiel ECA (fourni par Steve), version sans descripteur pour la petite taille (charte : < 25 mm). */
 .brand-logo { height: 40px; width: auto; display: block; }
 .is-narrow .brand-logo { height: 30px; }
+.meta-radio { font-weight: 700; color: var(--text); }
