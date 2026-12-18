@@ -5,6 +5,8 @@ import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
 import { audioState, canVibrate, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
+import { buildJournalReport } from '../core/journalReport';
+import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
 
 type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
 
@@ -250,20 +252,36 @@ export const TestPanel = ({ battery, onClose, onVisualTest }: Base & { battery: 
 
 // ------------------------------------------------------------ historique
 
-export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) => (
-  <Sheet title="Journal des événements" onClose={onClose}>
-    {session.journal.length === 0 && <p className="note">Aucun événement.</p>}
-    <ol className="journal">
-      {[...session.journal].reverse().map((e) => (
-        <li key={e.id} className={`ev-${e.type}`}>
-          <span className="tabnum ev-time">{new Date(e.at).toLocaleTimeString('fr-CH')}</span>
-          <span className="ev-team">{e.teamLabel}</span>
-          <span className="ev-text">{e.text}</span>
-        </li>
-      ))}
-    </ol>
-  </Sheet>
-);
+const shareNote: Record<ShareResult, string> = {
+  shared: 'Journal PDF transmis à l’application choisie.',
+  cancelled: 'Envoi annulé.',
+  'downloaded-mail': 'Le PDF a été téléchargé et un mail a été préparé : joignez-y le fichier avant l’envoi.',
+  failed: 'Envoi impossible sur cet appareil. Utilisez « Télécharger le PDF ».'
+};
+
+export const HistoryPanel = ({ session, onClose }: Base & { session: Session }) => {
+  const [note, setNote] = useState<string | null>(null);
+  const report = () => buildJournalReport(session, Date.now(), __APP_VERSION__);
+  return (
+    <Sheet title="Journal des événements" onClose={onClose}>
+      <div className="journal-actions">
+        <Btn tone="primary" size="main" onClick={async () => { setNote(null); setNote(shareNote[await emailJournalPdf(report())]); }}>ENVOYER PAR MAIL (PDF)</Btn>
+        <Btn tone="neutral" size="main" onClick={() => { downloadJournalPdf(report()); setNote('PDF téléchargé.'); }}>TÉLÉCHARGER LE PDF</Btn>
+      </div>
+      {note && <p className="note" role="status">{note}</p>}
+      {session.journal.length === 0 && <p className="note">Aucun événement.</p>}
+      <ol className="journal">
+        {[...session.journal].reverse().map((e) => (
+          <li key={e.id} className={`ev-${e.type}`}>
+            <span className="tabnum ev-time">{new Date(e.at).toLocaleTimeString('fr-CH')}</span>
+            <span className="ev-team">{e.teamLabel}</span>
+            <span className="ev-text">{e.text}</span>
+          </li>
+        ))}
+      </ol>
+    </Sheet>
+  );
+};
 
 // ------------------------------------------------------------ réglages
 

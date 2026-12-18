@@ -450,3 +450,7 @@ body { background: #fff; }
 /* Numéro de version (source unique : web/package.json). */
 .app-version { align-self: flex-end; margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--eca-grey); white-space: nowrap; }
 .is-narrow .app-version { display: none; }
+
+/* Journal : export PDF / envoi par mail. */
+.journal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s2); }
+.is-narrow .journal-actions, .sheet .journal-actions { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }

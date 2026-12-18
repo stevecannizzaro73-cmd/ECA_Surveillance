@@ -28,6 +28,7 @@ Criticité = P × G. Risque résiduel estimé **après** mesures, à confirmer e
 | R19 | Saturation de l'interface | Trop d'équipes | Lecture lente | 2 | 3 | Capacité max, disposition adaptative | Second surveillant | Moyen | Essai 4/6 équipes |
 | R20 | Confusion formation / intervention | Mode formation actif | Données fausses en intervention | 2 | 4 | Bandeau permanent, données séparées, accélération interdite hors formation | — | Faible | Revue |
 | R21 | Dépendance excessive à l'application | Confiance aveugle | Abandon des contrôles humains | 3 | 4 | Message « échéance de surveillance ≠ autonomie », pas de pression simulée | Formation, procédure | Moyen | Formation |
+| R22 | Journal PDF envoyé par mail | Diffusion de noms de porteurs hors du service | Fuite de données personnelles | 2 | 3 | Aucun envoi automatique, destinataire choisi par l'utilisateur, mention « données fictives » en prototype | Règles de diffusion à définir (Q-15, Q-17) | Moyen | Steve / ECA |
 
 ## Conditions préalables à une utilisation opérationnelle (proposition)
 
