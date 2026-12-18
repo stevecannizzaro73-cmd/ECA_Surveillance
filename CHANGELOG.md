@@ -8,7 +8,53 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
-## 3.0.0 — 16 août 2026
+## ECA Surveillance V0.0.6 — 18 décembre 2026 (prototype, non validé)
+
+- numéro de version déplacé en bas de l'écran, visible sur tablette et téléphone (demande de Steve, D-29) ;
+- Q-17 : pas de destinataire prérempli pour l'envoi du journal (réponse de Steve).
+
+## ECA Surveillance V0.0.5 — 18 décembre 2026 (prototype, non validé)
+
+- journal des événements exporté en PDF (A4, généré sur l'appareil, hors ligne) : bouton « Télécharger le PDF » (D-30) ;
+- bouton « Envoyer par mail (PDF) » : menu Partager du téléphone ou de la tablette avec le PDF joint ; sinon PDF téléchargé et mail préparé (D-30).
+
+## ECA Surveillance V0.0.4 — 18 décembre 2026 (prototype, non validé)
+
+- numéro de version affiché dans l'en-tête et les Réglages, source unique `web/package.json`, incrémenté à chaque livraison (D-29) ;
+- logo officiel ECA complet (« Prévenir Secourir Assurer ») dans l'en-tête (D-26) ;
+- grand chiffre de la carte : temps restant jusqu'à 30 min (D-27) ;
+- bandeau jaune « prototype non validé » retiré de l'écran, mention conservée dans les Réglages (D-28).
+
+## ECA Surveillance V0.0.3 — 18 décembre 2026 (prototype, non validé)
+
+- design A (tableau type REGIS) retenu et épuré dans l'esprit d'eca-vaud.ch ;
+- fonction « Retrait » supprimée ;
+- champ « Mission » remplacé par « Canal radio », affiché sur la carte ;
+- logo officiel ECA dans l'en-tête ; choix du design retiré des réglages ; vitesse de démonstration ×30 par défaut (×1, ×30, ×60) ;
+- habillage inspiré d'eca-vaud.ch (fond blanc, Manrope, rouge ECA, boutons arrondis) ;
+- démarrage possible sans nom (« Porteur 1, 2 »), pression de départ 300 bar par défaut ;
+- message « annoncer la pression » si la pression de départ est inférieure à 270 bar ;
+- profil Standard 30 min avec alarmes à 10 et 20 min (intermédiaires) et 30 min (fin, critique) ;
+- une seule équipe au démarrage ; profil Standard uniquement (longue durée retiré) ;
+- mode jour/nuit supprimé : un affichage standard unique ;
+- l'application s'ouvre directement sur le tableau (comparaison des designs via Réglages).
+
+## ECA Surveillance V0.0.2 — 18 décembre 2026 (prototype, non validé)
+
+- analyse du dépôt, du REGIS 500 (documentation Dräger publique) et de la charte logo ECA 2024 ;
+- documentation : AGENTS.md, cahier des charges, matrice REGIS 500, analyse des risques, registre des
+  décisions, architecture, plan de tests, questions métier, roadmap, sécurité ;
+- système de design (couleurs ECA, états, zones tactiles, jour/nuit) ;
+- prototype web `web/` : moteur métier testé (15 tests), trois propositions de design A/B/C,
+  adaptation tablette/smartphone, ajout d'équipes, chronomètres de démonstration accélérables,
+  alarmes simulées, acquittement, contrôle des pressions, sortie partielle, journal, test des alarmes,
+  page de comparaison des designs ;
+- CI GitHub Actions : tests et build du prototype.
+
+Limites : aucune règle opérationnelle validée ; flash et gestion du volume indisponibles en web ;
+pas de fonctionnement garanti en arrière-plan ; logo ECA officiel non intégré.
+
+## ECAir 3.0.0 — 16 août 2026
 
 - extraction de la surveillance ARI dans une application ECAir autonome ;
 - reprise des équipes, porteurs, missions, pressions, alarmes et chronomètres ;

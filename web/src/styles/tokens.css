@@ -1,0 +1,58 @@
+/* =====================================================================
+   ECA Surveillance — jetons du système de design (voir design/design-system.md)
+   Couleurs institutionnelles : charte logo ECA 2024 (Pantone 485 C / 425 C).
+   Couleurs d'état : changement de couleur en alarme validé par Steve (18.12.2026). Jamais la couleur seule :
+   chaque état a aussi un pictogramme et un libellé.
+   ===================================================================== */
+:root {
+  /* Institutionnel (charte ECA) */
+  --eca-red: #e42834;      /* Pantone 485 C · RGB 228 40 52 */
+  --eca-grey: #616065;     /* Pantone 425 C · RGB 97 96 101 */
+  --eca-white: #ffffff;
+  --eca-black: #000000;
+
+  /* Typographie : Inter (OFL, embarquée localement) — chiffres tabulaires */
+  --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-num: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --fs-xs: 13px;
+  --fs-s: 15px;
+  --fs-m: 18px;
+  --fs-l: 22px;
+  --fs-xl: 28px;
+
+  /* Zones tactiles (dp ≈ px CSS) */
+  --touch-min: 56px;   /* commandes secondaires, en-tête */
+  --touch-main: 72px;  /* commandes principales (objectif 64–80 dp) */
+  --touch-xxl: 96px;   /* commande critique en mode terrain */
+  --gap-touch: 12px;   /* espace minimal entre deux commandes */
+
+  /* Espacements (base 4) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --radius: 14px;
+  --radius-s: 10px;
+
+  /* Durée de maintien pour les commandes protégées */
+  --hold-ms: 1200ms;
+}
+
+/* ---------- Affichage standard unique (mode jour/nuit supprimé, 18.12.2026) ----------
+   Fond blanc et gris très clair, inspiré d'eca-vaud.ch ; contraste élevé pour le plein soleil. */
+.theme-std {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f3f3;
+  --line: #e3e3e3;
+  --text: #1a1a1a;
+  --text-2: #4a4a50;
+  --text-inverse: #ffffff;
+
+  --st-available: #6b6b72;
+  --st-preparation: #0b5cad;
+  --st-engaged: #137a3e;
+  --st-control: #b36b00;
+  --st-intermediate: #e07800;
+  --st-critical: #c8001a;
+  --st-exited: #2f2f35;
+  --st-failure: #000000;
+
+}

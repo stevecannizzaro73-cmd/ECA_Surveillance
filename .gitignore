@@ -8,3 +8,9 @@ coverage/
 tmp/
 *.log
 
+
+# Signature et secrets
+.env
+*.jks
+*.keystore
+keystore.properties

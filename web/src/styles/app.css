@@ -1,0 +1,457 @@
+/* ECA Surveillance — styles du prototype. Jetons : tokens.css */
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { font-family: var(--font); background: #f4f4f5; color: #121214; -webkit-tap-highlight-color: transparent; }
+button { font-family: inherit; }
+.tabnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'zero' 0; }
+
+.fullscreen { position: fixed; inset: 0; }
+
+/* ======================================================= application */
+.eca-app {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  overflow: hidden;
+  user-select: none;
+}
+.eca-app.is-narrow { overflow-y: auto; }
+
+.proto-bar {
+  flex: none;
+  color: #121214; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-align: center;
+  padding: 3px 8px;
+}
+.proto-bar { background: #ffd400; border-bottom: 1px solid #121214; font-size: 11px; padding: 2px 8px; }
+
+/* ------------- en-tête compact ------------- */
+.app-head {
+  flex: none;
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  min-height: 64px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.app-head > * { flex: none; }
+.app-head .head-spacer { flex: 1 1 0; min-width: 0; }
+.is-narrow .app-head { gap: 4px; padding: 6px 8px; position: sticky; top: 0; z-index: 5; }
+.is-narrow .head-clock { margin-right: 6px; }
+.is-narrow .brand-mark { height: 36px; font-size: 18px; padding: 0 8px; }
+.is-medium .app-head { gap: var(--s2); }
+.is-medium .head-hw { display: none; }
+.app-head { overflow: hidden; }
+.card-head { flex-wrap: wrap; row-gap: 4px; }
+.is-narrow .card.design-C .badge { font-size: var(--fs-m); }
+.is-medium .head-icon span { display: none; }
+.is-medium .head-icon { min-width: 56px; }
+.brand { display: flex; align-items: center; gap: var(--s2); }
+.brand-mark {
+  display: inline-grid; place-items: center;
+  height: 40px; padding: 0 10px; border-radius: 6px;
+  background: var(--eca-red); color: #fff; font-weight: 900; font-size: 20px; letter-spacing: .02em;
+}
+.brand-name { font-weight: 800; font-size: var(--fs-l); }
+.head-clock { font-weight: 800; font-size: var(--fs-xl); }
+.head-chip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; }
+.head-chip strong { color: var(--text); font-size: var(--fs-m); }
+.head-spacer { flex: 1; }
+.global-ok { font-size: var(--fs-s); color: var(--text-2); }
+.global-alarm {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--radius-s);
+  font-weight: 900; font-size: var(--fs-m); color: #fff; --icon-cut: currentColor; cursor: pointer; white-space: nowrap;
+}
+.global-alarm svg { color: #fff; }
+.ga-critical { background: var(--st-critical); }
+.ga-intermediate { background: var(--st-intermediate); color: #121214; }
+.ga-intermediate svg { color: #121214; }
+.head-icon { flex-direction: column; gap: 0 !important; font-size: 12px !important; min-width: 64px; padding: 4px 8px !important; }
+.is-narrow .head-icon span { display: none; }
+.is-narrow .head-icon { min-width: 48px; padding: 0 4px !important; }
+.head-add { white-space: nowrap; }
+
+.anomaly {
+  flex: none; display: flex; align-items: center; gap: var(--s3); justify-content: space-between;
+  background: var(--st-failure); color: var(--bg); padding: var(--s2) var(--s4); font-weight: 700;
+}
+.anomaly .btn { color: var(--bg); border-color: var(--bg); }
+
+/* ------------- bandeau des équipes (smartphone / >4 équipes) ------------- */
+.strip {
+  flex: none; display: flex; gap: var(--s2); overflow-x: auto;
+  padding: var(--s2) var(--s3); background: var(--surface-2); border-bottom: 1px solid var(--line);
+}
+.is-narrow .strip { position: sticky; top: 0; z-index: 4; }
+.strip-chip {
+  --tone: var(--st-available);
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 48px; padding: 0 12px; border-radius: 24px;
+  border: 3px solid var(--tone); background: var(--surface); color: var(--text);
+  font-weight: 800; font-size: var(--fs-s); cursor: pointer;
+}
+.strip-chip svg { color: var(--tone); }
+.strip-chip.st-critical { background: var(--tone); color: #fff; }
+.strip-chip.st-critical svg { color: #fff; --icon-cut: var(--tone); }
+.strip-chip.st-intermediate { background: var(--tone); color: #121214; }
+.strip-chip.st-intermediate svg { color: #121214; --icon-cut: var(--tone); }
+
+/* ------------- grille des équipes ------------- */
+.grid {
+  flex: 1; min-height: 0;
+  display: grid; gap: var(--s3);
+  padding: var(--s3);
+}
+.is-narrow .grid { display: flex; flex-direction: column; flex: none; }
+.add-tile { min-height: var(--touch-main); }
+
+/* ======================================================= boutons */
+.btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  border: 2px solid transparent; border-radius: var(--radius-s);
+  font-weight: 800; letter-spacing: .02em; line-height: 1.1; text-align: center;
+  cursor: pointer; touch-action: manipulation;
+  padding: 0 var(--s4);
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible { outline: 4px solid var(--st-preparation); outline-offset: 2px; }
+.btn-min { min-height: var(--touch-min); font-size: var(--fs-s); }
+.btn-main { min-height: var(--touch-main); font-size: var(--fs-m); }
+.btn-xxl { min-height: var(--touch-xxl); font-size: var(--fs-xl); }
+.btn-wide { width: 100%; }
+.btn-primary { background: #121214; color: #fff; }
+.btn-neutral { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+.btn-ghost { background: transparent; color: var(--text); border-color: transparent; }
+.btn-success { background: var(--st-engaged); color: #fff; }
+.btn-warning { background: var(--st-intermediate); color: #121214; }
+.btn-danger { background: var(--st-critical); color: #fff; }
+.btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(.92); }
+
+/* Commande protégée par appui maintenu */
+.btn-hold { flex-direction: column; gap: 2px; }
+.hold-fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: rgba(255,255,255,.35); pointer-events: none; }
+.is-holding .hold-fill { transform: scaleX(1); transition: transform var(--hold) linear; }
+.hold-label { position: relative; }
+.hold-hint { position: relative; font-size: 12px; font-weight: 600; opacity: .85; letter-spacing: 0; }
+
+/* ======================================================= carte d'équipe (commun) */
+.card {
+  --tone: var(--st-available);
+  position: relative; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s3);
+  background: var(--surface); color: var(--text);
+  border: 3px solid var(--line); border-radius: var(--radius);
+  container-type: size;
+}
+.is-narrow .card, .eca-app.is-narrow .card { container-type: inline-size; }
+.st-available { --tone: var(--st-available); }
+.st-preparation { --tone: var(--st-preparation); }
+.st-engaged { --tone: var(--st-engaged); }
+.st-control { --tone: var(--st-control); }
+.st-intermediate { --tone: var(--st-intermediate); }
+.st-critical { --tone: var(--st-critical); }
+.st-exited { --tone: var(--st-exited); }
+
+.card-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+.card-num { font-weight: 900; font-size: var(--fs-l); white-space: nowrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px;
+  background: var(--tone); color: #fff; --icon-cut: var(--tone);
+  font-weight: 900; font-size: var(--fs-s); letter-spacing: .03em; white-space: nowrap;
+}
+.st-intermediate .badge, .st-control .badge { color: #121214; }
+.card-remove { margin-left: auto; min-width: 48px; min-height: 48px !important; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-s); color: var(--text-2); }
+.card-meta span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+
+.card-main { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); }
+.timer { text-align: center; }
+.timer-label { font-size: var(--fs-s); font-weight: 800; letter-spacing: .08em; color: var(--text-2); }
+.timer-value {
+  font-weight: 800; line-height: .95; letter-spacing: -.02em;
+  font-size: clamp(44px, min(19cqw, 20cqh), 220px);
+}
+.is-narrow .timer-value, .eca-app.is-narrow .timer-value { font-size: clamp(56px, 22cqw, 120px); }
+.timer.is-over .timer-value, .timer.is-over .timer-label { color: var(--st-critical); }
+.timer-sub { font-size: var(--fs-s); color: var(--text-2); margin-top: 2px; }
+.next { text-align: center; font-size: var(--fs-s); color: var(--text-2); }
+
+.progress { position: relative; height: 14px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); overflow: visible; }
+.progress-fill { position: absolute; inset: 0 auto 0 0; background: var(--tone); border-radius: 7px; }
+.tick { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--text); opacity: .55; }
+.tick-done { opacity: .2; }
+
+.alarm-line {
+  display: flex; align-items: center; gap: var(--s2); justify-content: center;
+  padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: var(--fs-m);
+}
+.alarm-critical { background: var(--st-critical); color: #fff; --icon-cut: var(--st-critical); }
+.alarm-intermediate { background: var(--st-intermediate); color: #121214; --icon-cut: var(--st-intermediate); }
+
+.wearers { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.wearer { display: flex; align-items: baseline; gap: var(--s2); padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: var(--fs-m); }
+.wearer-name { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wearer-init { color: var(--text-2); }
+.wearer-init::after { content: ' bar'; font-size: 12px; }
+.wearer-last { text-align: right; min-width: 90px; }
+.wearer-last small, .wearer-last em { color: var(--text-2); font-size: 12px; }
+.wearer-out { opacity: .55; }
+.wearers-empty { color: var(--text-2); font-style: italic; padding: 6px 4px; }
+.blockers { font-size: var(--fs-xs); color: var(--st-control); font-weight: 700; }
+
+.card-actions { flex: none; display: flex; gap: var(--gap-touch); }
+.card-actions > .btn { flex: 1; min-width: 0; }
+
+/* État d'alarme : bordure épaisse et pulsation lente (≤ 1 Hz, sans clignotement rapide) */
+.card.st-critical, .card.st-intermediate { border-width: 6px; border-color: var(--tone); }
+.card.st-critical { background: color-mix(in srgb, var(--st-critical) 10%, var(--surface)); }
+.card.is-ringing { animation: ring 2s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 var(--tone); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--tone) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .card.is-ringing { animation: none; } }
+.card.st-engaged, .card.st-control, .card.st-preparation { border-color: var(--tone); }
+
+.visual-test .card { animation: ring 1s ease-in-out 3; border-color: var(--st-critical) !important; border-width: 6px; }
+
+/* ======================================================= Proposition A : tableau type REGIS, épuré (retenue)
+   Structure du REGIS (voyant, numéro, grand décompte, étiquettes nominatives),
+   habillage sobre inspiré d'eca-vaud.ch : blanc, gris clair, rouge réservé à la marque et à l'alarme. */
+.eca-app.design-A .grid { gap: var(--s4); padding: var(--s4); }
+.card.design-A {
+  background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--tone);
+  border-radius: 12px; padding: var(--s4); gap: var(--s3);
+}
+.card.design-A.st-available { border-top-color: var(--line); }
+.card.design-A.st-critical, .card.design-A.st-intermediate { border: 4px solid var(--tone); border-top-width: 10px; }
+.card.design-A.st-critical { background: color-mix(in srgb, var(--st-critical) 7%, #fff); }
+.card.design-A.st-intermediate { background: color-mix(in srgb, var(--st-intermediate) 9%, #fff); }
+.card.design-A .card-head { gap: var(--s3); }
+.card.design-A .card-num { font-size: 40px; font-weight: 800; min-width: 40px; text-align: center; color: var(--text); }
+.card.design-A .badge { background: transparent; color: var(--tone); padding: 0; font-size: var(--fs-m); }
+.card.design-A.st-critical .badge, .card.design-A.st-intermediate .badge { background: var(--tone); color: #fff; padding: 6px 12px; --icon-cut: var(--tone); }
+.card.design-A.st-intermediate .badge { color: #121214; }
+.led { width: 22px; height: 22px; border-radius: 50%; background: var(--line); flex: none; }
+.led-engaged, .led-control, .led-preparation { background: var(--tone); }
+.led-intermediate, .led-critical { background: var(--tone); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 25%, transparent); }
+.card.is-ringing .led { animation: led 1s steps(2, jump-none) infinite; }
+@keyframes led { 50% { opacity: .3; } }
+.lcd { background: var(--surface-2); border-radius: 10px; padding: var(--s3) var(--s2); }
+.lcd .timer-value { font-weight: 800; letter-spacing: -.03em; }
+.card.design-A .wearers { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: var(--s2); }
+.tag {
+  display: flex; flex-direction: column; min-width: 140px; flex: 1;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-left: 5px solid var(--eca-grey); border-radius: 8px; padding: 8px 12px;
+}
+.tag-name { font-weight: 700; font-size: var(--fs-m); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-p { font-size: var(--fs-s); color: var(--text-2); }
+.tag-out { opacity: .45; }
+.tag-out-label { font-weight: 800; font-size: 12px; }
+.card.design-A .alarm-line { border-radius: 8px; }
+
+/* ======================================================= Proposition B : grandes cartes */
+.card.design-B { padding: 0; overflow: hidden; }
+.card.design-B > * { margin-left: var(--s3); margin-right: var(--s3); }
+.card.design-B .card-head { margin: 0; padding: var(--s2) var(--s3); background: var(--tone); color: #fff; }
+.card.design-B .card-head .badge { background: rgba(0,0,0,.22); }
+.card.design-B.st-intermediate .card-head, .card.design-B.st-control .card-head { color: #121214; }
+.card.design-B.st-intermediate .card-head .badge, .card.design-B.st-control .card-head .badge { background: rgba(255,255,255,.4); }
+.card.design-B .card-head .btn-ghost { color: inherit; }
+.card.design-B .card-actions { margin-bottom: var(--s3); }
+.card.design-B.st-critical .card-head { background: repeating-linear-gradient(-45deg, var(--st-critical) 0 18px, color-mix(in srgb, var(--st-critical) 75%, #000) 18px 36px); }
+
+/* ======================================================= Proposition C : terrain XXL */
+.card.design-C { border-width: 3px; border-left-width: 18px; border-left-color: var(--tone); gap: var(--s2); }
+.card.design-C .card-num { font-size: var(--fs-xl); }
+.card.design-C .badge { font-size: var(--fs-l); padding: 8px 14px; }
+.card.design-C .card-meta { display: none; }
+.card.design-C .timer-value { font-size: clamp(56px, min(24cqw, 26cqh), 280px); }
+.eca-app.is-narrow .card.design-C .timer-value { font-size: clamp(64px, 26cqw, 150px); }
+.card.design-C .timer-sub { font-size: var(--fs-m); }
+.card.design-C .wearer { font-size: var(--fs-l); padding: 4px; }
+.card.design-C .card-actions { flex-wrap: wrap; }
+.card.design-C .card-actions > .btn-xxl { flex-basis: 100%; }
+.card.design-C .next { font-size: var(--fs-m); }
+
+/* Compacité quand beaucoup d'équipes sont affichées */
+@container (max-height: 380px) {
+  .card .timer-sub, .card .next { display: none; }
+  .card .wearer { padding: 2px 4px; font-size: var(--fs-s); }
+  .card .card-meta { display: none; }
+}
+
+/* ======================================================= fiches (sheets) */
+.sheet-backdrop { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  width: min(860px, 100%); max-height: 94%;
+  display: flex; flex-direction: column;
+  background: var(--surface); color: var(--text);
+  border-radius: 18px 18px 0 0; overflow: hidden;
+}
+.sheet-alarm {
+  border: 0; background: var(--st-critical); color: #fff; font-weight: 900; font-size: var(--fs-m);
+  min-height: 56px; cursor: pointer; animation: ring 2s infinite;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { margin: 0; font-size: var(--fs-l); }
+.sheet-close { min-width: 56px; }
+.sheet-body { padding: var(--s4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--s3); }
+.sheet-foot { display: flex; gap: var(--gap-touch); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.sheet-foot > .btn { flex: 1; }
+.field-label { font-weight: 800; font-size: var(--fs-s); color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; margin-top: var(--s2); }
+.tag-hyp { text-transform: none; letter-spacing: 0; font-weight: 700; background: #ffd400; color: #121214; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+.note { margin: 0; color: var(--text-2); font-size: var(--fs-s); line-height: 1.4; }
+.segmented { display: flex; gap: var(--gap-touch); flex-wrap: wrap; }
+.seg {
+  flex: 1; min-width: 120px; min-height: var(--touch-main);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 3px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: var(--radius-s); cursor: pointer;
+}
+.seg strong { font-size: var(--fs-l); }
+.seg small { font-size: var(--fs-xs); color: var(--text-2); }
+.seg.is-on { border-color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 2px var(--text); }
+.wearer-row { display: flex; gap: var(--gap-touch); align-items: flex-start; }
+.name-field { position: relative; flex: 1; }
+.input {
+  width: 100%; min-height: var(--touch-main); padding: 0 var(--s4);
+  font-size: var(--fs-l); font-family: inherit; font-weight: 600;
+  border: 3px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text);
+  user-select: text;
+}
+.input:focus { outline: none; border-color: var(--st-preparation); }
+.suggest { position: absolute; z-index: 3; left: 0; right: 0; top: 100%; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
+.suggest button { display: block; width: 100%; min-height: var(--touch-min); text-align: left; padding: 0 var(--s4); font-size: var(--fs-m); border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.field-error { color: var(--st-critical); font-weight: 800; margin-top: 4px; }
+.pressure-btn {
+  min-width: 160px; min-height: var(--touch-main); font-size: var(--fs-l); font-weight: 800;
+  border: 3px solid var(--text); border-radius: var(--radius-s); background: var(--surface); color: var(--text); cursor: pointer;
+}
+.pressure-btn.is-empty { border-style: dashed; color: var(--st-control); border-color: var(--st-control); }
+.pressure-btn:disabled { opacity: .35; }
+.name-static { flex: 1; min-height: var(--touch-main); display: flex; align-items: center; font-size: var(--fs-l); font-weight: 800; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-touch); }
+.is-narrow .two-col { grid-template-columns: 1fr; }
+.check { flex: 1; min-height: var(--touch-main); display: flex; align-items: center; gap: var(--s3); font-size: var(--fs-l); font-weight: 800; background: var(--surface-2); color: var(--text); border: 3px solid var(--line); border-radius: var(--radius-s); padding: 0 var(--s3); cursor: pointer; text-align: left; }
+.check-box { width: 40px; height: 40px; border: 3px solid var(--text); border-radius: 8px; display: grid; place-items: center; font-size: 26px; flex: none; }
+.check.is-on { border-color: var(--text); }
+.test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-touch); }
+.degraded { background: var(--st-failure); color: var(--bg); padding: var(--s3); border-radius: var(--radius-s); font-weight: 800; }
+.caps { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+.caps th, .caps td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.caps th { width: 32%; }
+.cap-state { font-weight: 800; white-space: nowrap; }
+.cap-ok .cap-state { color: var(--st-engaged); }
+.cap-warn .cap-state { color: var(--st-control); }
+.cap-ko .cap-state { color: var(--st-critical); }
+.cap-sim .cap-state { color: var(--text-2); }
+.journal { list-style: none; margin: 0; padding: 0; }
+.journal li { display: grid; grid-template-columns: 90px 90px 1fr; gap: var(--s2); padding: 8px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+.ev-time { color: var(--text-2); }
+.ev-team { font-weight: 800; }
+.ev-alarm .ev-text { color: var(--st-critical); font-weight: 800; }
+.is-narrow .journal li { grid-template-columns: 70px 1fr; }
+.is-narrow .journal .ev-team { display: none; }
+
+/* ------------- clavier numérique ------------- */
+.keypad-backdrop { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: var(--s3); }
+.keypad { width: min(420px, 100%); max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 18px; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.keypad-title { font-weight: 800; font-size: var(--fs-m); text-align: center; }
+.keypad-display { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-size: 56px; font-weight: 800; border: 3px solid var(--line); border-radius: var(--radius-s); padding: 4px; background: var(--surface-2); }
+.keypad-display small { font-size: var(--fs-l); color: var(--text-2); }
+.keypad-display.is-invalid { border-color: var(--st-critical); color: var(--st-critical); }
+.keypad-warn { color: var(--st-critical); font-weight: 800; text-align: center; }
+.keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-touch); }
+.key { min-height: 80px; font-size: 34px; font-weight: 800; border-radius: var(--radius-s); border: 2px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; touch-action: manipulation; }
+.key:active { filter: brightness(.9); }
+.key-fn { font-size: var(--fs-m); }
+.key-ok { font-size: var(--fs-m); background: var(--st-engaged); color: #fff; border-color: transparent; }
+.key-ok:disabled { opacity: .4; }
+
+/* ======================================================= page de comparaison */
+.compare { min-height: 100%; overflow-y: auto; background: #f0f0f2; color: #121214; padding: 16px; height: 100%; }
+.compare-head h1 { margin: 0 0 6px; font-size: 26px; }
+.compare-head p { margin: 0 0 12px; color: #4a4a50; max-width: 980px; }
+.compare-controls { display: flex; flex-direction: column; gap: 8px; position: sticky; top: -16px; background: #f0f0f2; padding: 8px 0; z-index: 10; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #c9c9cf; background: #fff; font-weight: 700; cursor: pointer; }
+.chip.is-on { background: #121214; color: #fff; border-color: #121214; }
+.compare-design { background: #fff; border-radius: 14px; padding: 16px; margin: 16px 0; border: 1px solid #d8d8dd; }
+.compare-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.compare-title h2 { margin: 0; font-size: 22px; }
+.frames { display: flex; gap: 16px; align-items: flex-start; }
+.frames.is-stacked { flex-direction: column; }
+.frame { margin: 0; }
+.frame figcaption { font-size: 13px; color: #4a4a50; margin-bottom: 4px; font-weight: 700; }
+.frame-outer { position: relative; overflow: hidden; border-radius: 14px; border: 8px solid #121214; box-sizing: content-box; background: #000; }
+.frame-inner { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.proscons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+.proscons h3 { margin: 0 0 6px; font-size: 16px; }
+.proscons ul { margin: 0; padding-left: 18px; }
+.proscons table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.proscons th, .proscons td { text-align: left; border-bottom: 1px solid #e2e2e6; padding: 4px; }
+.recommendation { border: 3px solid #121214; }
+
+.profile-line { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; font-size: var(--fs-m); padding: var(--s3); background: var(--surface-2); border-radius: var(--radius-s); }
+
+.eca-app.is-narrow .tag { min-width: 100%; flex-direction: row; justify-content: space-between; align-items: baseline; }
+
+/* Pression de départ basse (< 270 bar) : message d'annonce, non bloquant */
+.low-pressure { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: var(--st-intermediate); color: #121214; font-weight: 800; font-size: var(--fs-s); }
+.tag-p.is-low { color: #8a4b00; font-weight: 800; }
+
+/* =====================================================================
+   Habillage inspiré d'eca-vaud.ch (capture fournie par Steve, 18.12.2026) :
+   fond blanc, typographie géométrique, mot clé en rouge ECA, blocs rouges
+   à coins arrondis, boutons « pilule » gris clair.
+   ===================================================================== */
+body { background: #fff; }
+.tabnum, .timer-value, .head-clock, .keypad-display, .key { font-family: var(--font-num); }
+.app-head { border-bottom: 0; box-shadow: 0 1px 0 var(--line); min-height: 72px; }
+.brand { gap: 6px; }
+.brand-mark { display: none; }
+.brand-tri { width: 34px; height: 29px; flex: none; }
+.brand-eca { font-weight: 800; font-size: 30px; color: var(--eca-grey); letter-spacing: -.01em; line-height: 1; }
+.brand-name { font-weight: 700; font-size: 24px; color: var(--eca-red); margin-left: 4px; }
+.is-narrow .brand-eca { font-size: 24px; }
+.is-narrow .brand-name { font-size: 18px; }
+.is-narrow .brand-tri { width: 28px; height: 24px; }
+.is-medium .brand-name { font-size: 20px; }
+.btn { border-radius: 14px; font-weight: 700; }
+.btn-min { border-radius: 999px; }
+.head-icon { background: var(--surface-2) !important; border-radius: 999px !important; min-height: 48px !important; }
+.btn.head-add, .btn.add-tile { background: var(--eca-red); color: #fff; }
+.btn-primary { background: #2b2b2e; }
+.btn-neutral { background: var(--surface-2); border-color: transparent; }
+.global-alarm { border-radius: 999px; }
+.card.design-A { border-radius: 18px; border-color: var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+.card.design-A .card-num { font-family: var(--font); }
+.lcd { border-radius: 14px; }
+.tag { border-left-color: var(--eca-red); border-radius: 10px; }
+.card .badge { font-weight: 800; }
+.alarm-line { border-radius: 12px; }
+.sheet { border-radius: 22px 22px 0 0; }
+.field-label { text-transform: none; letter-spacing: 0; font-size: var(--fs-m); color: var(--text); font-weight: 700; }
+.input, .pressure-btn, .seg, .check { border-width: 2px; border-radius: 14px; }
+.keypad { border-radius: 22px; }
+.key { border-radius: 14px; border-color: transparent; }
+.profile-line { border-radius: 14px; }
+.strip-chip { font-family: var(--font); }
+.proto-bar { font-family: var(--font); }
+
+/* Logo officiel ECA complet avec « Prévenir Secourir Assurer » (demande de Steve). */
+.brand-logo { height: 52px; width: auto; display: block; }
+.is-narrow .brand-logo { height: 40px; }
+.is-narrow .brand { margin-right: 10px; }
+.meta-radio { font-weight: 700; color: var(--text); }
+
+/* Numéro de version en bas de l'écran (demande de Steve ; source unique : web/package.json). */
+.app-foot { flex: none; margin-top: auto; text-align: center; padding: 6px var(--s2); font-size: 13px; color: var(--eca-grey); border-top: 1px solid #e6e6e6; background: var(--bg); }
+.app-foot strong { color: var(--text); }
+
+
+/* Journal : export PDF / envoi par mail. */
+.journal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s2); }
+.is-narrow .journal-actions, .sheet .journal-actions { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
