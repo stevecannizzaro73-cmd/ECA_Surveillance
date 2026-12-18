@@ -179,11 +179,6 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
       className={`eca-app theme-std design-${design}${narrow ? ' is-narrow' : ''}${medium ? ' is-medium' : ''}${visualTest ? ' visual-test' : ''}`}
       onPointerDown={live ? unlockAudio : undefined}
     >
-      <div className="proto-bar">
-        PROTOTYPE NON VALIDÉ · DONNÉES FICTIVES{!narrow && ' · NE PAS UTILISER EN INTERVENTION'}
-        {session.speed !== 1 && <strong> · DÉMO ×{session.speed}</strong>}
-      </div>
-
       <header className="app-head">
         <div className="brand">
           <img className="brand-logo" src={ecaLogo} alt="ECA" />
