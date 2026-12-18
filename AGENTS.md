@@ -18,7 +18,7 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | V0.0.2 — prototype interactif web, **non validé** |
+| Version | V0.0.4 — prototype interactif web, **non validé** (source unique : `web/package.json`) |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | Android natif | pas commencé (phase 3) |
 | Ancienne app ECAir 3.0.0 | conservée à la racine (`src/`, `package.json`…) comme référence. Ne pas supprimer sans accord. |
@@ -62,6 +62,7 @@ npm run dev       # serveur local (accessible depuis la tablette sur le même Wi
 - Toujours tester les modes tablette et smartphone (paysage et portrait).
 - Toujours maintenir de grandes zones tactiles (principales 64–80 dp, critiques 96 dp).
 - Toujours documenter les décisions importantes (`docs/registre-decisions.md`).
+- À chaque livraison : incrémenter la version dans `web/package.json` (0.0.x → 0.0.x+1 pendant le prototype), ajouter l'entrée correspondante dans `CHANGELOG.md` et mettre à jour la ligne « Version » ci-dessus.
 - Toujours vérifier les fonctionnalités après une modification.
 - Ne jamais inventer de règles opérationnelles : toute valeur non validée est marquée HYPOTHÈSE
   et liée à une question de `docs/questions-metier.md`.

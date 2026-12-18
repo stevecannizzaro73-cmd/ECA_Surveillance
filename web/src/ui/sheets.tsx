@@ -294,6 +294,6 @@ export const SettingsPanel = ({ speed, engaged, onSpeed, onScenario, onClose }: 
         ))}
       </tbody>
     </table>
-    <p className="note">Dernière mise à jour de la page : {formatTimeOfDay(Date.now())}. Prototype V0.0.3 · <strong>non validé pour une utilisation en intervention</strong> · données fictives.</p>
+    <p className="note">Dernière mise à jour de la page : {formatTimeOfDay(Date.now())}. Prototype V{__APP_VERSION__} · <strong>non validé pour une utilisation en intervention</strong> · données fictives.</p>
   </Sheet>
 );
