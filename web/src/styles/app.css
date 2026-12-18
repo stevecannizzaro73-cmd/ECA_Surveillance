@@ -398,3 +398,7 @@ button { font-family: inherit; }
 .profile-line { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; font-size: var(--fs-m); padding: var(--s3); background: var(--surface-2); border-radius: var(--radius-s); }
 
 .eca-app.is-narrow .tag { min-width: 100%; flex-direction: row; justify-content: space-between; align-items: baseline; }
+
+/* Pression de départ basse (< 270 bar) : message d'annonce, non bloquant */
+.low-pressure { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: var(--st-intermediate); color: #121214; font-weight: 800; font-size: var(--fs-s); }
+.tag-p.is-low { color: #8a4b00; font-weight: 800; }

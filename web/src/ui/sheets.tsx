@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { activeWearers, duplicateOf, repeatedNames, formatTimeOfDay, initialPressure, MAX_WEARERS, type WearerInput } from '../core/engine';
+import { activeWearers, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, duplicateOf, repeatedNames, wearerLabel, formatTimeOfDay, initialPressure, MAX_WEARERS, type WearerInput } from '../core/engine';
 import { profiles } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
@@ -18,7 +18,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
   onStart: (v: { wearers: WearerInput[]; profileId: string; mission: string; sector: string }) => void;
 }) => {
   const [rows, setRows] = useState<WearerInput[]>(() =>
-    team.wearers.map((w) => ({ id: w.id, name: w.name, initialPressure: initialPressure(w)?.value ?? null }))
+    team.wearers.map((w) => ({ id: w.id, name: w.name, initialPressure: initialPressure(w)?.value ?? DEFAULT_START_PRESSURE }))
   );
   const [profileId] = useState(team.profileId);
   const [mission, setMission] = useState(team.mission);
@@ -28,7 +28,6 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
 
   const set = (i: number, patch: Partial<WearerInput>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const value = { wearers: rows, profileId, mission, sector };
-  const named = rows.filter((r) => r.name.trim());
   const repeated = repeatedNames(rows.map((r) => r.name));
   const dupes = rows.map((r) => {
     if (!r.name.trim()) return null;
@@ -36,7 +35,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
     const d = duplicateOf(session, r.name, r.id);
     return d && d !== team.label ? d : null;
   });
-  const ready = named.length > 0 && named.every((r) => r.initialPressure !== null) && dupes.every((d) => !d);
+  const ready = dupes.every((d) => !d);
 
   const suggestions = (q: string) => {
     const k = q.trim().toLocaleLowerCase('fr');
@@ -69,7 +68,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
           <div className="name-field">
             <input
               className="input"
-              placeholder={`Nom du porteur ${i + 1}`}
+              placeholder={`Porteur ${i + 1} (nom facultatif)`}
               value={r.name}
               autoComplete="off"
               onFocus={() => setFocus(i)}
@@ -86,6 +85,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
               </div>
             )}
             {dupes[i] && <div className="field-error">Déjà inscrit dans {dupes[i]}</div>}
+            {isLowStart(r.initialPressure) && <div className="low-pressure">Pression de départ {r.initialPressure} bar, inférieure à {LOW_START_PRESSURE} bar : annoncer la pression</div>}
           </div>
           <button type="button" className={`pressure-btn${r.initialPressure === null ? ' is-empty' : ''}`} onClick={() => setKeypadFor(i)}>
             {r.initialPressure === null ? 'Pression ?' : <><span className="tabnum">{r.initialPressure}</span> bar</>}
@@ -93,7 +93,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
         </div>
       ))}
       {rows.length < MAX_WEARERS && (
-        <Btn tone="ghost" size="min" onClick={() => setRows((r) => [...r, { name: '', initialPressure: null }])}>+ Ajouter un 3e porteur</Btn>
+        <Btn tone="ghost" size="min" onClick={() => setRows((r) => [...r, { name: '', initialPressure: DEFAULT_START_PRESSURE }])}>+ Ajouter un 3e porteur</Btn>
       )}
 
       <div className="two-col">
@@ -110,6 +110,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
       {keypadFor !== null && (
         <Keypad
           title={`Pression de départ — ${rows[keypadFor].name || `porteur ${keypadFor + 1}`}`}
+          warnBelow={LOW_START_PRESSURE}
           onCancel={() => setKeypadFor(null)}
           onValidate={(v) => { set(keypadFor, { initialPressure: v }); setKeypadFor(null); }}
         />
@@ -138,7 +139,7 @@ export const ControlSheet = ({ team, onValidate, onClose, alarmBanner }: Base & 
       <p className="note">Saisir la pression annoncée par chaque porteur. Une valeur non saisie reste « inconnue » : elle n’est jamais estimée.</p>
       {ws.map((w) => (
         <div key={w.id} className="wearer-row">
-          <div className="name-static">{w.name}</div>
+          <div className="name-static">{wearerLabel(team, w)}</div>
           <button type="button" className={`pressure-btn${vals[w.id] === null ? ' is-empty' : ''}`} onClick={() => setKp(w.id)}>
             {vals[w.id] === null ? 'Pression ?' : <><span className="tabnum">{vals[w.id]}</span> bar</>}
           </button>
@@ -146,7 +147,7 @@ export const ControlSheet = ({ team, onValidate, onClose, alarmBanner }: Base & 
       ))}
       {kp && (
         <Keypad
-          title={`Pression — ${ws.find((w) => w.id === kp)?.name ?? ''}`}
+          title={`Pression — ${(() => { const w = ws.find((x) => x.id === kp); return w ? wearerLabel(team, w) : ''; })()}`}
           onCancel={() => setKp(null)}
           onValidate={(v) => { setVals((x) => ({ ...x, [kp]: v })); setKp(null); }}
         />
@@ -181,7 +182,7 @@ export const ExitSheet = ({ team, onConfirm, onClose, alarmBanner }: Base & { te
           <div key={w.id} className="wearer-row">
             <button type="button" className={`check${on ? ' is-on' : ''}`} onClick={() => setSel((s) => (on ? s.filter((x) => x !== w.id) : [...s, w.id]))}>
               <span className="check-box">{on ? '✓' : ''}</span>
-              {w.name}
+              {wearerLabel(team, w)}
             </button>
             <button type="button" className={`pressure-btn${vals[w.id] == null ? ' is-empty' : ''}`} onClick={() => setKp(w.id)} disabled={!on}>
               {vals[w.id] == null ? 'Pression finale' : <><span className="tabnum">{vals[w.id]}</span> bar</>}
@@ -191,7 +192,7 @@ export const ExitSheet = ({ team, onConfirm, onClose, alarmBanner }: Base & { te
       })}
       {kp && (
         <Keypad
-          title={`Pression finale — ${ws.find((w) => w.id === kp)?.name ?? ''}`}
+          title={`Pression finale — ${(() => { const w = ws.find((x) => x.id === kp); return w ? wearerLabel(team, w) : ''; })()}`}
           onCancel={() => setKp(null)}
           onValidate={(v) => { setVals((x) => ({ ...x, [kp]: v })); setKp(null); }}
         />

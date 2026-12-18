@@ -6,6 +6,9 @@ import {
   elapsedMs,
   exitWearers,
   formatClock,
+  initialPressure,
+  isLowStart,
+  wearerLabel,
   MAX_TEAMS,
   prepareTeam,
   recordControl,
@@ -56,11 +59,23 @@ describe('équipes', () => {
 });
 
 describe('démarrage', () => {
-  it('bloque sans porteur ni pression', () => {
-    const s = createSession();
-    expect(startBlockers(s, s.teams[0])).toContain('Aucun porteur inscrit');
-    const s2 = prepareTeam(s, s.teams[0].id, { wearers: [{ name: 'Muller', initialPressure: null }], profileId: 'std30', mission: '', sector: '' }, T0);
-    expect(startBlockers(s2, s2.teams[0])[0]).toMatch(/Pression de départ manquante/);
+  it('démarre sans nom ni saisie : porteurs anonymes à 300 bar', () => {
+    let s = createSession();
+    expect(startBlockers(s, s.teams[0])).toEqual([]);
+    s = startTeam(s, s.teams[0].id, T0);
+    const t = s.teams[0];
+    expect(t.phase).toBe('engaged');
+    expect(t.wearers.map((w) => wearerLabel(t, w))).toEqual(['Porteur 1', 'Porteur 2']);
+    expect(t.wearers.map((w) => initialPressure(w)?.value)).toEqual([300, 300]);
+  });
+
+  it('pression de départ basse (< 270 bar) annoncée dans le journal', () => {
+    let s = createSession();
+    s = prepareTeam(s, s.teams[0].id, { wearers: [{ name: 'Muller', initialPressure: 260 }], profileId: 'std30', mission: '', sector: '' }, T0);
+    s = startTeam(s, s.teams[0].id, T0);
+    expect(s.journal.some((e) => /Pression de départ basse : Muller 260 bar/.test(e.text))).toBe(true);
+    expect(isLowStart(270)).toBe(false);
+    expect(isLowStart(269)).toBe(true);
   });
 
   it('empêche le double engagement d’une même personne', () => {

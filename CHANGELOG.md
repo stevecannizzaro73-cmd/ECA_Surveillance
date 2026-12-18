@@ -11,6 +11,8 @@ Le projet suit le versionnement sémantique :
 ## ECA Surveillance V0.0.3 — 18 décembre 2026 (prototype, non validé)
 
 - design A (tableau type REGIS) retenu et épuré dans l'esprit d'eca-vaud.ch ;
+- démarrage possible sans nom (« Porteur 1, 2 »), pression de départ 300 bar par défaut ;
+- message « annoncer la pression » si la pression de départ est inférieure à 270 bar ;
 - profil Standard 30 min avec alarmes à 10 et 20 min (intermédiaires) et 30 min (fin, critique) ;
 - une seule équipe au démarrage ; profil Standard uniquement (longue durée retiré) ;
 - mode jour/nuit supprimé : un affichage standard unique ;

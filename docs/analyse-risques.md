@@ -7,8 +7,8 @@ Criticité = P × G. Risque résiduel estimé **après** mesures, à confirmer e
 
 | # | Risque | Cause | Conséquence | P | G | Mesures préventives | Mesures compensatoires | Résiduel | Vérification |
 |---|---|---|---|---|---|---|---|---|---|
-| R01 | Erreur d'identification d'un porteur | Saisie rapide, homonymes | Mauvaise personne recherchée | 2 | 3 | Répertoire, suggestions, anti-doublon | Contrôle radio, étiquette physique | Moyen | Test auto doublon, essai |
-| R02 | Erreur de pression | Faute de frappe avec gants | Mauvaise évaluation de la réserve | 3 | 3 | Clavier XXL, affichage grand format avant validation, plage max | Contrôles intermédiaires | Moyen | Essai gants |
+| R01 | Erreur d'identification d'un porteur | Saisie rapide, homonymes, **engagement sans nom (D-20)** | Mauvaise personne recherchée | 3 | 3 | Répertoire, suggestions, anti-doublon ; nom ajoutable après coup (à développer) | Contrôle radio, étiquette physique | Moyen | Test auto doublon, essai |
+| R02 | Erreur de pression | Faute de frappe avec gants, **valeur par défaut 300 non corrigée (D-20)** | Mauvaise évaluation de la réserve | 3 | 3 | Clavier XXL, affichage grand format avant validation, plage max, message < 270 bar (D-21) | Contrôles intermédiaires | Moyen | Essai gants |
 | R03 | Engagement non enregistré | Oubli de démarrer | Aucune alarme | 2 | 4 | DÉMARRER très visible, état « En préparation » distinct | Procédure : démarrage à l'entrée en zone | **Élevé** | Essai scénario |
 | R04 | Chronomètre non démarré / démarré par erreur | Appui accidentel | Alarmes absentes ou fausses | 2 | 3 | Appui maintenu, retour sonore et visuel | Journal | Faible | Test auto + essai |
 | R05 | Chronomètre incorrect | Veille, changement d'heure, bug | Alarme trop tardive | 2 | 4 | Temps par référence, horloge monotone, détection d'incohérence | Bandeau d'alerte, moyen de secours | Moyen | Tests auto, essais veille/heure |

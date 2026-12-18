@@ -87,7 +87,7 @@ export const Sheet = ({ title, onClose, children, footer, alarmBanner }: { title
 );
 
 /** Clavier numérique XXL pour la saisie des pressions (gants). Pas de valeur préremplie. */
-export const Keypad = ({ title, onCancel, onValidate, max = 450 }: { title: string; onCancel: () => void; onValidate: (v: number) => void; max?: number }) => {
+export const Keypad = ({ title, onCancel, onValidate, max = 450, warnBelow }: { title: string; onCancel: () => void; onValidate: (v: number) => void; max?: number; warnBelow?: number }) => {
   const [val, setVal] = useState('');
   const n = val === '' ? null : Number(val);
   const invalid = n !== null && n > max;
@@ -102,6 +102,9 @@ export const Keypad = ({ title, onCancel, onValidate, max = 450 }: { title: stri
           <small>bar</small>
         </div>
         {invalid && <div className="keypad-warn">Valeur supérieure à {max} bar</div>}
+        {!invalid && warnBelow !== undefined && n !== null && val.length >= 2 && n < warnBelow && (
+          <div className="low-pressure">Pression de départ {n} bar, inférieure à {warnBelow} bar : annoncer la pression</div>
+        )}
         <div className="keypad-grid">
           {keys.map((k) => (
             <button key={k} type="button" className="key" onClick={() => press(k)}>{k}</button>

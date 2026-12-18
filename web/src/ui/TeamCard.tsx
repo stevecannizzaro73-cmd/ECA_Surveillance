@@ -7,7 +7,11 @@ import {
   formatTimeOfDay,
   initialPressure,
   lastPressure,
-  namedWearers,
+  DEFAULT_START_PRESSURE,
+  isLowStart,
+  LOW_START_PRESSURE,
+  listedWearers,
+  wearerLabel,
   nextThreshold,
   openAlarms,
   remainingMs,
@@ -39,22 +43,24 @@ const age = (at: number, now: number, speed: number) => {
   return m < 1 ? 'à l’instant' : `il y a ${m} min`;
 };
 
-const WearerLine = ({ w, now, speed, design }: { w: Wearer; now: number; speed: number; design: DesignId }) => {
+const WearerLine = ({ w, label, now, speed, design }: { w: Wearer; label: string; now: number; speed: number; design: DesignId }) => {
   const last = lastPressure(w);
   const init = initialPressure(w);
   const exited = w.exitedAt !== null;
   if (design === 'A') {
     return (
       <div className={`tag${exited ? ' tag-out' : ''}`}>
-        <span className="tag-name">{w.name}</span>
-        <span className="tag-p tabnum">{init ? `${init.value}` : '???'}<small> bar</small></span>
+        <span className="tag-name">{label}</span>
+        <span className={`tag-p tabnum${isLowStart(init?.value) ? ' is-low' : ''}`} title={isLowStart(init?.value) ? `Pression de départ inférieure à ${LOW_START_PRESSURE} bar` : undefined}>
+          {isLowStart(init?.value) && '⚠ '}{init ? `${init.value}` : '???'}<small> bar</small>{isLowStart(init?.value) && <small> (&lt; {LOW_START_PRESSURE})</small>}
+        </span>
         {exited && <span className="tag-out-label">SORTI</span>}
       </div>
     );
   }
   return (
     <div className={`wearer${exited ? ' wearer-out' : ''}`}>
-      <span className="wearer-name">{w.name}</span>
+      <span className="wearer-name">{label}</span>
       {design === 'B' && (
         <span className="wearer-init tabnum" title="Pression de départ">{init ? `${init.value}` : <em>non saisie</em>}</span>
       )}
@@ -101,7 +107,7 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
   const profile = profileById(team.profileId);
   const next = running ? nextThreshold(team, now, session.speed) : null;
   const blockers = team.phase === 'idle' ? startBlockers(session, team) : [];
-  const wearers = team.phase === 'idle' ? namedWearers(team) : namedWearers(team);
+  const wearers = listedWearers(team);
   const lastAlarm = open[open.length - 1];
   const tone = st === 'alarm' ? (level === 'critical' ? 'critical' : 'intermediate') : st;
 
@@ -205,9 +211,9 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
 
       <div className="wearers">
         {wearers.length ? (
-          wearers.map((w) => <WearerLine key={w.id} w={w} now={now} speed={session.speed} design={design} />)
+          wearers.map((w) => <WearerLine key={w.id} w={w} label={wearerLabel(team, w)} now={now} speed={session.speed} design={design} />)
         ) : (
-          <div className="wearers-empty">Aucun porteur inscrit</div>
+          <div className="wearers-empty">Sans nom : {team.wearers.length} porteurs à {DEFAULT_START_PRESSURE} bar par défaut</div>
         )}
         {team.phase === 'idle' && blockers.length > 0 && wearers.length > 0 && <div className="blockers">{blockers[0]}</div>}
         {running && activeWearers(team).length < wearers.length && <div className="blockers">Sortie partielle : {activeWearers(team).length} porteur(s) encore engagé(s)</div>}

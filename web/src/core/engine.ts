@@ -92,7 +92,18 @@ export const nextThreshold = (t: Team, now: number, speed: number) => {
 // ---------------------------------------------------------------- états
 
 export const namedWearers = (t: Team) => t.wearers.filter((w) => w.name.trim());
-export const activeWearers = (t: Team) => namedWearers(t).filter((w) => w.exitedAt === null);
+/** Porteurs suivis : avant engagement, les porteurs nommés ; après, tous les porteurs de l'équipe. */
+export const listedWearers = (t: Team) => (t.phase === 'idle' ? namedWearers(t) : t.wearers);
+/** Porteurs encore engagés (non sortis). */
+export const activeWearers = (t: Team) => listedWearers(t).filter((w) => w.exitedAt === null);
+/** Nom affiché : le nom saisi, sinon « Porteur N » (engagement possible sans nom, Steve 18.12.2026). */
+export const wearerLabel = (t: Team, w: Wearer) => w.name.trim() || `Porteur ${t.wearers.indexOf(w) + 1}`;
+
+/** Pression de départ par défaut (Steve, 18.12.2026), modifiable avant le démarrage. */
+export const DEFAULT_START_PRESSURE = 300;
+/** En dessous de cette pression de départ, un message annonce la pression (Steve, 18.12.2026). */
+export const LOW_START_PRESSURE = 270;
+export const isLowStart = (v: number | null | undefined) => v !== null && v !== undefined && v < LOW_START_PRESSURE;
 export const lastPressure = (w: Wearer) => w.pressures[w.pressures.length - 1] ?? null;
 export const initialPressure = (w: Wearer) => w.pressures.find((p) => p.kind === 'initial') ?? null;
 
@@ -200,17 +211,15 @@ export const prepareTeam = (
 };
 
 /**
- * Conditions de démarrage du prototype (HYPOTHÈSE H-03, à valider) :
- * au moins un porteur nommé, et une pression initiale pour chaque porteur nommé.
+ * Conditions de démarrage (Steve, 18.12.2026) : la surveillance peut démarrer sans nom.
+ * Seuls les doublons de personne bloquent le démarrage.
  */
 export const startBlockers = (s: Session, t: Team): string[] => {
   const r: string[] = [];
   if (t.phase !== 'idle') r.push('Équipe déjà engagée');
   const named = namedWearers(t);
-  if (!named.length) r.push('Aucun porteur inscrit');
   for (const n of repeatedNames(named.map((w) => w.name))) r.push(`Porteur inscrit deux fois dans l’équipe : ${n}`);
   for (const w of named) {
-    if (!initialPressure(w)) r.push(`Pression de départ manquante : ${w.name}`);
     const dup = duplicateOf(s, w.name, w.id);
     if (dup && dup !== t.label) r.push(`${w.name} est déjà inscrit dans ${dup}`);
   }
@@ -223,7 +232,9 @@ export const startTeam = (s: Session, teamId: string, now: number): Session => {
   const p = profileById(t.profileId);
   const next = mapTeam(s, teamId, (x) => ({
     ...x,
-    wearers: x.wearers.filter((w) => w.name.trim()),
+    wearers: (namedWearers(x).length ? namedWearers(x) : x.wearers).map((w) =>
+      initialPressure(w) ? w : { ...w, pressures: [{ value: DEFAULT_START_PRESSURE, at: now, kind: 'initial' as const }, ...w.pressures] }
+    ),
     phase: 'engaged',
     engagedAt: now,
     elapsedBaseMs: 0,
@@ -231,7 +242,14 @@ export const startTeam = (s: Session, teamId: string, now: number): Session => {
     firedThresholds: [],
     alarms: []
   }));
-  return log(next, now, t, 'engaged', `Engagement démarré — profil ${p.shortName} — ${namedWearers(t).map((w) => w.name).join(', ')}`);
+  const started = findTeam(next, teamId)!;
+  const who = started.wearers.map((w) => `${wearerLabel(started, w)} ${initialPressure(w)?.value ?? '—'} bar`).join(', ');
+  let out = log(next, now, t, 'engaged', `Engagement démarré — profil ${p.shortName} — ${who}`);
+  for (const w of started.wearers) {
+    const v = initialPressure(w)?.value;
+    if (isLowStart(v)) out = log(out, now, t, 'control', `Pression de départ basse : ${wearerLabel(started, w)} ${v} bar (< ${LOW_START_PRESSURE} bar)`);
+  }
+  return out;
 };
 
 // ---------------------------------------------------------------- alarmes
@@ -304,7 +322,7 @@ export const recordControl = (s: Session, teamId: string, pressures: Record<stri
       ? x.alarms.map((a) => (a.level === 'intermediate' && a.acknowledgedAt !== null && a.resolvedAt === null ? { ...a, resolvedAt: now } : a))
       : x.alarms
   }));
-  const txt = active.map((w) => `${w.name} ${pressures[w.id] ?? '—'} bar`).join(', ');
+  const txt = active.map((w) => `${wearerLabel(t, w)} ${pressures[w.id] ?? '—'} bar`).join(', ');
   return log(next, now, t, 'control', `Contrôle${complete ? '' : ' incomplet'} : ${txt}`);
 };
 
@@ -337,11 +355,11 @@ export const exitWearers = (
       pressures: v !== undefined && v !== null ? [...w.pressures, { value: v, at: now, kind: 'final' as const }] : w.pressures
     };
   });
-  const remaining = wearers.filter((w) => w.name.trim() && w.exitedAt === null);
-  const names = t.wearers.filter((w) => wearerIds.includes(w.id)).map((w) => w.name).join(', ');
+  const remaining = wearers.filter((w) => w.exitedAt === null);
+  const names = t.wearers.filter((w) => wearerIds.includes(w.id)).map((w) => wearerLabel(t, w)).join(', ');
   const el = formatClock(elapsedMs(t, now, s.speed));
   if (remaining.length) {
-    return log(mapTeam(s, teamId, (x) => ({ ...x, wearers })), now, t, 'exit-partial', `Sortie partielle : ${names} (${el}). Toujours engagé : ${remaining.map((w) => w.name).join(', ')}`);
+    return log(mapTeam(s, teamId, (x) => ({ ...x, wearers })), now, t, 'exit-partial', `Sortie partielle : ${names} (${el}). Toujours engagé : ${remaining.map((w) => wearerLabel(t, w)).join(', ')}`);
   }
   const next = mapTeam(s, teamId, (x) => ({
     ...x,
