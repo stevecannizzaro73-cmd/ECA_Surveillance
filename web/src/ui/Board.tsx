@@ -180,18 +180,15 @@ export const Board = ({ design, scenario, live = false, onDesignChange, onOpenCo
 
       <header className="app-head">
         <div className="brand">
-          <span className="brand-mark" title="Emplacement du logo officiel ECA (à fournir)">ECA</span>
-          {!narrow && !medium && <span className="brand-name">Surveillance</span>}
+          {/* Évocation provisoire : le logo officiel vectoriel reste à fournir (Q-16). */}
+          <svg className="brand-tri" viewBox="0 0 40 34" aria-hidden><path d="M20 0 40 34H0Z" fill="var(--eca-red)" /></svg>
+          <span className="brand-eca">ECA</span>
+          {!narrow && <span className="brand-name">Surveillance</span>}
         </div>
         <span className="head-clock tabnum">{new Date(now).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}</span>
         {!narrow && (
           <span className="head-chip head-bat" title="Batterie">
             <IconBattery size={20} /> {battery ? `${Math.round(battery.level * 100)} %` : 'n/d'}
-          </span>
-        )}
-        {!narrow && (
-          <span className="head-chip head-hw" title="Alarmes matérielles du navigateur : son oui, vibration selon appareil, flash non">
-            Son ✓ · Flash ✕{!medium && ' (web)'}
           </span>
         )}
         <span className="head-chip"><strong className="tabnum">{engaged}</strong>&nbsp;{narrow ? 'eng.' : `engagée${engaged > 1 ? 's' : ''}`}</span>

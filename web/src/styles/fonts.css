@@ -1,5 +1,13 @@
-/* Inter (SIL Open Font License 1.1) — sous-ensemble latin embarqué localement.
-   Aucun appel réseau pendant l'utilisation. */
+/* Polices embarquées localement (licence SIL OFL 1.1), sous-ensemble latin.
+   Manrope : textes (géométrique, proche du site eca-vaud.ch).
+   Inter : chiffres des chronomètres (chiffres tabulaires à largeur constante). */
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2-variations');
+}
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;

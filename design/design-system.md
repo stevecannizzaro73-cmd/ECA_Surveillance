@@ -4,6 +4,8 @@ Version 0.1 — 18.12.2026. Implémentation : `web/src/styles/tokens.css`.
 
 ## Sources
 
+- **Capture d'écran eca-vaud.ch fournie par Steve** (18.12.2026) : référence visuelle principale (fond blanc, mot clé en rouge, blocs rouges arrondis, boutons pilule).
+
 - **Charte logo ECA 2024** (PDF officiel, eca-vaud.ch/files/202303/Charte-ECA_logo_2024-28-11-2024.pdf) : couleurs, règles du logo.
 - Site eca-vaud.ch : analyse limitée (contenu chargé dynamiquement ; police et styles non lisibles depuis notre environnement).
 - ECASmoke : **non accessible** depuis ce dépôt ; cohérence à vérifier si Steve donne accès (lecture seule).
@@ -45,8 +47,8 @@ Le rouge critique est distinct du rouge ECA (décision D-08).
 
 ## Typographie
 
-Inter (OFL), embarquée, sous-ensemble latin. **Chiffres tabulaires** (largeur constante) pour tous les
-chronomètres. Chronomètre : taille proportionnelle à la carte (jusqu'à ~220 px). Libellés d'état en
+Textes : **Manrope** (OFL), géométrique, proche du site eca-vaud.ch (D-22). Chiffres : **Inter**, chiffres
+tabulaires (largeur constante) pour tous les chronomètres. Les deux sont embarquées (sous-ensemble latin). Chronomètre : taille proportionnelle à la carte (jusqu'à ~220 px). Libellés d'état en
 majuscules grasses. Proposition A : chiffres à chasse fixe type afficheur.
 
 ## Zones tactiles

@@ -12,7 +12,8 @@
   --eca-black: #000000;
 
   /* Typographie : Inter (OFL, embarquée localement) — chiffres tabulaires */
-  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-num: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --fs-xs: 13px;
   --fs-s: 15px;
   --fs-m: 18px;
@@ -37,11 +38,11 @@
 /* ---------- Affichage standard unique (mode jour/nuit supprimé, 18.12.2026) ----------
    Fond blanc et gris très clair, inspiré d'eca-vaud.ch ; contraste élevé pour le plein soleil. */
 .theme-std {
-  --bg: #f4f4f5;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --line: #dcdce0;
-  --text: #121214;
+  --surface-2: #f3f3f3;
+  --line: #e3e3e3;
+  --text: #1a1a1a;
   --text-2: #4a4a50;
   --text-inverse: #ffffff;
 
