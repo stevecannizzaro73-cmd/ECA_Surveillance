@@ -3,13 +3,13 @@ import { Board } from './ui/Board';
 import { ComparePage } from './ui/ComparePage';
 import type { DesignId } from './ui/TeamCard';
 
-// Navigation par ancre (#comparer, #app/B) : fonctionne aussi en fichier local (file://).
+// Navigation par ancre simple (#comparer, #app-b) : fonctionne aussi en fichier local (file://).
 type Route = { view: 'compare' } | { view: 'app'; design: DesignId };
 
 const parse = (): Route => {
   const h = window.location.hash.replace('#', '');
-  const m = h.match(/^app\/([ABC])$/);
-  if (m) return { view: 'app', design: m[1] as DesignId };
+  const m = h.match(/^app-([abc])$/i);
+  if (m) return { view: 'app', design: m[1].toUpperCase() as DesignId };
   if (h === 'app') return { view: 'app', design: 'B' };
   return { view: 'compare' };
 };
@@ -23,10 +23,10 @@ export const App = () => {
   }, []);
   const go = (h: string) => { window.location.hash = h; };
 
-  if (route.view === 'compare') return <ComparePage onOpen={(d) => go(`app/${d}`)} />;
+  if (route.view === 'compare') return <ComparePage onOpen={(d) => go(`app-${d.toLowerCase()}`)} />;
   return (
     <div className="fullscreen">
-      <Board key="live" live design={route.design} onDesignChange={(d) => go(`app/${d}`)} onOpenCompare={() => go('comparer')} />
+      <Board key="live" live design={route.design} onDesignChange={(d) => go(`app-${d.toLowerCase()}`)} onOpenCompare={() => go('comparer')} />
     </div>
   );
 };

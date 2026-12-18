@@ -105,12 +105,6 @@ button { font-family: inherit; }
 }
 .is-narrow .grid { display: flex; flex-direction: column; flex: none; }
 .add-tile { min-height: var(--touch-main); }
-.compare-link {
-  position: absolute; right: 12px; bottom: 8px; z-index: 3;
-  border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
-  border-radius: 20px; padding: 6px 12px; font-size: 12px; opacity: .8; cursor: pointer;
-}
-.is-narrow .compare-link { position: static; margin: 0 var(--s3) var(--s3); }
 
 /* ======================================================= boutons */
 .btn {
