@@ -17,7 +17,7 @@ dans `docs/registre-decisions.md`.
 
 | Élément | État |
 |---|---|
-| Phase | **0 terminée / 1 en cours** : prototypes de design à valider |
+| Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS)** retenu le 18.12.2026 ; règles métier (lot 1) en attente |
 | Version | V0.0.2 — prototype interactif web, **non validé** |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | Android natif | pas commencé (phase 3) |

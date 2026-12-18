@@ -15,7 +15,7 @@ Statut : ❓ ouverte · ✅ répondue (réponse recopiée ici et dans le registr
 | Q-05 | Quels **profils APR** sont réellement utilisés dans le canton (appareils, durées de surveillance) ? | Remplacer les fiches de codage. | 25 min et 120 min (valeurs Dräger). |
 | Q-06 | Quelles **alarmes intermédiaires** sont exigées : toutes celles du REGIS 500 (1/3, 1/2, 2/3, 10, 5, 0 min) ou une partie ? | Éviter trop d'alarmes (fatigue) ou trop peu. | Toutes, comme le REGIS 500. |
 | Q-07 | Que doit faire le surveillant à une alarme intermédiaire : acquitter seulement, ou acquitter **puis** effectuer un contrôle radio des pressions ? | Définit l'état « Contrôle attendu ». | Acquitter → « Contrôle attendu » jusqu'à la saisie du contrôle. |
-| — | **Quelle proposition de design (A, B, C) préférez-vous ?** | Choix de la base de la phase 2. | Recommandation : B + alarmes en style C. |
+| ✅ | Proposition de design retenue | Choix de la base de la phase 2. | **A — tableau type REGIS** (Steve, 18.12.2026) |
 
 ## Lot 2 — avant la version web fonctionnelle (phase 2)
 
