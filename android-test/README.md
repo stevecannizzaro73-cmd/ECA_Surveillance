@@ -6,13 +6,14 @@ hors ligne. Sert uniquement aux essais du prototype sur appareil (décision D-31
 
 Ce que la coque ajoute au prototype (objet JavaScript `ECAAndroid`, voir `web/src/platform/android.ts`) :
 
+- bips d'alarme joués par Android sur le canal **alarme** (volume des alarmes mis au maximum au premier bip, audible en mode silencieux) ;
 - vibration par le vibreur Android ;
 - écran maintenu allumé tant qu'une équipe est engagée ;
 - journal PDF : menu Partager d'Android (mail…) ou enregistrement dans « Téléchargements » ;
 - bouton Retour neutralisé (évite de quitter la surveillance par erreur).
 
 Limites : pas de service de premier plan (Android peut arrêter l'app en arrière-plan),
-pas de flash, volume non forcé.
+pas de flash.
 
 ## Construction
 

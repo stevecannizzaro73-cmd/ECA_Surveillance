@@ -13,10 +13,14 @@ let loopTimer: number | null = null;
 let currentLevel: SoundLevel = null;
 let muted = false;
 
-export const audioState = () => (ctx ? ctx.state : 'non initialisé');
+// Dans l'APK de test, les bips sont joués par Android sur le canal ALARME.
+export const nativeAlarmSound = () => !!androidBridge();
+export const audioState = () => (nativeAlarmSound() ? 'running' : ctx ? ctx.state : 'non initialisé');
+export const alarmVolume = () => androidBridge()?.alarmVolume() ?? null;
 
 /** Doit être appelé lors d'un geste de l'utilisateur (règle des navigateurs). */
 export const unlockAudio = () => {
+  if (nativeAlarmSound()) return;
   try {
     if (!ctx) ctx = new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();
@@ -26,7 +30,10 @@ export const unlockAudio = () => {
 };
 
 const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
-  if (!ctx || muted) return;
+  if (muted) return;
+  const android = androidBridge();
+  if (android) { android.beep(freq, ms, delayMs, gain); return; }
+  if (!ctx) return;
   const t0 = ctx.currentTime + delayMs / 1000;
   const osc = ctx.createOscillator();
   const g = ctx.createGain();

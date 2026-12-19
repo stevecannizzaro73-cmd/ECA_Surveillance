@@ -4,8 +4,14 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -80,6 +86,60 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Pour quitter, utilisez le bouton Accueil.", Toast.LENGTH_SHORT).show()
     }
 
+    // ------------------------------------------------------------------ son
+    // Les bips sont joués par Android sur le canal ALARME (pas le canal média) :
+    // ils suivent le volume des alarmes, porté au maximum au premier bip, et sonnent
+    // en mode silencieux / vibreur (seul « Ne pas déranger » total peut les couper).
+
+    private val sampleRate = 44_100
+    private val audio by lazy { getSystemService(AudioManager::class.java) }
+    private val soundHandler = Handler(Looper.getMainLooper())
+    private var alarmVolumeRaised = false
+
+    private val alarmAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private fun raiseAlarmVolume() {
+        if (alarmVolumeRaised) return
+        alarmVolumeRaised = true
+        runCatching {
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            if (audio.getStreamVolume(AudioManager.STREAM_ALARM) < max)
+                audio.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
+        }
+    }
+
+    /** Onde carrée (comme le prototype web), avec rampes de 10 ms pour éviter les clics. */
+    private fun playTone(freq: Double, ms: Int, gain: Double) {
+        val n = sampleRate * ms / 1000
+        if (n <= 0) return
+        val ramp = sampleRate / 100
+        val pcm = ShortArray(n)
+        val period = sampleRate / freq
+        for (i in 0 until n) {
+            val env = minOf(1.0, i / ramp.toDouble(), (n - i) / ramp.toDouble())
+            val v = if ((i % period) < period / 2) 1.0 else -1.0
+            pcm[i] = (v * env * gain.coerceIn(0.0, 1.0) * Short.MAX_VALUE * 0.8).toInt().toShort()
+        }
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(alarmAttributes)
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(n * 2)
+            .build()
+        track.write(pcm, 0, n)
+        track.play()
+        soundHandler.postDelayed({ runCatching { track.stop() }; track.release() }, ms + 200L)
+    }
+
     private fun vibrator(): Vibrator =
         if (Build.VERSION.SDK_INT >= 31) (getSystemService(VibratorManager::class.java)).defaultVibrator
         else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
@@ -95,6 +155,20 @@ class MainActivity : Activity() {
             if (timings.drop(1).all { it == 0L }) { vibrator().cancel(); return }
             vibrator().vibrate(VibrationEffect.createWaveform(timings, -1))
         }
+
+        @JavascriptInterface
+        fun beep(freq: Double, ms: Int, delayMs: Int, gain: Double) {
+            soundHandler.postDelayed({
+                raiseAlarmVolume()
+                runCatching { playTone(freq, ms, gain) }
+            }, delayMs.toLong().coerceAtLeast(0))
+        }
+
+        /** Volume des alarmes, ex. « 7 / 7 ». */
+        @JavascriptInterface
+        fun alarmVolume(): String = runCatching {
+            "${audio.getStreamVolume(AudioManager.STREAM_ALARM)} / ${audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)}"
+        }.getOrDefault("inconnu")
 
         /** Faux sur les tablettes sans vibreur (Android renvoie alors un service factice). */
         @JavascriptInterface

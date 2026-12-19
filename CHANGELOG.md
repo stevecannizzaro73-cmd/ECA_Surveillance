@@ -8,6 +8,11 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance V0.0.8 — 19 décembre 2026 (prototype, non validé)
+
+- APK de test : les bips d'alarme passent par le **canal « alarme » d'Android** (demande de Steve, D-32) : volume des alarmes mis au maximum au premier bip, son audible en mode silencieux ou vibreur ;
+- écran « Tester les alarmes » : affiche le canal utilisé et le volume des alarmes dans l'APK.
+
 ## ECA Surveillance V0.0.7 — 19 décembre 2026 (prototype, non validé)
 
 - **APK de test pour tablette et téléphone Android** (demande de Steve, D-31) : le prototype s'installe comme une app, plein écran, hors ligne ;
