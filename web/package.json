@@ -1,7 +1,7 @@
 {
   "name": "eca-surveillance-web",
   "private": true,
-  "version": "0.0.6",
+  "version": "0.0.7",
   "type": "module",
   "description": "ECA Surveillance — prototype web interactif (non validé pour une surveillance opérationnelle)",
   "scripts": {

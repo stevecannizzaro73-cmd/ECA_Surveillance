@@ -32,7 +32,7 @@ import ecaLogo from '../assets/eca-logo.png';
 export const DEMO_DEFAULT_SPEED = 30;
 const demo = (s: Session, now: number) => (s.speed === DEMO_DEFAULT_SPEED ? s : { ...setSpeed(s, DEMO_DEFAULT_SPEED, now), journal: s.journal });
 import type { Session } from '../core/types';
-import { keepScreenOn, patterns, readBattery, setSoundLevel, unlockAudio, type BatteryInfo } from '../platform/feedback';
+import { keepScreenOn, patterns, stopVibration, readBattery, setSoundLevel, unlockAudio, type BatteryInfo } from '../platform/feedback';
 import { IconBattery, IconBell, IconGear, IconList, IconPlus, StatusIcon } from './icons';
 import { ControlSheet, ExitSheet, HistoryPanel, PrepareSheet, SettingsPanel, TestPanel } from './sheets';
 import { TeamCard, type DesignId, type TeamAction } from './TeamCard';
@@ -113,7 +113,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
         let next = s;
         if (Math.abs(drift) > 5000 && engagedCount(s) > 0) next = markTimeAnomaly(next, wall, drift);
         const r = tick(next, wall);
-        if (live && r.fired.some((a) => a.level === 'critical')) navigator.vibrate?.(0);
+        if (live && r.fired.some((a) => a.level === 'critical')) stopVibration();
         return r.session;
       });
     }, 250);

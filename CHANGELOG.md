@@ -8,6 +8,12 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance V0.0.7 — 19 décembre 2026 (prototype, non validé)
+
+- **APK de test pour tablette et téléphone Android** (demande de Steve, D-31) : le prototype s'installe comme une app, plein écran, hors ligne ;
+- dans l'APK : vibration réelle, écran maintenu allumé pendant une surveillance, journal PDF partagé par le menu Partager d'Android ou enregistré dans « Téléchargements » ;
+- l'APK est construit automatiquement et publié en pré-version sur GitHub (dossier `android-test/`).
+
 ## ECA Surveillance V0.0.6 — 18 décembre 2026 (prototype, non validé)
 
 - numéro de version déplacé en bas de l'écran, visible sur tablette et téléphone (demande de Steve, D-29) ;

@@ -3,7 +3,7 @@ import { activeWearers, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, 
 import { profiles } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
-import { audioState, canVibrate, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
+import { audioState, canVibrate, vibrateNow, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
 import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
@@ -223,7 +223,7 @@ export const TestPanel = ({ battery, onClose, onVisualTest }: Base & { battery: 
       <div className="test-grid">
         <Btn tone="warning" onClick={patterns.intermediate}>SON INTERMÉDIAIRE</Btn>
         <Btn tone="danger" onClick={() => { patterns.critical(); window.setTimeout(patterns.critical, 900); window.setTimeout(patterns.critical, 1800); }}>SON CRITIQUE</Btn>
-        <Btn tone="neutral" onClick={() => navigator.vibrate?.([600, 200, 600])} disabled={!canVibrate()}>VIBRATION</Btn>
+        <Btn tone="neutral" onClick={() => vibrateNow([600, 200, 600])} disabled={!canVibrate()}>VIBRATION</Btn>
         <Btn tone="neutral" onClick={onVisualTest}>AFFICHAGE</Btn>
         <Btn tone="neutral" disabled>FLASH (natif)</Btn>
         <Btn tone="neutral" onClick={patterns.failure}>DÉFAILLANCE</Btn>

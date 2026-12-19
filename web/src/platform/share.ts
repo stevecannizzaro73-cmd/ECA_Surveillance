@@ -5,6 +5,7 @@
 
 import type { JournalReport } from '../core/journalReport';
 import { journalPdf } from './pdf';
+import { androidBridge, bytesToBase64 } from './android';
 
 export type ShareResult = 'shared' | 'cancelled' | 'downloaded-mail' | 'failed';
 
@@ -19,6 +20,10 @@ type ClaudeHost = { use: (name: string) => Promise<ClaudeDownloads | null> };
  * Résout `false` si le fichier n'a pas pu être proposé.
  */
 export const downloadJournalPdf = async (r: JournalReport): Promise<boolean> => {
+  const android = androidBridge();
+  if (android) {
+    try { return android.savePdf(bytesToBase64(journalPdf(r)), r.fileName); } catch { return false; }
+  }
   const blob = pdfBlob(r);
   const host = (window as unknown as { claude?: ClaudeHost }).claude;
   if (host?.use) {
@@ -38,6 +43,11 @@ export const downloadJournalPdf = async (r: JournalReport): Promise<boolean> => 
 export const emailJournalPdf = async (r: JournalReport): Promise<ShareResult> => {
   const subject = `ECA Surveillance – ${r.title} – ${r.fileName.replace(/^journal-eca-surveillance-|\.pdf$/g, '')}`;
   const body = `Journal des événements de surveillance APR en pièce jointe (PDF).\n${r.meta.join('\n')}`;
+  const android = androidBridge();
+  if (android) {
+    // APK de test : menu Partager d'Android avec le PDF joint.
+    try { android.sharePdf(bytesToBase64(journalPdf(r)), r.fileName, subject, body); return 'shared'; } catch { return 'failed'; }
+  }
   try {
     const file = new File([pdfBlob(r)], r.fileName, { type: 'application/pdf' });
     if (navigator.canShare?.({ files: [file] })) {
