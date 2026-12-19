@@ -6,7 +6,6 @@ import android.content.ContentValues
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -97,6 +96,10 @@ class MainActivity : Activity() {
             vibrator().vibrate(VibrationEffect.createWaveform(timings, -1))
         }
 
+        /** Faux sur les tablettes sans vibreur (Android renvoie alors un service factice). */
+        @JavascriptInterface
+        fun hasVibrator(): Boolean = vibrator().hasVibrator()
+
         @JavascriptInterface
         fun cancelVibration() = vibrator().cancel()
 
@@ -122,22 +125,23 @@ class MainActivity : Activity() {
             runOnUiThread { startActivity(Intent.createChooser(send, "Envoyer le journal")) }
         }
 
-        /** Enregistre le PDF dans « Téléchargements ». */
+        /**
+         * Enregistre le PDF dans « Téléchargements » (Android 10+). Android 8–9 n'offre pas ce
+         * dossier sans autorisation de stockage : on ouvre alors le menu Partager (Drive, Fichiers…).
+         */
         @JavascriptInterface
         fun savePdf(base64: String, fileName: String): Boolean = runCatching {
-            val bytes = Base64.decode(base64, Base64.DEFAULT)
-            val name = safeName(fileName)
-            if (Build.VERSION.SDK_INT >= 29) {
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, name)
-                    put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
-                }
-                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
-                contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
-            } else {
-                val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!
-                File(dir, name).writeBytes(bytes)
+            if (Build.VERSION.SDK_INT < 29) {
+                sharePdf(base64, fileName, fileName, "")
+                return@runCatching true
             }
+            val bytes = Base64.decode(base64, Base64.DEFAULT)
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName(fileName))
+                put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+            contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
             runOnUiThread { Toast.makeText(this@MainActivity, "PDF enregistré dans Téléchargements", Toast.LENGTH_SHORT).show() }
             true
         }.getOrDefault(false)

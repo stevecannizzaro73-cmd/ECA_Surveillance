@@ -42,10 +42,14 @@ const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
 };
 
 // Dans l'APK de test, la vibration passe par le vibreur Android (la WebView ne l'offre pas).
-export const canVibrate = () => !!androidBridge() || (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
+export const canVibrate = () => {
+  const android = androidBridge();
+  if (android) return android.hasVibrator();
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+};
 export const vibrateNow = (pattern: number[]) => {
   const android = androidBridge();
-  if (android) android.vibrate(JSON.stringify(pattern));
+  if (android) { if (android.hasVibrator()) android.vibrate(JSON.stringify(pattern)); }
   else if (canVibrate()) navigator.vibrate(pattern);
 };
 export const stopVibration = () => {

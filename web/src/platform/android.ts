@@ -1,11 +1,12 @@
 // Pont vers l'APK de test Android (coque WebView, dossier android-test/).
 // Absent dans un navigateur : toutes les fonctions retombent alors sur les API web.
 // Les fonctions natives exposées par la coque (objet window.ECAAndroid) :
-//   vibrate(json) / cancelVibration() / setKeepScreenOn(bool)
+//   vibrate(json) / hasVibrator() / cancelVibration() / setKeepScreenOn(bool)
 //   sharePdf(base64, nomFichier, sujet, texte) / savePdf(base64, nomFichier) -> bool
 
 type Bridge = {
   vibrate: (patternJson: string) => void;
+  hasVibrator: () => boolean;
   cancelVibration: () => void;
   setKeepScreenOn: (on: boolean) => void;
   sharePdf: (base64: string, fileName: string, subject: string, body: string) => void;
