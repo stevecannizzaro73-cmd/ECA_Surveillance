@@ -21,12 +21,17 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     Promise.race([
       fetch(e.request).then((r) => {
-        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+        // Erreur du serveur (404, 503…) : on ouvre la copie locale plutôt que la page d'erreur.
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const copy = r.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
         return r;
       }),
       new Promise((_, reject) => setTimeout(() => reject(new Error('lent')), 3000))
     ]).catch(() =>
-      caches.match(e.request, { ignoreSearch: true }).then((m) => m || caches.match('./index.html'))
+      caches.match(e.request, { ignoreSearch: true })
+        .then((m) => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))
+        .then((m) => m || fetch(e.request))
     )
   );
 });
