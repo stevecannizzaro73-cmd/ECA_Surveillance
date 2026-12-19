@@ -37,7 +37,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # Le SDK Android est déjà installé sur les machines ubuntu-latest (ANDROID_HOME).
       # Clé de débogage conservée entre les builds : permet de mettre à jour l'app
       # sur la tablette sans la désinstaller (si le cache expire, une nouvelle clé est créée).
       - uses: actions/cache@v4
