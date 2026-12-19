@@ -1,0 +1,61 @@
+name: Version iPhone de test
+
+# Publie le prototype web comme « web app » installable sur iPhone / iPad
+# (Safari > Partager > Sur l'écran d'accueil), hors ligne après la première ouverture.
+# Le site est poussé sur la branche gh-pages, servie par GitHub Pages
+# (réglage unique du dépôt : Settings > Pages > Deploy from a branch > gh-pages / root).
+
+on:
+  push:
+    paths: ['web/**', '.github/workflows/iphone-test.yml']
+  pull_request:
+    paths: ['web/**', '.github/workflows/iphone-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: iphone-pages
+  cancel-in-progress: false
+
+jobs:
+  iphone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prototype web (tests + build iPhone)
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build:iphone
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-web-app
+          path: web/dist-iphone
+          include-hidden-files: true
+      - name: Publier sur gh-pages
+        if: github.event_name != 'pull_request'
+        working-directory: web/dist-iphone
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Version iPhone de test V$(node -p "require('../package.json').version") (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+      # Les envois faits avec GITHUB_TOKEN peuvent ne pas relancer la publication Pages :
+      # on la demande explicitement (échoue sans gravité tant que Pages n'est pas activé).
+      - name: Demander la publication GitHub Pages
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"

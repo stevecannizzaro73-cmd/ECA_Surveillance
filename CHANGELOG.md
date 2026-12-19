@@ -8,6 +8,12 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance V0.0.9 — 19 décembre 2026 (prototype, non validé)
+
+- **Version de test pour iPhone / iPad** (demande de Steve, D-33) : le prototype s'installe depuis Safari (« Sur l'écran d'accueil »), plein écran, hors ligne après la première ouverture ; publié automatiquement sur GitHub Pages ;
+- iPhone : le son des alarmes est demandé en mode « lecture » pour passer malgré le bouton silencieux (iOS 17 et plus) et reprend au retour dans l'app ;
+- écran « Tester les alarmes » sur iPhone : bouton silencieux et absence d'alarme en arrière-plan signalés clairement.
+
 ## ECA Surveillance V0.0.8 — 19 décembre 2026 (prototype, non validé)
 
 - APK de test : les bips d'alarme passent par le **canal « alarme » d'Android** (demande de Steve, D-32) : volume des alarmes mis au maximum au premier bip, son audible en mode silencieux ou vibreur ;

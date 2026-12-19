@@ -3,7 +3,7 @@ import { activeWearers, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, 
 import { profiles } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
-import { alarmVolume, audioState, canVibrate, nativeAlarmSound, vibrateNow, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
+import { alarmVolume, audioState, canVibrate, isIOS, nativeAlarmSound, playbackSessionSupported, vibrateNow, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
 import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
@@ -211,11 +211,15 @@ export const TestPanel = ({ battery, onClose, onVisualTest }: Base & { battery: 
     ['Moteur audio', nativeAlarmSound() ? 'Android, canal alarme (sonne en mode silencieux)' : audioState() === 'running' ? 'Actif' : `État : ${audioState()} (toucher l’écran pour l’activer)`, audioState() === 'running' ? 'ok' : 'warn'],
     ['Volume des alarmes', nativeAlarmSound() ? `${alarmVolume()} (mis au maximum au premier bip)` : 'Non lisible depuis un navigateur — natif Android (STREAM_ALARM)', nativeAlarmSound() ? 'ok' : 'sim'],
     ['Sortie audio utilisée', 'Non détectable depuis un navigateur — natif Android (Bluetooth / filaire)', 'sim'],
-    ['Mode silencieux / Ne pas déranger', 'Non détectable depuis un navigateur — natif Android', 'sim'],
+    isIOS()
+      ? ['Bouton silencieux de l’iPhone', playbackSessionSupported() ? 'Le son devrait passer même en silencieux : à vérifier avec SON CRITIQUE' : 'iOS trop ancien : en silencieux, AUCUN son', playbackSessionSupported() ? 'warn' : 'ko']
+      : ['Mode silencieux / Ne pas déranger', 'Non détectable depuis un navigateur — natif Android', 'sim'],
     ['Vibration', canVibrate() ? 'Disponible' : 'Indisponible sur cet appareil / navigateur', canVibrate() ? 'ok' : 'ko'],
     ['Flash LED', 'Indisponible dans un navigateur — natif Android (CameraManager)', 'ko'],
     ['Écran maintenu allumé', wakeLockSupported() ? (screenLockActive() ? 'Actif (équipe engagée)' : 'Disponible, actif dès qu’une équipe est engagée') : 'Non pris en charge', wakeLockSupported() ? 'ok' : 'warn'],
-    ['Service de surveillance en arrière-plan', 'Non disponible en web — service de premier plan Android', 'ko']
+    isIOS()
+      ? ['Surveillance en arrière-plan', 'Impossible sur iPhone : app fermée, réduite ou écran verrouillé = AUCUNE alarme. Garder l’app ouverte à l’écran.', 'ko']
+      : ['Service de surveillance en arrière-plan', 'Non disponible en web — service de premier plan Android', 'ko']
   ];
   return (
     <Sheet title="Tester les alarmes" onClose={onClose}>
