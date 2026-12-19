@@ -3,7 +3,7 @@ import { activeWearers, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, 
 import { profiles } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team } from '../core/types';
-import { audioState, canVibrate, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
+import { alarmVolume, audioState, canVibrate, nativeAlarmSound, vibrateNow, patterns, screenLockActive, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
 import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
@@ -208,8 +208,8 @@ export const TestPanel = ({ battery, onClose, onVisualTest }: Base & { battery: 
   const [heard, setHeard] = useState<null | boolean>(null);
   const rows: [string, string, 'ok' | 'warn' | 'ko' | 'sim'][] = [
     ['Batterie', battery ? `${Math.round(battery.level * 100)} %${battery.charging ? ' (en charge)' : ''}` : 'Non disponible dans ce navigateur', battery ? (battery.level < 0.2 ? 'warn' : 'ok') : 'sim'],
-    ['Moteur audio', audioState() === 'running' ? 'Actif' : `État : ${audioState()} (toucher l’écran pour l’activer)`, audioState() === 'running' ? 'ok' : 'warn'],
-    ['Volume des alarmes', 'Non lisible depuis un navigateur — natif Android (STREAM_ALARM)', 'sim'],
+    ['Moteur audio', nativeAlarmSound() ? 'Android, canal alarme (sonne en mode silencieux)' : audioState() === 'running' ? 'Actif' : `État : ${audioState()} (toucher l’écran pour l’activer)`, audioState() === 'running' ? 'ok' : 'warn'],
+    ['Volume des alarmes', nativeAlarmSound() ? `${alarmVolume()} (mis au maximum au premier bip)` : 'Non lisible depuis un navigateur — natif Android (STREAM_ALARM)', nativeAlarmSound() ? 'ok' : 'sim'],
     ['Sortie audio utilisée', 'Non détectable depuis un navigateur — natif Android (Bluetooth / filaire)', 'sim'],
     ['Mode silencieux / Ne pas déranger', 'Non détectable depuis un navigateur — natif Android', 'sim'],
     ['Vibration', canVibrate() ? 'Disponible' : 'Indisponible sur cet appareil / navigateur', canVibrate() ? 'ok' : 'ko'],
@@ -223,7 +223,7 @@ export const TestPanel = ({ battery, onClose, onVisualTest }: Base & { battery: 
       <div className="test-grid">
         <Btn tone="warning" onClick={patterns.intermediate}>SON INTERMÉDIAIRE</Btn>
         <Btn tone="danger" onClick={() => { patterns.critical(); window.setTimeout(patterns.critical, 900); window.setTimeout(patterns.critical, 1800); }}>SON CRITIQUE</Btn>
-        <Btn tone="neutral" onClick={() => navigator.vibrate?.([600, 200, 600])} disabled={!canVibrate()}>VIBRATION</Btn>
+        <Btn tone="neutral" onClick={() => vibrateNow([600, 200, 600])} disabled={!canVibrate()}>VIBRATION</Btn>
         <Btn tone="neutral" onClick={onVisualTest}>AFFICHAGE</Btn>
         <Btn tone="neutral" disabled>FLASH (natif)</Btn>
         <Btn tone="neutral" onClick={patterns.failure}>DÉFAILLANCE</Btn>

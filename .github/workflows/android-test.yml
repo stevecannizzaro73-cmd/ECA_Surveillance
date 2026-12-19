@@ -1,0 +1,80 @@
+name: APK de test tablette
+
+# Construit l'APK de test (coque WebView du prototype web, dossier android-test/)
+# et le publie en pré-version GitHub, téléchargeable directement depuis la tablette.
+
+on:
+  push:
+    paths: ['web/**', 'android-test/**', '.github/workflows/android-test.yml']
+  pull_request:
+    paths: ['web/**', 'android-test/**', '.github/workflows/android-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prototype web (tests + build)
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Embarquer le prototype dans l'APK
+        run: |
+          mkdir -p android-test/app/src/main/assets
+          cp web/dist/index.html android-test/app/src/main/assets/index.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Le SDK Android est déjà installé sur les machines ubuntu-latest (ANDROID_HOME).
+      # Clé de débogage conservée entre les builds : permet de mettre à jour l'app
+      # sur la tablette sans la désinstaller (si le cache expire, une nouvelle clé est créée).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: eca-debug-keystore-v1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Construire l'APK
+        working-directory: android-test
+        run: gradle --no-daemon assembleDebug
+      - name: Nommer l'APK
+        id: apk
+        run: |
+          V=$(node -p "require('./web/package.json').version")
+          F="ECA-Surveillance-test-V$V.apk"
+          cp android-test/app/build/outputs/apk/debug/app-debug.apk "$F"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "file=$F" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-test
+          path: ${{ steps.apk.outputs.file }}
+      - name: Publier la pré-version (téléchargement tablette)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.apk.outputs.version }}
+          F: ${{ steps.apk.outputs.file }}
+        run: |
+          TAG="apk-test-v$V"
+          NOTES="APK de TEST du prototype ECA Surveillance V$V (non validé pour une utilisation en intervention, données fictives). Branche : ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$F" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$F" --prerelease --target "$GITHUB_SHA" \
+              --title "ECA Surveillance – APK de test V$V" --notes "$NOTES"
+          fi

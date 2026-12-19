@@ -4,6 +4,8 @@
 // - flash LED : INDISPONIBLE dans un navigateur → sera natif Android (CameraManager.setTorchMode).
 // Ces signaux sont des SIMULATIONS de principe, pas une alarme opérationnelle.
 
+import { androidBridge } from './android';
+
 export type SoundLevel = 'critical' | 'intermediate' | null;
 
 let ctx: AudioContext | null = null;
@@ -11,10 +13,14 @@ let loopTimer: number | null = null;
 let currentLevel: SoundLevel = null;
 let muted = false;
 
-export const audioState = () => (ctx ? ctx.state : 'non initialisé');
+// Dans l'APK de test, les bips sont joués par Android sur le canal ALARME.
+export const nativeAlarmSound = () => !!androidBridge();
+export const audioState = () => (nativeAlarmSound() ? 'running' : ctx ? ctx.state : 'non initialisé');
+export const alarmVolume = () => androidBridge()?.alarmVolume() ?? null;
 
 /** Doit être appelé lors d'un geste de l'utilisateur (règle des navigateurs). */
 export const unlockAudio = () => {
+  if (nativeAlarmSound()) return;
   try {
     if (!ctx) ctx = new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();
@@ -24,7 +30,10 @@ export const unlockAudio = () => {
 };
 
 const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
-  if (!ctx || muted) return;
+  if (muted) return;
+  const android = androidBridge();
+  if (android) { android.beep(freq, ms, delayMs, gain); return; }
+  if (!ctx) return;
   const t0 = ctx.currentTime + delayMs / 1000;
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
@@ -39,9 +48,24 @@ const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
   osc.stop(t0 + ms / 1000 + 0.02);
 };
 
-export const canVibrate = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+// Dans l'APK de test, la vibration passe par le vibreur Android (la WebView ne l'offre pas).
+export const canVibrate = () => {
+  const android = androidBridge();
+  if (android) return android.hasVibrator();
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+};
+export const vibrateNow = (pattern: number[]) => {
+  const android = androidBridge();
+  if (android) { if (android.hasVibrator()) android.vibrate(JSON.stringify(pattern)); }
+  else if (canVibrate()) navigator.vibrate(pattern);
+};
+export const stopVibration = () => {
+  const android = androidBridge();
+  if (android) android.cancelVibration();
+  else if (canVibrate()) navigator.vibrate(0);
+};
 const vibrate = (pattern: number[]) => {
-  if (canVibrate() && !muted) navigator.vibrate(pattern);
+  if (!muted) vibrateNow(pattern);
 };
 
 // Motifs PROVISOIRES (à valider, question Q-07)
@@ -77,7 +101,7 @@ export const setSoundLevel = (level: SoundLevel) => {
     window.clearInterval(loopTimer);
     loopTimer = null;
   }
-  if (typeof navigator !== 'undefined' && canVibrate()) navigator.vibrate(0);
+  stopVibration();
   if (!level) return;
   // critique : signal persistant ; intermédiaire : salve répétée toutes les 8 s
   const run = level === 'critical' ? patterns.critical : patterns.intermediate;
@@ -94,9 +118,12 @@ export const setMuted = (m: boolean) => {
 type WakeLockSentinelLike = { release: () => Promise<void>; released?: boolean };
 let wakeLock: WakeLockSentinelLike | null = null;
 
-export const wakeLockSupported = () => typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+let nativeScreenOn = false;
+export const wakeLockSupported = () => !!androidBridge() || (typeof navigator !== 'undefined' && 'wakeLock' in navigator);
 
 export const keepScreenOn = async (on: boolean) => {
+  const android = androidBridge();
+  if (android) { android.setKeepScreenOn(on); nativeScreenOn = on; return; }
   try {
     if (on && !wakeLock && wakeLockSupported()) {
       wakeLock = await (navigator as unknown as { wakeLock: { request: (t: 'screen') => Promise<WakeLockSentinelLike> } }).wakeLock.request('screen');
@@ -108,7 +135,7 @@ export const keepScreenOn = async (on: boolean) => {
     wakeLock = null;
   }
 };
-export const screenLockActive = () => !!wakeLock && !wakeLock.released;
+export const screenLockActive = () => nativeScreenOn || (!!wakeLock && !wakeLock.released);
 
 export type BatteryInfo = { level: number; charging: boolean } | null;
 
