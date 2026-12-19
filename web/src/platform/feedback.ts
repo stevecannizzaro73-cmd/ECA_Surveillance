@@ -18,16 +18,44 @@ export const nativeAlarmSound = () => !!androidBridge();
 export const audioState = () => (nativeAlarmSound() ? 'running' : ctx ? ctx.state : 'non initialisé');
 export const alarmVolume = () => androidBridge()?.alarmVolume() ?? null;
 
+/** iPhone / iPad (Safari ou app installée depuis Safari). */
+export const isIOS = () =>
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+// iPhone : par défaut, le son web est coupé par le bouton « silencieux ».
+// La session audio « playback » (Safari 17+) le fait sonner quand même.
+const preferPlaybackSession = () => {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s && s.type !== 'playback') s.type = 'playback';
+  } catch {
+    /* non pris en charge */
+  }
+};
+export const playbackSessionSupported = () =>
+  typeof navigator !== 'undefined' && 'audioSession' in navigator;
+
 /** Doit être appelé lors d'un geste de l'utilisateur (règle des navigateurs). */
 export const unlockAudio = () => {
   if (nativeAlarmSound()) return;
   try {
+    preferPlaybackSession();
     if (!ctx) ctx = new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running') void ctx.resume();
   } catch {
     ctx = null;
   }
 };
+
+// Retour au premier plan (iPhone : le son est suspendu quand l'app passe en arrière-plan).
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') {
+      try { void ctx.resume(); } catch { /* reprise au prochain toucher */ }
+    }
+  });
+}
 
 const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
   if (muted) return;
