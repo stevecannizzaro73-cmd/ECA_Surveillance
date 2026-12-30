@@ -1,0 +1,227 @@
+// Mêmes cas de test que web/src/core/engine.test.ts et journalReport.test.ts, plus les cas propres à l'iPhone.
+import XCTest
+@testable import ECASurveillance
+
+final class EngineTests: XCTestCase {
+    let t0: Ms = 1_000_000
+    let min = minuteMs
+
+    private func two() -> Session { var s = Session(); s.addTeam(now: t0); return s }
+
+    private func prepare(_ s: inout Session, _ i: Int, _ names: [String] = ["Muller", "Rochat"], pressure: Int = 300) {
+        s.prepare(s.teams[i].id, Preparation(wearers: names.map { WearerInput(name: $0, initialPressure: pressure) }, radioChannel: "Extinction", sector: "Rez"), now: t0)
+    }
+
+    private func engaged() -> Session {
+        var s = Session()
+        prepare(&s, 0)
+        s.start(s.teams[0].id, now: t0)
+        return s
+    }
+
+    // MARK: équipes
+
+    func testUneSeuleEquipeAuDepart() {
+        XCTAssertEqual(Session().teams.map(\.status), [.available])
+    }
+
+    func testCapaciteMaximale() {
+        var s = Session()
+        for _ in 0..<10 { s.addTeam(now: t0) }
+        XCTAssertEqual(s.teams.count, Engine.maxTeams)
+        XCTAssertEqual(s.teams[2].label, "Équipe 3")
+    }
+
+    func testEquipeEngageeNonRetirable() {
+        var s = two()
+        s.start(s.teams[0].id, now: t0)
+        s.removeTeam(s.teams[0].id, now: t0)
+        XCTAssertEqual(s.teams.count, 2)
+    }
+
+    // MARK: démarrage
+
+    func testDemarrageSansNom() {
+        var s = Session()
+        XCTAssertEqual(s.startBlockers(s.teams[0]), [])
+        s.start(s.teams[0].id, now: t0)
+        let t = s.teams[0]
+        XCTAssertEqual(t.phase, .engaged)
+        XCTAssertEqual(t.wearers.map(t.label(of:)), ["Porteur 1", "Porteur 2"])
+        XCTAssertEqual(t.wearers.map(\.initialPressure), [300, 300])
+    }
+
+    func testPressionDeDepartBasse() {
+        var s = Session()
+        prepare(&s, 0, ["Muller"], pressure: 260)
+        s.start(s.teams[0].id, now: t0)
+        XCTAssertTrue(s.journal.contains { $0.text.contains("Pression de départ basse : Muller 260 bar") })
+        XCTAssertFalse(Engine.isLowStart(270))
+        XCTAssertTrue(Engine.isLowStart(269))
+    }
+
+    func testDoubleEngagementRefuse() {
+        var s = two()
+        prepare(&s, 0, ["Muller"])
+        s.start(s.teams[0].id, now: t0)
+        prepare(&s, 1, ["muller "])
+        XCTAssertTrue(s.startBlockers(s.teams[1]).joined().contains("déjà inscrit dans Équipe 1"))
+        var same = Session()
+        prepare(&same, 0, ["Muller", " muller"])
+        same.start(same.teams[0].id, now: t0)
+        XCTAssertEqual(same.teams[0].phase, .idle)
+    }
+
+    func testChronometresIndependants() {
+        var s = two()
+        s.start(s.teams[0].id, now: t0)
+        s.start(s.teams[1].id, now: t0 + 5 * min)
+        XCTAssertEqual(s.teams.map { $0.elapsed(t0 + 10 * min, speed: 1) }, [10 * min, 5 * min])
+    }
+
+    // MARK: alarmes 10, 20, 30 min
+
+    func testAlarmes() {
+        var s = engaged()
+        XCTAssertTrue(s.tick(now: t0 + 10 * min - 1000).isEmpty)
+        XCTAssertEqual(s.tick(now: t0 + 10 * min).map(\.thresholdId), ["e10"])
+        XCTAssertEqual(s.teams[0].status, .alarm)
+        XCTAssertEqual(s.soundLevel, .intermediate)
+        XCTAssertTrue(s.tick(now: t0 + 11 * min).isEmpty)
+        XCTAssertEqual(s.tick(now: t0 + 20 * min).map(\.thresholdId), ["e20"])
+        XCTAssertEqual(s.tick(now: t0 + 30 * min).map(\.level), [.critical])
+    }
+
+    func testAcquittementPuisControle() {
+        var s = engaged()
+        s.tick(now: t0 + 11 * min)
+        let id = s.teams[0].id, a = s.teams[0].wearers[0].id, b = s.teams[0].wearers[1].id
+        s.acknowledge(id, now: t0 + 11 * min)
+        XCTAssertNil(s.soundLevel)
+        XCTAssertEqual(s.teams[0].status, .control)
+        let before = s
+        s.recordControl(id, pressures: [:], now: t0 + 12 * min)
+        XCTAssertEqual(s, before)
+        s.recordControl(id, pressures: [a: 220], now: t0 + 12 * min)
+        XCTAssertEqual(s.teams[0].status, .control)
+        s.recordControl(id, pressures: [a: 220, b: 210], now: t0 + 12 * min)
+        XCTAssertEqual(s.teams[0].status, .engaged)
+    }
+
+    func testFinDuTemps() {
+        var s = engaged()
+        s.tick(now: t0 + 30 * min)
+        XCTAssertEqual(s.soundLevel, .critical)
+        s.acknowledge(s.teams[0].id, now: t0 + 30 * min)
+        XCTAssertNil(s.soundLevel)
+        XCTAssertEqual(s.teams[0].status, .alarm)
+        XCTAssertEqual(Engine.clock(s.teams[0].remaining(t0 + 32 * min, speed: 1)), "+02:00")
+        XCTAssertEqual(s.teams[0].phase, .engaged)
+    }
+
+    func testAcquittementNeCoupePasUneAutreEquipe() {
+        var s = two()
+        s.start(s.teams[0].id, now: t0)
+        s.start(s.teams[1].id, now: t0 + 20 * min)
+        s.tick(now: t0 + 30 * min)
+        s.acknowledge(s.teams[1].id, now: t0 + 30 * min)
+        XCTAssertEqual(s.soundLevel, .critical)
+    }
+
+    // MARK: sortie
+
+    func testSortiePartiellePuisComplete() {
+        var s = engaged()
+        let id = s.teams[0].id, w = s.teams[0].wearers.map(\.id)
+        s.exit(id, wearerIds: [w[0]], finalPressures: [w[0]: 120], now: t0 + 10 * min)
+        XCTAssertEqual(s.teams[0].phase, .engaged)
+        s.tick(now: t0 + 31 * min)
+        s.exit(id, wearerIds: [w[1]], finalPressures: [:], now: t0 + 32 * min)
+        XCTAssertEqual(s.teams[0].status, .exited)
+        XCTAssertNil(s.soundLevel)
+        XCTAssertEqual(s.teams[0].elapsed(t0 + 60 * min, speed: 1), 32 * min)
+        s.release(id, now: t0 + 61 * min)
+        XCTAssertEqual(s.teams[0].status, .available)
+        XCTAssertTrue(s.journal.contains { $0.kind == .exit })
+    }
+
+    // MARK: temps
+
+    func testVitesseSansSaut() {
+        var s = engaged()
+        s.setSpeed(10, now: t0 + min)
+        XCTAssertEqual(s.teams[0].elapsed(t0 + min, speed: s.speed), min)
+        XCTAssertEqual(s.teams[0].elapsed(t0 + 2 * min, speed: s.speed), 11 * min)
+    }
+
+    func testChangementHeureConserveLeTempsEcoule() {
+        var s = engaged()
+        let jump = -3600_000.0
+        s.shiftClock(by: jump, now: t0 + 5 * min + jump)
+        XCTAssertEqual(s.teams[0].elapsed(t0 + 5 * min + jump, speed: 1), 5 * min)
+        XCTAssertTrue(s.timeAnomaly)
+    }
+
+    func testIncoherenceHorlogeAuRetour() {
+        let saved = SavedState(session: Session(), mono: 1000, offset: 50_000)
+        XCTAssertFalse(saved.clockChanged(mono: 9000, offset: 51_000))
+        XCTAssertTrue(saved.clockChanged(mono: 9000, offset: 60_000))
+        XCTAssertTrue(saved.clockChanged(mono: 10, offset: 50_000)) // iPhone redémarré
+    }
+
+    // MARK: notifications de secours
+
+    func testNotificationsProgrammees() {
+        var s = engaged()
+        XCTAssertEqual(s.plannedNotifications(now: t0).map { ($0.at - t0) / min }, [10, 20, 30, 31, 32, 33, 34, 35])
+        s.setSpeed(30, now: t0)
+        XCTAssertEqual(s.plannedNotifications(now: t0).prefix(3).map { ($0.at - t0) / 1000 }, [20, 40, 60])
+        s.setSpeed(1, now: t0)
+        s.tick(now: t0 + 30 * min)
+        XCTAssertEqual(s.plannedNotifications(now: t0 + 30 * min).count, 5)
+        s.acknowledge(s.teams[0].id, now: t0 + 30 * min)
+        XCTAssertTrue(s.plannedNotifications(now: t0 + 30 * min).isEmpty)
+    }
+
+    func testLimiteIOSDeSoixanteQuatreNotifications() {
+        var s = Session()
+        for _ in 0..<5 { s.addTeam(now: t0) }
+        for t in s.teams { s.start(t.id, now: t0) }
+        XCTAssertLessThanOrEqual(s.plannedNotifications(now: t0).count, 64)
+    }
+
+    // MARK: enregistrement et journal
+
+    func testEnregistrement() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = Enregistrement(directory: dir)
+        guard case .none = store.load() else { return XCTFail("rien au départ") }
+        let s = engaged()
+        XCTAssertTrue(store.save(SavedState(session: s, mono: 1, offset: 2)))
+        guard case .state(let back) = store.load() else { return XCTFail("relecture") }
+        XCTAssertEqual(back.session, s)
+        try Data("abîmé".utf8).write(to: store.url)
+        guard case .unreadable = store.load() else { return XCTFail("fichier abîmé non signalé") }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path).count, 1, "copie conservée")
+    }
+
+    func testJournalPDF() {
+        var s = Scenario.alarm.build(now: 1_797_598_800_000)
+        for _ in 0..<80 { s.journal += s.journal.prefix(1) }
+        let r = JournalReport(session: s, generatedAt: 1_797_598_800_000, version: "0.0.10")
+        XCTAssertEqual(r.rows.count, s.journal.count)
+        XCTAssertTrue(r.meta.joined().contains("V0.0.10"))
+        XCTAssertTrue(r.meta.joined().contains("NON VALIDÉ"))
+        let pdf = CGPDFDocument(CGDataProvider(data: JournalPDF.data(r) as CFData)!)
+        XCTAssertGreaterThan(pdf?.numberOfPages ?? 0, 1)
+    }
+
+    // MARK: ressources embarquées
+
+    func testRessources() {
+        for f in ["Manrope-Medium", "Manrope-Bold", "Manrope-ExtraBold"] { XCTAssertNotNil(UIFont(name: f, size: 12), f) }
+        for s in ["intermediaire", "critique", "demarrage", "defaillance", "silence", "notif-critique", "notif-intermediaire"] {
+            XCTAssertNotNil(Bundle.main.url(forResource: s, withExtension: "wav"), s)
+        }
+    }
+}

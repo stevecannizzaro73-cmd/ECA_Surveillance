@@ -30,6 +30,15 @@ Build : `vite-plugin-singlefile` → `web/dist/index.html` unique (≈ 350 Ko, p
 hors ligne en ouvrant simplement le fichier. Limites du navigateur : pas de flash, pas de contrôle du
 volume ni de la sortie audio, pas d'exécution garantie en arrière-plan.
 
+## Application iPhone (`ios/`, essais)
+
+- Swift / SwiftUI, iOS 16+, aucune dépendance. `Core` (moteur pur, porté du web), `Platform` (son, vibration,
+  notifications, horloge, enregistrement, PDF), `UI`, `Tests` (cas du web + cas iPhone).
+- Temps : heure murale contrôlée par `CLOCK_MONOTONIC` ; heure modifiée → chronomètres recalés et anomalie signalée ;
+  app rouverte après un redémarrage ou un changement d'heure → anomalie signalée.
+- Alarme : `AVAudioSession` en lecture + mode arrière-plan audio ; notifications locales aux échéances en secours.
+- Limites iOS : volume non forçable, appel téléphonique prioritaire, notifications muettes en mode silencieux.
+
 ## Application Android (phase 3, proposition)
 
 - Kotlin, Jetpack Compose (Material 3, `WindowSizeClass` pour l'adaptatif), Room, Coroutines/StateFlow.

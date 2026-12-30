@@ -10,6 +10,8 @@
 | 5 — Rapports | PDF, CSV, JSON, archivage, statistiques (hors ligne) | V1.1.0 | ⬜ |
 | 6 — Mobilisation | Interface fournisseur, API réelle après documentation et autorisations | V1.2.0 | ⬜ |
 
+Hors phases : application iPhone native d'essai (V0.0.10, D-34).
+
 ## Prochaines étapes
 
 1. ✅ Design A retenu (18.12.2026). Affiner A : lisibilité au soleil, cibles tactiles, essai avec gants.

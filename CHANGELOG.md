@@ -8,6 +8,14 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance V0.0.10 — 30 décembre 2026 (prototype, non validé)
+
+- **Application iPhone native** (Swift / SwiftUI, dossier `ios/`, demande de Steve, D-34) : mêmes écrans et mêmes règles que le prototype (une équipe à l'accueil, 300 bar, alarmes 10 / 20 / 30 min, contrôle, sortie, journal, réglages) ;
+- alarme sonore même avec le bouton silencieux, écran verrouillé ou dans une autre app, tant que l'app n'est pas fermée ; vibration ; notifications de secours si l'app est fermée ;
+- chronomètres conservés si l'heure de l'iPhone change ; état enregistré à chaque action et retrouvé à la réouverture ;
+- journal PDF envoyé par Mail ou partagé ;
+- le numéro V0.0.9 a servi à l'essai web pour iPhone (PR 3), remplacé par cette application.
+
 ## ECA Surveillance V0.0.8 — 19 décembre 2026 (prototype, non validé)
 
 - APK de test : les bips d'alarme passent par le **canal « alarme » d'Android** (demande de Steve, D-32) : volume des alarmes mis au maximum au premier bip, son audible en mode silencieux ou vibreur ;

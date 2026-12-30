@@ -18,9 +18,10 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | V0.0.8 — prototype interactif web, **non validé** (source unique : `web/package.json`) |
+| Version | V0.0.10 — prototype web et app iPhone, **non validés** (source unique : `web/package.json`) |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | APK de test | `android-test/` : coque WebView qui embarque le prototype web (tests sur tablette, D-31) ; publiée en pré-version GitHub par `.github/workflows/android-test.yml`. **Ce n'est pas l'app native.** |
+| App iPhone native | `ios/` : Swift / SwiftUI, portage du moteur web (D-34). Compilée et testée par `.github/workflows/ios.yml` ; installée par Steve avec Xcode (`docs/INSTALLATION_IPHONE.md`). Essais uniquement. |
 | Android natif | pas commencé (phase 3) |
 | Ancienne app ECAir 3.0.0 | conservée à la racine (`src/`, `package.json`…) comme référence. Ne pas supprimer sans accord. |
 | Règles métier | **aucune validée** — voir `docs/questions-metier.md` |
@@ -35,6 +36,7 @@ SECURITY.md          données, secrets, signature APK
 docs/                cahier des charges, matrice REGIS 500, risques, décisions,
                      architecture, plan de tests, validation, questions métier
 design/              système de design (couleurs, typo, états, zones tactiles)
+ios/                 app iPhone native (Core = moteur porté du web, Platform, UI, Tests)
 web/                 prototype web (src/core = logique métier pure + tests)
 src/, public/ …      ancienne application ECAir 3.0.0 (référence)
 .github/workflows/   CI : tests + build du prototype
@@ -50,6 +52,10 @@ npm run check     # typage TypeScript
 npm run build     # produit web/dist/index.html (autonome, hors ligne)
 npm run dev       # serveur local (accessible depuis la tablette sur le même Wi-Fi)
 ```
+
+App iPhone (`ios/`) : après un ajout ou une suppression de fichier, ou un changement de version,
+relancer `python3 ios/outils/generer-projet.py` (régénère le projet Xcode, fonctionne sans Mac).
+Toute règle métier modifiée dans `web/src/core/` doit l'être aussi dans `ios/ECASurveillance/Core/`, tests compris.
 
 ## 5. Règles permanentes de développement
 
