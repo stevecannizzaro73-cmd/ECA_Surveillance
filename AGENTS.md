@@ -18,7 +18,7 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | App iPhone **V1.1.0** (`ios/VERSION`) ; prototype web et APK de test Android **V1.1.0** (`web/package.json`). Même numéro sur les deux (D-42). **Non validés** : V1.x est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
+| Version | App iPhone **V1.1.0** (`ios/VERSION`) ; prototype web et APK de test Android **V1.1.0** (`web/package.json`). Même numéro sur les deux (D-43). **Non validés** : V1.x est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | APK de test | `android-test/` : coque WebView qui embarque le prototype web (tests sur tablette, D-31) ; publiée en pré-version GitHub par `.github/workflows/android-test.yml`. **Ce n'est pas l'app native.** |
 | App iPhone native | `ios/` : Swift / SwiftUI, portage du moteur web (D-34). Compilée et testée par `.github/workflows/ios.yml` ; installée par Steve avec Xcode (`docs/INSTALLATION_IPHONE.md`). Essais uniquement. |
@@ -71,7 +71,7 @@ Toute règle métier modifiée dans `web/src/core/` doit l'être aussi dans `ios
 - Toujours tester les modes tablette et smartphone (paysage et portrait).
 - Toujours maintenir de grandes zones tactiles (principales 64–80 dp, critiques 96 dp).
 - Toujours documenter les décisions importantes (`docs/registre-decisions.md`).
-- iPhone et Android doivent rester **identiques** (règles, écrans, numéro de version, D-42) : tout changement de l'un est reporté dans l'autre.
+- iPhone et Android doivent rester **identiques** (règles, écrans, numéro de version, D-43) : tout changement de l'un est reporté dans l'autre.
 - À chaque livraison : mettre le même numéro dans `web/package.json` et `ios/VERSION`, ajouter l'entrée correspondante dans `CHANGELOG.md` (« ECA Surveillance Android VX.Y.Z ») et mettre à jour la ligne « Version » ci-dessus.
 - Toujours vérifier les fonctionnalités après une modification.
 - Ne jamais inventer de règles opérationnelles : toute valeur non validée est marquée HYPOTHÈSE
