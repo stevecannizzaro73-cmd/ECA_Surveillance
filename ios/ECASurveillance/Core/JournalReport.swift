@@ -3,8 +3,6 @@ import Foundation
 
 struct JournalReport {
     struct Row { let time: String; let team: String; let text: String }
-    /// Texte affiché dans les Réglages et dans le PDF (demande de Steve, D-45).
-    static let responsibility = "Cette application est une aide à la surveillance. Elle ne remplace ni les procédures en vigueur, ni un moyen de surveillance de secours. L’utilisateur est seul responsable de son utilisation, de la vérification des temps et des alarmes, et des décisions prises. Le créateur de l’application décline toute responsabilité en cas de dysfonctionnement, d’erreur ou de mauvaise utilisation."
     let title = "Journal des événements — Surveillance APR"
     let meta: [String]
     let rows: [Row]
@@ -30,7 +28,7 @@ struct JournalReport {
             meta.append("Aucun événement enregistré.")
         }
         if demo { meta.append("MODE DÉMO, DONNÉES FICTIVES") }
-        meta.append(Self.responsibility)
+        meta.append(DeclarationJuridique.reminder)
         if session.speed != 1 {
             meta.append("Chronomètres accélérés ×\(Int(session.speed)) (démonstration) : les heures affichées sont réelles, les durées sont accélérées.")
         }

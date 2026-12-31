@@ -15,6 +15,7 @@ struct SheetView: View {
         case .test: TestSheet()
         case .journal: JournalSheet()
         case .settings: SettingsSheet()
+        case .legal: LegalSheet()
         }
     }
 }
@@ -476,8 +477,7 @@ struct SettingsSheet: View {
                 .disabled(engaged > 0)
             FieldLabel("Version")
             Note("ECA Surveillance iPhone **V\(Surveillance.version)**. Les données restent sur cet iPhone.")
-            FieldLabel("Responsabilité")
-            Note(LocalizedStringKey(JournalReport.responsibility))
+            Btn(title: DeclarationJuridique.title.uppercased(), icon: "doc.text", height: Touch.min) { model.sheet = .legal }
         } footer: { EmptyView() }
     }
 
@@ -501,6 +501,21 @@ struct SettingsSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+struct LegalSheet: View {
+    var body: some View {
+        SheetFrame(title: DeclarationJuridique.title, back: .settings) {
+            ForEach(DeclarationJuridique.sections, id: \.title) { s in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(s.title).font(.eca(18, .bold))
+                    Text(s.text).font(.eca(16))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        } footer: { EmptyView() }
     }
 }
 

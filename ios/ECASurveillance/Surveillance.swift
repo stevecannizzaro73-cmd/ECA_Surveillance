@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 enum Sheet: Identifiable, Equatable {
-    case prepare(String), rename(team: String, wearer: String), control(String), exit(String), test, journal, settings
+    case prepare(String), rename(team: String, wearer: String), control(String), exit(String), test, journal, settings, legal
 
     var id: String {
         switch self {
@@ -14,6 +14,7 @@ enum Sheet: Identifiable, Equatable {
         case .test: return "test"
         case .journal: return "journal"
         case .settings: return "settings"
+        case .legal: return "legal"
         }
     }
 }
@@ -124,6 +125,7 @@ final class Surveillance: ObservableObject {
         case "test": return .test
         case "journal": return .journal
         case "reglages": return .settings
+        case "juridique": return .legal
         default: return nil
         }
     }
