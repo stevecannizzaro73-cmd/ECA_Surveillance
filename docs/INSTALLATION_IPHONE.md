@@ -19,10 +19,22 @@ Avec un identifiant gratuit, l'app cesse de s'ouvrir après **7 jours**. Rebranc
 
 L'app fonctionne en temps réel. Pour un essai rapide : Réglages (dans l'app) > **Mode démo**. Le temps est alors accéléré ×30 et les alarmes sonnent après 20, 40 et 60 secondes.
 
-- Démarrer une équipe, puis verrouiller l'iPhone : l'alarme doit sonner.
-- Recommencer avec le bouton silencieux activé.
-- Recommencer pendant qu'une autre app est ouverte.
-- Tester avec des gants, dans le bruit.
+### Confirmé par Steve sur son iPhone 17 Pro Max (31.12.2026, V1.0.1 à V1.3.0)
+
+- vibreur et flash pendant les alarmes ;
+- alarme avec le mode silencieux ;
+- alarme avec l'écran verrouillé ;
+- nom inscrit après le démarrage de la surveillance ;
+- rappel après 30 min tant que l'équipe n'est pas libérée.
+
+Ces essais valent pour cet iPhone. Ils sont à refaire sur tout autre téléphone et ne valent pas validation opérationnelle.
+
+### Reste à essayer
+
+- Déclaration juridique : « J'accepte », puis relecture depuis les Réglages.
+- Volume mis au maximum quand celui de l'iPhone est bas.
+- Alarme pendant qu'une autre app est ouverte, et après un appel téléphonique.
+- Utilisation avec des gants, dans le bruit.
 
 ## Limites
 
