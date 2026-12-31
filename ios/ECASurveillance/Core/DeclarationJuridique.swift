@@ -1,8 +1,12 @@
-// Texte ouvert depuis Réglages > Déclaration juridique (demande de Steve, D-46). Portée juridique non vérifiée.
+// Texte à accepter au premier lancement (D-47), relisible dans Réglages > Déclaration juridique (D-46).
+// Texte validé par Steve, portée juridique non vérifiée.
 import Foundation
 
 enum DeclarationJuridique {
     static let title = "Déclaration juridique"
+    /// À augmenter à chaque changement du texte : l'accord est alors redemandé.
+    static let version = 1
+    static let acceptedKey = "declarationAcceptee"
 
     static let sections: [(title: String, text: String)] = [
         ("Objet de l’application",
@@ -18,6 +22,15 @@ enum DeclarationJuridique {
         ("Acceptation",
          "En utilisant l’application, l’utilisateur reconnaît avoir lu cette déclaration et l’accepter.")
     ]
+
+    static func acceptance(at now: Ms, version: Int = version) -> String { "\(version)|\(Int(now))" }
+
+    /// Date de l'accord, ou nil si le texte actuel n'a pas été accepté.
+    static func acceptedAt(_ saved: String?, version: Int = version) -> Ms? {
+        let parts = (saved ?? "").split(separator: "|")
+        guard parts.count == 2, Int(parts[0]) == version else { return nil }
+        return Ms(parts[1])
+    }
 
     /// Rappel court imprimé dans le journal PDF.
     static let reminder = "Aide à la surveillance : l’utilisateur est responsable de son utilisation et des décisions prises. Voir Réglages > Déclaration juridique."

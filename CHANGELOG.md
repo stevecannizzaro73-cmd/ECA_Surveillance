@@ -8,6 +8,11 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance iPhone V1.3.0 — 31 décembre 2026 (prototype, non validé)
+
+- **premier lancement** : la déclaration juridique s'affiche avec un bouton « J'accepte » ; la date et le numéro du texte acceptés sont gardés sur l'iPhone, l'accord n'est redemandé que si le texte change (D-47) ;
+- elle ne s'affiche jamais pendant une surveillance, une alarme ou tant qu'une équipe doit être libérée.
+
 ## ECA Surveillance iPhone V1.2.3 — 31 décembre 2026 (prototype, non validé)
 
 - Réglages : une ligne **« Déclaration juridique »** ouvre le texte complet dans sa propre fenêtre ; le journal PDF n'en garde qu'un rappel court (D-46).

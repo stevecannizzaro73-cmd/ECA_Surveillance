@@ -15,7 +15,8 @@ struct SheetView: View {
         case .test: TestSheet()
         case .journal: JournalSheet()
         case .settings: SettingsSheet()
-        case .legal: LegalSheet()
+        case .legal: LegalSheet(asking: false)
+        case .accept: LegalSheet(asking: true)
         }
     }
 }
@@ -505,8 +506,13 @@ struct SettingsSheet: View {
 }
 
 struct LegalSheet: View {
+    @EnvironmentObject private var model: Surveillance
+    @AppStorage(DeclarationJuridique.acceptedKey) private var accepted = ""
+    /// Premier lancement ou texte modifié : seule issue « J'accepte ».
+    let asking: Bool
+
     var body: some View {
-        SheetFrame(title: DeclarationJuridique.title, back: .settings) {
+        SheetFrame(title: DeclarationJuridique.title, back: .settings, closable: !asking) {
             ForEach(DeclarationJuridique.sections, id: \.title) { s in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(s.title).font(.eca(18, .bold))
@@ -515,7 +521,14 @@ struct LegalSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
-        } footer: { EmptyView() }
+            if !asking, let date = DeclarationJuridique.acceptedAt(accepted) {
+                Note("Acceptée sur cet iPhone le \(JournalReport.format(date, "dd.MM.yyyy à HH:mm")) (texte n° \(DeclarationJuridique.version)).")
+            }
+        } footer: {
+            if asking {
+                SheetFooter { Btn(title: "J’ACCEPTE", tone: .primary) { model.acceptDeclaration() } }
+            }
+        }
     }
 }
 
