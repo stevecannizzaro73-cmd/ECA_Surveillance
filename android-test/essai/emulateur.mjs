@@ -10,11 +10,12 @@ const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6
 const sh = (c) => adb('shell', c);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (what, fn, seconds = 30) => {
+  let last = 'réponse vide';
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(500)) {
-    const v = await Promise.resolve().then(fn).catch(() => null);
+    const v = await Promise.resolve().then(fn).catch((e) => { last = String(e.message ?? e).split('\n')[0]; return null; });
     if (v) { console.log(`OK   ${what}`); return v; }
   }
-  throw new Error(`ÉCHEC : ${what}`);
+  throw new Error(`ÉCHEC : ${what} (${last})`);
 };
 const shot = (name) => writeFileSync(`${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
 
@@ -116,7 +117,8 @@ try {
   await until('essai confirmé avec la date', () => page("document.querySelector('.caps').textContent.includes('Essai confirmé sur cet appareil le ') && document.querySelectorAll('.caps .cap-ok button').length === 1"), 5);
 } catch (e) {
   try { shot('essai-echec'); } catch { /* rien */ }
-  console.log(adb('logcat', '-d', '-t', '400', 'AndroidRuntime:E', 'chromium:I', 'ActivityManager:W', '*:S'));
+  console.log(adb('logcat', '-d', '-t', '600', 'AndroidRuntime:E', 'chromium:I', 'cr_:I', 'ActivityManager:I', 'ActivityTaskManager:I', 'WebViewFactory:I', 'WebViewUpdateService:I', 'libc:F', 'DEBUG:F', '*:S'));
+  console.log(sh(`logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr|proc_start)' | tail -40; ps -A | grep cannizzaro; dumpsys window | grep mCurrentFocus`));
   console.error(e);
   process.exit(1);
 }
