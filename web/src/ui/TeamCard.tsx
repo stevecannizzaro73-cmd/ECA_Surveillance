@@ -43,18 +43,31 @@ const age = (at: number, now: number, speed: number) => {
   return m < 1 ? 'à l’instant' : `il y a ${m} min`;
 };
 
-const WearerLine = ({ w, label, now, speed, design }: { w: Wearer; label: string; now: number; speed: number; design: DesignId }) => {
+/** Dernière pression annoncée : sa nature, son heure et la pression de départ (jamais d'estimation). */
+const pressureDetail = (w: Wearer, running: boolean) => {
+  const last = lastPressure(w);
+  if (!last || last.kind === 'initial') return running ? 'départ' : null;
+  const init = initialPressure(w);
+  return `${last.kind === 'final' ? 'sortie' : 'contrôle'} ${formatTimeOfDay(last.at)}${init ? ` · départ ${init.value}` : ''}`;
+};
+
+const WearerLine = ({ w, label, now, speed, design, running }: { w: Wearer; label: string; now: number; speed: number; design: DesignId; running: boolean }) => {
   const last = lastPressure(w);
   const init = initialPressure(w);
   const exited = w.exitedAt !== null;
   if (design === 'A') {
+    const low = last?.kind === 'initial' && isLowStart(last.value);
+    const detail = pressureDetail(w, running);
     return (
       <div className={`tag${exited ? ' tag-out' : ''}`}>
         <span className="tag-name">{label}</span>
-        <span className={`tag-p tabnum${isLowStart(init?.value) ? ' is-low' : ''}`} title={isLowStart(init?.value) ? `Pression de départ inférieure à ${LOW_START_PRESSURE} bar` : undefined}>
-          {isLowStart(init?.value) && '⚠ '}{init ? `${init.value}` : '???'}<small> bar</small>{isLowStart(init?.value) && <small> (&lt; {LOW_START_PRESSURE})</small>}
-        </span>
         {exited && <span className="tag-out-label">SORTI</span>}
+        <span className="tag-values">
+          <span className={`tag-p tabnum${low ? ' is-low' : ''}`} title={low ? `Pression de départ inférieure à ${LOW_START_PRESSURE} bar` : undefined}>
+            {low && '⚠ '}{last ? last.value : '???'} bar{low && ` (< ${LOW_START_PRESSURE})`}
+          </span>
+          {detail && <span className="tag-detail tabnum">{detail}</span>}
+        </span>
       </div>
     );
   }
@@ -127,7 +140,7 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
     );
   } else if (team.phase === 'exited') {
     actions = (
-      <Btn tone="neutral" size={big} wide onClick={() => onAction('release')}>LIBÉRER L’ÉQUIPE</Btn>
+      <Btn tone={unacked.length ? 'danger' : 'neutral'} size={unacked.length ? 'xxl' : big} wide onClick={() => onAction('release')}>LIBÉRER L’ÉQUIPE</Btn>
     );
   } else if (unacked.length) {
     actions = (
@@ -193,7 +206,6 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
         <div className="card-meta">
           {team.radioChannel && <span className="meta-radio">Canal radio {team.radioChannel}</span>}
           {team.sector && <span>Secteur {team.sector}</span>}
-          <span>{profile.shortName}</span>
         </div>
       )}
 
@@ -208,7 +220,7 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
 
       <div className="wearers">
         {wearers.length ? (
-          wearers.map((w) => <WearerLine key={w.id} w={w} label={wearerLabel(team, w)} now={now} speed={session.speed} design={design} />)
+          wearers.map((w) => <WearerLine key={w.id} w={w} label={wearerLabel(team, w)} now={now} speed={session.speed} design={design} running={running} />)
         ) : (
           <div className="wearers-empty">Sans nom : {team.wearers.length} porteurs à {DEFAULT_START_PRESSURE} bar par défaut</div>
         )}

@@ -4,12 +4,16 @@
 
 export type AlarmLevel = 'intermediate' | 'critical';
 
+/** Rythme du signal : alarme 1 (10 min), alarme 2 (20 min), fin du temps (30 min). Voir signalRules (D-37). */
+export type AlarmSignal = 'first' | 'second' | 'critical';
+
 export type Threshold = {
   id: string;
   /** 'elapsed' : minutes écoulées. 'fraction' : part de la durée (ex. 1/3). 'remaining' : minutes restantes. */
   kind: 'elapsed' | 'fraction' | 'remaining';
   value: number;
   level: AlarmLevel;
+  signal: AlarmSignal;
   label: string;
 };
 

@@ -78,3 +78,39 @@ jobs:
             gh release create "$TAG" "$F" --prerelease --target "$GITHUB_SHA" \
               --title "ECA Surveillance – APK de test V$V" --notes "$NOTES"
           fi
+
+  # Son écran éteint, volume, service et notification de secours : essayés sur un Android virtuel.
+  essai:
+    needs: apk
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-test
+          path: apk
+      - name: Démarrer l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          IMG='system-images;android-34;google_apis;x86_64'
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null || true
+          echo no | avdmanager create avd -n essai -k "$IMG" -d pixel_tablet
+          nohup emulator -avd essai -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Essai
+        run: node android-test/essai/emulateur.mjs apk/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-emulateur
+          path: |
+            essai-*.png
+            emulateur.log

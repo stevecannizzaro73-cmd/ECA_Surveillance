@@ -1,26 +1,21 @@
-// Sorties d'alarme du prototype WEB. Limites du navigateur :
-// - son via Web Audio : volume système NON contrôlable, sortie audio non détectable ;
-// - vibration : navigator.vibrate (Chrome Android uniquement, pas iOS) ;
-// - flash LED : INDISPONIBLE dans un navigateur → sera natif Android (CameraManager.setTorchMode).
-// Ces signaux sont des SIMULATIONS de principe, pas une alarme opérationnelle.
+// Sorties d'alarme, pilotées uniquement par l'état du moteur.
+// Dans l'APK Android : tout est joué par Android (Alarmes.kt), sur le canal ALARME.
+// Dans un navigateur (aperçu) : Web Audio et navigator.vibrate ; volume non contrôlable, flash indisponible.
 
+import { signalRules } from '../core/profiles';
+import type { AlarmSignal } from '../core/types';
 import { androidBridge } from './android';
 
-export type SoundLevel = 'critical' | 'intermediate' | null;
+export type SoundName = AlarmSignal | 'start' | 'failure';
 
 let ctx: AudioContext | null = null;
-let loopTimer: number | null = null;
-let currentLevel: SoundLevel = null;
-let muted = false;
 
-// Dans l'APK de test, les bips sont joués par Android sur le canal ALARME.
-export const nativeAlarmSound = () => !!androidBridge();
-export const audioState = () => (nativeAlarmSound() ? 'running' : ctx ? ctx.state : 'non initialisé');
-export const alarmVolume = () => androidBridge()?.alarmVolume() ?? null;
+export const isNative = () => !!androidBridge();
+export const audioState = () => (isNative() ? 'running' : ctx ? ctx.state : 'non initialisé');
 
 /** Doit être appelé lors d'un geste de l'utilisateur (règle des navigateurs). */
 export const unlockAudio = () => {
-  if (nativeAlarmSound()) return;
+  if (isNative()) return;
   try {
     if (!ctx) ctx = new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();
@@ -29,10 +24,7 @@ export const unlockAudio = () => {
   }
 };
 
-const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
-  if (muted) return;
-  const android = androidBridge();
-  if (android) { android.beep(freq, ms, delayMs, gain); return; }
+const beep = (freq: number, ms: number, delayMs: number, gain: number) => {
   if (!ctx) return;
   const t0 = ctx.currentTime + delayMs / 1000;
   const osc = ctx.createOscillator();
@@ -48,70 +40,70 @@ const beep = (freq: number, ms: number, delayMs = 0, gain = 0.9) => {
   osc.stop(t0 + ms / 1000 + 0.02);
 };
 
-// Dans l'APK de test, la vibration passe par le vibreur Android (la WebView ne l'offre pas).
+// Motifs PROVISOIRES (Q-07), identiques à ios/outils/generer-sons.py et Alarmes.kt :
+// [fréquence Hz, durée ms, départ ms, amplitude]
+const intermediate = [[1046, 160, 0, 0.9], [1046, 160, 260, 0.9], [1046, 160, 520, 0.9]];
+const sounds: Record<SoundName, number[][]> = {
+  first: intermediate,
+  second: intermediate,
+  critical: [[1318, 380, 0, 0.9], [988, 380, 420, 0.9]],
+  start: [[784, 110, 0, 0.6], [1175, 160, 140, 0.6]],
+  failure: [[330, 600, 0, 0.9], [330, 600, 900, 0.9]]
+};
+/** Vibrations par salve : 3 à 10 min, 2 à 20 min, 1 par seconde à 30 min. */
+const buzzes: Record<AlarmSignal, number> = { first: 3, second: 2, critical: 1 };
+
 export const canVibrate = () => {
   const android = androidBridge();
   if (android) return android.hasVibrator();
   return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 };
-export const vibrateNow = (pattern: number[]) => {
+export const hasFlash = () => androidBridge()?.hasFlash() ?? false;
+export const testFlash = () => androidBridge()?.testFlash();
+
+/** `times` vibrations de 0,4 s. */
+export const buzz = (times: number) => {
   const android = androidBridge();
-  if (android) { if (android.hasVibrator()) android.vibrate(JSON.stringify(pattern)); }
-  else if (canVibrate()) navigator.vibrate(pattern);
-};
-export const stopVibration = () => {
-  const android = androidBridge();
-  if (android) android.cancelVibration();
-  else if (canVibrate()) navigator.vibrate(0);
-};
-const vibrate = (pattern: number[]) => {
-  if (!muted) vibrateNow(pattern);
+  if (android) android.buzz(times);
+  else if (canVibrate()) navigator.vibrate(Array.from({ length: times * 2 - 1 }, (_, i) => (i % 2 ? 200 : 400)));
 };
 
-// Motifs PROVISOIRES (à valider, question Q-07)
-export const patterns = {
-  intermediate: () => {
-    beep(1046, 160, 0);
-    beep(1046, 160, 260);
-    beep(1046, 160, 520);
-    vibrate([300, 150, 300, 150, 300]);
-  },
-  critical: () => {
-    beep(1318, 380, 0);
-    beep(988, 380, 420);
-    vibrate([700, 200]);
-  },
-  start: () => {
-    beep(784, 110, 0, 0.6);
-    beep(1175, 160, 140, 0.6);
-    vibrate([80, 60, 80]);
-  },
-  failure: () => {
-    beep(330, 600, 0);
-    beep(330, 600, 900);
-    vibrate([1000, 400, 1000]);
-  }
+/** Joue un son `1 + repeats` fois (démarrage d'une équipe, tests). */
+export const playOnce = (name: SoundName, repeats = 0) => {
+  const android = androidBridge();
+  if (android) { android.playOnce(name, repeats); return; }
+  const period = name in signalRules ? signalRules[name as AlarmSignal].periodMs : 0;
+  for (let i = 0; i <= repeats; i++) for (const [f, ms, at, g] of sounds[name]) beep(f, ms, at + i * period, g);
 };
 
-/** Pilote le signal sonore global selon la plus haute alarme NON acquittée. */
-export const setSoundLevel = (level: SoundLevel) => {
-  if (level === currentLevel) return;
-  currentLevel = level;
-  if (loopTimer !== null) {
-    window.clearInterval(loopTimer);
-    loopTimer = null;
-  }
-  stopVibration();
-  if (!level) return;
-  // critique : signal persistant ; intermédiaire : salve répétée toutes les 8 s
-  const run = level === 'critical' ? patterns.critical : patterns.intermediate;
+let loopTimer: number | null = null;
+let current = '';
+
+/** Signal global : le plus urgent parmi les alarmes NON acquittées. Null = silence. */
+export const setAlarm = (signal: AlarmSignal | null, vibrate: boolean, flash: boolean, text: string) => {
+  const wanted = JSON.stringify([signal, vibrate, flash, text]);
+  if (wanted === current) return;
+  current = wanted;
+  const android = androidBridge();
+  if (android) { android.setAlarm(signal ?? '', vibrate, flash, text); return; }
+  if (loopTimer !== null) window.clearInterval(loopTimer);
+  loopTimer = null;
+  if (canVibrate()) navigator.vibrate(0);
+  if (!signal) return;
+  const run = () => { playOnce(signal); if (vibrate) buzz(buzzes[signal]); };
   run();
-  loopTimer = window.setInterval(run, level === 'critical' ? 850 : 8000);
+  loopTimer = window.setInterval(run, signalRules[signal].periodMs);
 };
 
-export const setMuted = (m: boolean) => {
-  muted = m;
+/** Défaillances à signaler pendant une surveillance (lisibles dans l'APK uniquement). */
+export const outputFault = (): 'sound' | 'volume' | null => {
+  const android = androidBridge();
+  if (!android) return null;
+  return android.soundFailed() ? 'sound' : android.volumePercent() < 50 ? 'volume' : null;
 };
+
+/** Horloge interne : dans l'APK, elle continue en veille ; dans un navigateur, elle peut s'arrêter. */
+export const monoNow = () => androidBridge()?.elapsedRealtime() ?? performance.now();
 
 // ---------------------------------------------------------------- appareil
 
@@ -121,9 +113,10 @@ let wakeLock: WakeLockSentinelLike | null = null;
 let nativeScreenOn = false;
 export const wakeLockSupported = () => !!androidBridge() || (typeof navigator !== 'undefined' && 'wakeLock' in navigator);
 
-export const keepScreenOn = async (on: boolean) => {
+/** Équipe à surveiller : écran maintenu allumé ; dans l'APK, app active écran verrouillé et volume au maximum. */
+export const setWatching = async (on: boolean) => {
   const android = androidBridge();
-  if (android) { android.setKeepScreenOn(on); nativeScreenOn = on; return; }
+  if (android) { android.setWatching(on); nativeScreenOn = on; return; }
   try {
     if (on && !wakeLock && wakeLockSupported()) {
       wakeLock = await (navigator as unknown as { wakeLock: { request: (t: 'screen') => Promise<WakeLockSentinelLike> } }).wakeLock.request('screen');

@@ -44,8 +44,6 @@ button { font-family: inherit; }
 .app-head { overflow: hidden; }
 .card-head { flex-wrap: wrap; row-gap: 4px; }
 .is-narrow .card.design-C .badge { font-size: var(--fs-m); }
-.is-medium .head-icon span { display: none; }
-.is-medium .head-icon { min-width: 56px; }
 .brand { display: flex; align-items: center; gap: var(--s2); }
 .brand-mark {
   display: inline-grid; place-items: center;
@@ -67,9 +65,7 @@ button { font-family: inherit; }
 .ga-critical { background: var(--st-critical); }
 .ga-intermediate { background: var(--st-intermediate); color: #121214; }
 .ga-intermediate svg { color: #121214; }
-.head-icon { flex-direction: column; gap: 0 !important; font-size: 12px !important; min-width: 64px; padding: 4px 8px !important; }
-.is-narrow .head-icon span { display: none; }
-.is-narrow .head-icon { min-width: 48px; padding: 0 4px !important; }
+.head-icon { width: 48px; min-width: 48px; padding: 0 !important; }
 .head-add { white-space: nowrap; }
 
 .anomaly {
@@ -276,13 +272,6 @@ button { font-family: inherit; }
 .card.design-C .card-actions > .btn-xxl { flex-basis: 100%; }
 .card.design-C .next { font-size: var(--fs-m); }
 
-/* Compacité quand beaucoup d'équipes sont affichées */
-@container (max-height: 380px) {
-  .card .timer-sub, .card .next { display: none; }
-  .card .wearer { padding: 2px 4px; font-size: var(--fs-s); }
-  .card .card-meta { display: none; }
-}
-
 /* ======================================================= fiches (sheets) */
 .sheet-backdrop { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
@@ -455,3 +444,50 @@ body { background: #fff; }
 /* Journal : export PDF / envoi par mail. */
 .journal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s2); }
 .is-narrow .journal-actions, .sheet .journal-actions { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* Alignement sur l'app iPhone V1.0.1 : pressions sur la carte, réglages, règles des sonneries. */
+.card.design-A .wearers { flex-direction: column; flex-wrap: nowrap; }
+.tag, .eca-app.is-narrow .tag { flex: none; min-width: 0; flex-direction: row; align-items: center; gap: var(--s3); }
+.tag-name { flex: 1; min-width: 0; }
+.tag-values { display: flex; flex-direction: column; align-items: flex-end; }
+.tag-p { font-size: 17px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.tag-detail { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.row-remove { width: 44px; min-height: var(--touch-main); padding: 0; color: var(--text-2); flex: none; }
+.is-narrow .pressure-btn { min-width: 112px; }
+.is-narrow .input { padding: 0 var(--s3); font-size: var(--fs-m); }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%;
+  min-height: var(--touch-main); padding: 8px 14px; border: 0; border-radius: 14px;
+  background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.switch-row:disabled { opacity: .45; }
+.switch-row strong, .rule strong { display: block; font-size: var(--fs-m); }
+.switch-row small, .rules small { font-size: 14px; color: var(--text-2); }
+.switch { flex: none; position: relative; width: 60px; height: 34px; border-radius: 17px; background: #b9b9c0; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch-row.is-on .switch { background: var(--st-engaged); }
+.switch-row.is-on .switch::after { transform: translateX(26px); }
+.rules { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--surface-2); font-size: var(--fs-m); }
+.rule { display: flex; gap: var(--s3); align-items: flex-start; }
+.rule-time { flex: none; width: 76px; height: 40px; display: grid; place-items: center; border-radius: 10px; font-weight: 800; font-size: 17px; }
+.rule-intermediate { background: var(--st-intermediate); color: #121214; }
+.rule-critical { background: var(--st-critical); color: #fff; }
+
+.card.design-A.st-engaged, .card.design-A.st-control, .card.design-A.st-preparation, .card.design-A.st-exited { border-top-color: var(--tone); }
+.card.st-critical .lcd, .card.st-intermediate .lcd { background: #fff; }
+
+/* Tablette : une carte n'est jamais plus petite que son contenu (porteurs et ACQUITTER toujours atteignables) ; le tableau défile si besoin. */
+.eca-app:not(.is-narrow) .grid { overflow-y: auto; }
+.eca-app:not(.is-narrow) .card { container-type: inline-size; min-height: auto; }
+.eca-app:not(.is-narrow) .card .wearers { flex: 1 0 auto; overflow: visible; }
+.eca-app:not(.is-narrow) .card .timer-value { font-size: clamp(56px, 19cqw, max(92px, 17vh)); }
+.eca-app:not(.is-narrow) .card.is-narrow .timer-value { font-size: 76px; }
+
+/* Téléphone en paysage : chronomètre à gauche, porteurs et commandes à droite. */
+.is-short .card.design-A { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: var(--s4); }
+.is-short .card-head { grid-row: 1; grid-column: 1; }
+.is-short .card-meta { grid-row: 1; grid-column: 2; align-self: center; }
+.is-short .card-main { grid-row: 2 / 4; grid-column: 1; }
+.is-short .wearers { grid-row: 2; grid-column: 2; }
+.is-short .card-actions { grid-row: 3; grid-column: 2; align-self: end; }
+.eca-app.is-short .card .timer-value { font-size: 76px; }

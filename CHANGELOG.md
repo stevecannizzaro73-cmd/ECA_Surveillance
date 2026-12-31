@@ -8,6 +8,19 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance Android V1.0.2 — 31 décembre 2026 (prototype, non validé)
+
+L'APK de test (et l'aperçu web qu'il contient) est aligné sur l'app iPhone et porte le même numéro (demande de Steve, D-41) :
+
+- **porteur sans nom** : un seul nom saisi, l'autre s'affiche « Porteur 2 » et reste suivi ; une ligne en trop se retire dans la préparation (D-39) ;
+- **dernière pression contrôlée** sur la carte, avec son heure et la pression de départ ;
+- rythme des alarmes : **10 min toutes les 4 s, 20 min toutes les 2 s, 30 min en continu** (D-37), puis **rappel toutes les 2 min** tant que l'équipe n'est pas libérée (D-40) ;
+- **temps réel par défaut**, mode démo dans les Réglages avec des données séparées (D-35) ;
+- **volume des alarmes au maximum**, sauf avec des écouteurs ; **flash et vibreur** activés par défaut (D-36) ;
+- **alarme écran verrouillé** ou dans une autre app, notification de surveillance, et notifications de secours si l'app est fermée ;
+- chronomètres conservés si l'heure de l'appareil change ;
+- règles des sonneries dans les Réglages ; seul le numéro de version y est affiché.
+
 ## ECA Surveillance iPhone V1.0.2 — 31 décembre 2026 (prototype, non validé)
 
 - **chronomètre lisible pendant une alarme** : les chiffres ne se superposent plus au changement de seconde ;
