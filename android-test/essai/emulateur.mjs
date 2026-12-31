@@ -52,7 +52,13 @@ try {
   await wait(500);
   await page(`(() => { const i = document.querySelector('.input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Muller'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await page(`(async () => { const b = [...document.querySelectorAll('.sheet button')].find((x) => x.textContent.includes('DÉMARRER')); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise((r) => setTimeout(r, 1500)); })()`);
-  await until('un nom et « Porteur 2 »', () => page("[...document.querySelectorAll('.tag-name')].map((x) => x.textContent).join() === 'Muller,Porteur 2'"));
+  await until('un nom et « Porteur 2 »', () => page("[...document.querySelectorAll('.tag-name')].map((x) => x.textContent.trim()).join() === 'Muller,Porteur 2'"));
+  await page("[...document.querySelectorAll('.tag')][1].click()");
+  await wait(500);
+  await page(`(() => { const i = document.querySelector('.sheet .input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Rochat'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await wait(300);
+  await page(`${button('ENREGISTRER LE NOM')}.click()`);
+  await until('nom inscrit pendant la surveillance', () => page("[...document.querySelectorAll('.tag-name')][1].textContent.trim() === 'Rochat'"), 5);
   shot('essai-engagee');
   await until('service de surveillance actif', () => sh(`dumpsys activity services ${PKG}`).includes('isForeground=true'), 10);
   await until('volume des alarmes au maximum', () => page('ECAAndroid.volumePercent() === 100'), 10);
@@ -79,7 +85,7 @@ try {
   sh(`run-as ${PKG} kill -9 $(pidof ${PKG})`);
   await until('notification de secours, app arrêtée', () => /channel=secours_critique/.test(sh('dumpsys notification --noredact')), 40);
   sh(`am start -W -n ${PKG}/.MainActivity`);
-  await until('engagement repris à la réouverture', () => page("document.body.textContent.includes('Porteur 2')"), 40);
+  await until('engagement repris à la réouverture', () => page("document.body.textContent.includes('Rochat')"), 40);
   shot('essai-reprise');
 } catch (e) {
   try { shot('essai-echec'); } catch { /* rien */ }

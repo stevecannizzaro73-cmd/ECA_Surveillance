@@ -28,10 +28,11 @@ export const NameSheet = ({ team, wearer, session, onSave, onClose, alarmBanner 
   const save = () => { if (!conflict) onSave(name); };
   return (
     <Sheet title={`${team.label} — ${anonymous.toLowerCase()}`} onClose={onClose} alarmBanner={alarmBanner} footer={<Btn tone="primary" wide disabled={!!conflict} onClick={save}>ENREGISTRER LE NOM</Btn>}>
-      <input className="input" autoFocus placeholder="Nom du porteur" value={name} autoComplete="off" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+      <div className="field-label">Nom du porteur</div>
+      <input className="input" autoFocus placeholder={anonymous} value={name} autoComplete="off" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
       {conflict && <div className="field-error">Déjà inscrit dans {conflict}</div>}
       {suggest(session, name).map((p) => <Btn key={p.id} tone="neutral" size="min" onClick={() => setName(p.name)}>{p.name}</Btn>)}
-      <p className="note">La surveillance continue pendant la saisie. Sans nom, le porteur s’affiche « {anonymous} ».</p>
+      <p className="note">{team.phase === 'engaged' && 'Le chronomètre et les alarmes continuent. '}Le changement est noté dans le journal.</p>
     </Sheet>
   );
 };

@@ -209,7 +209,7 @@ extension Array where Element == Alarm {
 
 struct JournalEvent: Codable, Equatable, Identifiable {
     enum Kind: String, Codable {
-        case teamAdded, teamRemoved, engaged, alarm, acknowledged, control, exitPartial, exit, released, timeAnomaly, speed
+        case teamAdded, teamRemoved, engaged, alarm, acknowledged, control, exitPartial, exit, released, renamed, timeAnomaly, speed
     }
     var id = UUID().uuidString
     var at: Ms

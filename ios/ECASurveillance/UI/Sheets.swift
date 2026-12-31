@@ -8,6 +8,8 @@ struct SheetView: View {
     var body: some View {
         switch sheet {
         case .prepare(let id): if let t = model.session.team(id) { PrepareSheet(team: t) }
+        case .rename(let id, let w):
+            if let t = model.session.team(id), let wearer = t.wearers.first(where: { $0.id == w }) { RenameSheet(team: t, wearer: wearer) }
         case .control(let id): if let t = model.session.team(id) { ControlSheet(team: t) }
         case .exit(let id): if let t = model.session.team(id) { ExitSheet(team: t) }
         case .test: TestSheet()
@@ -39,12 +41,6 @@ struct PrepareSheet: View {
         return d == team.label ? nil : d
     }
 
-    private func suggestions(_ q: String) -> [String] {
-        let k = Engine.key(q)
-        guard !k.isEmpty else { return [] }
-        return Array(model.session.directory.filter { Engine.key($0).contains(k) && Engine.key($0) != k }.prefix(4))
-    }
-
     var body: some View {
         let ready = input.wearers.allSatisfy { duplicate($0) == nil }
         SheetFrame(title: "\(team.label) — préparation") {
@@ -61,7 +57,7 @@ struct PrepareSheet: View {
             ForEach(Array($input.wearers.enumerated()), id: \.element.id) { i, $w in
                 VStack(spacing: 6) {
                     HStack(spacing: Touch.gap) {
-                        field("Porteur \(i + 1)", text: $w.name).focused($focus, equals: w.id)
+                        InputField(placeholder: "Porteur \(i + 1)", text: $w.name).focused($focus, equals: w.id)
                         if input.wearers.count > 1 {
                             Button { input.wearers.removeAll { $0.id == w.id } } label: {
                                 Image(systemName: "minus.circle").font(.system(size: 24, weight: .bold)).foregroundColor(.ink2)
@@ -76,13 +72,7 @@ struct PrepareSheet: View {
                         }
                     }
                     if focus == w.id {
-                        ForEach(suggestions(w.name), id: \.self) { s in
-                            Button { w.name = s; focus = nil } label: {
-                                Text(s).font(.eca(18)).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Touch.min, alignment: .leading)
-                                    .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
-                            }
-                            .buttonStyle(.plain)
-                        }
+                        Suggestions(names: model.session.nameSuggestions(w.name)) { w.name = $0; focus = nil }
                     }
                     if let d = duplicate(w) {
                         Text("Déjà inscrit dans \(d)").font(.eca(16, .heavy)).foregroundColor(.stCritical).frame(maxWidth: .infinity, alignment: .leading)
@@ -94,9 +84,9 @@ struct PrepareSheet: View {
                 Btn(title: "+ Ajouter un porteur", tone: .ghost, height: Touch.min) { input.wearers.append(WearerInput()) }
             }
             FieldLabel("Canal radio (facultatif)")
-            field("ex. Feu 3", text: $input.radioChannel)
+            InputField(placeholder: "ex. Feu 3", text: $input.radioChannel)
             FieldLabel("Secteur (facultatif)")
-            field("ex. 1er étage", text: $input.sector)
+            InputField(placeholder: "ex. 1er étage", text: $input.sector)
         } footer: {
             SheetFooter {
                 Btn(title: "ENREGISTRER") {
@@ -119,13 +109,72 @@ struct PrepareSheet: View {
             }
         }
     }
+}
 
-    private func field(_ placeholder: String, text: Binding<String>) -> some View {
-        TextField(placeholder, text: text)
+private struct InputField: View {
+    let placeholder: String
+    @Binding var text: String
+
+    var body: some View {
+        TextField(placeholder, text: $text)
             .font(.eca(18, .bold)).autocorrectionDisabled().textInputAutocapitalization(.words).submitLabel(.done)
             .padding(.horizontal, 14).frame(minHeight: Touch.main)
             .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.line, lineWidth: 2))
+    }
+}
+
+private struct Suggestions: View {
+    let names: [String]
+    let choose: (String) -> Void
+
+    var body: some View {
+        ForEach(names, id: \.self) { s in
+            Button { choose(s) } label: {
+                Text(s).font(.eca(18)).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Touch.min, alignment: .leading)
+                    .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+// MARK: nom d'un porteur, surveillance en cours
+
+struct RenameSheet: View {
+    @EnvironmentObject private var model: Surveillance
+    let team: Team
+    let wearer: Wearer
+    @State private var name: String
+    @FocusState private var focused: Bool
+
+    init(team: Team, wearer: Wearer) {
+        self.team = team
+        self.wearer = wearer
+        _name = State(initialValue: wearer.name)
+    }
+
+    var body: some View {
+        let conflict = model.session.renameConflict(team.id, wearerId: wearer.id, name: name)
+        let number = (team.wearers.firstIndex { $0.id == wearer.id } ?? 0) + 1
+        SheetFrame(title: "\(team.label) — porteur \(number)") {
+            FieldLabel("Nom du porteur")
+            InputField(placeholder: "Porteur \(number)", text: $name).focused($focused)
+            if let conflict {
+                Text("Déjà inscrit dans \(conflict)").font(.eca(16, .heavy)).foregroundColor(.stCritical).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Suggestions(names: model.session.nameSuggestions(name)) { name = $0 }
+            Note(team.isRunning ? "Le chronomètre et les alarmes continuent. Le changement est noté dans le journal." : "Le changement est noté dans le journal.")
+        } footer: {
+            SheetFooter {
+                Btn(title: "ENREGISTRER LE NOM", tone: .primary) {
+                    model.perform { $0.rename(team.id, wearerId: wearer.id, name: name, now: $1) }
+                    model.sheet = nil
+                }
+                .disabled(conflict != nil)
+            }
+        }
+        .onAppear { focused = true }
     }
 }
 

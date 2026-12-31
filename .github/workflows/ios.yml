@@ -57,6 +57,7 @@ jobs:
             shoot "$U" "$N-alarme" alarm tableau
             shoot "$U" "$N-preparation" available preparation
             shoot "$U" "$N-sortie" engaged sortie
+            shoot "$U" "$N-nom" engaged nom
             shoot "$U" "$N-test" engaged test
             shoot "$U" "$N-journal" alarm journal
             shoot "$U" "$N-reglages" available reglages
