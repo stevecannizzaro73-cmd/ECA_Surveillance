@@ -1,20 +1,8 @@
-// Scénarios de démonstration avec données FICTIVES — portage de web/src/core/scenarios.ts.
+// Situations FICTIVES pour les tests et les captures d'écran (« -demo alarm »). Absentes de l'app (D-43).
 import Foundation
 
-enum Scenario: String, CaseIterable, Identifiable {
+enum Scenario: String {
     case available, engaged, alarm, four, six
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .available: return "Une équipe disponible"
-        case .engaged: return "Deux équipes engagées"
-        case .alarm: return "Situation d’alarme"
-        case .four: return "Quatre équipes"
-        case .six: return "Six équipes"
-        }
-    }
-
     static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliett", "Kilo", "Lima"]
         .map { "Exemple \($0)" }
 

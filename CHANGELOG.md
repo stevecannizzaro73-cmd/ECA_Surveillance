@@ -8,6 +8,14 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance Android V1.2.1 — 31 décembre 2026 (prototype, non validé)
+
+- **scénarios de démonstration retirés** des Réglages, comme sur l'iPhone ; le mode démo garde l'accélération du temps et ses données séparées (D-43).
+
+## ECA Surveillance iPhone V1.2.1 — 31 décembre 2026 (prototype, non validé)
+
+- Réglages, démonstration : les cinq scénarios sont supprimés ; le mode démo garde l'accélération du temps et ses données séparées (D-43).
+
 ## ECA Surveillance Android V1.2.0 — 31 décembre 2026 (prototype, non validé)
 
 - **panneau de contrôle** : « Mode silencieux » et « Écran verrouillé » passent à OK, avec la date, quand l'utilisateur confirme l'essai sur son appareil ; confirmation annulable, comme sur l'iPhone (D-42).

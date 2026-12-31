@@ -30,7 +30,7 @@ final class Surveillance: ObservableObject {
     @Published private(set) var saveFailed = false
     @Published var unreadableFile = false
     @Published private(set) var visualTest = false
-    /// Mode démo : accélération et scénarios. Désactivé par défaut (demande de Steve, D-35).
+    /// Mode démo : accélération du temps, données séparées. Désactivé par défaut (demande de Steve, D-35).
     @Published private(set) var demo: Bool
 
     private static let demoKey = "modeDemo"
@@ -184,17 +184,6 @@ final class Surveillance: ObservableObject {
             Alarmes.shared.playOnce(.demarrage)
             if Alarmes.isOn(Alarmes.vibrationKey) { Alarmes.shared.buzz() }
         }
-    }
-
-    /// Charge un scénario (mode démo). Jamais pendant un engagement.
-    func load(_ scenario: Scenario) {
-        guard demo, session.engagedCount == 0 else { return }
-        perform { s, t in
-            let speed = s.speed
-            s = scenario.build(now: t)
-            s.setSpeed(speed, now: t, logged: false)
-        }
-        sheet = nil
     }
 
     /// Efface équipes, journal et noms du mode en cours. Jamais pendant un engagement.
