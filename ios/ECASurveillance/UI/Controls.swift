@@ -147,7 +147,7 @@ struct PressureButton: View {
         Button(action: action) {
             Group {
                 if let value { Text("\(value)").font(.digits(22)) + Text(" bar").font(.eca(18, .bold)) }
-                else { Text(placeholder).font(.eca(16, .bold)) }
+                else { Text(placeholder).font(.eca(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 12) }
             }
             .foregroundColor(value == nil ? .stControl : .ink)
             .frame(width: 128)

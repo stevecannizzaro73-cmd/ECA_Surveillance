@@ -104,7 +104,7 @@ struct TeamCard: View {
                 .background(critical ? Color.stCritical : .stIntermediate).clipShape(RoundedRectangle(cornerRadius: 12))
         } else if team.isRunning, let next = team.nextThreshold(model.now, speed: speed) {
             Text("Prochaine échéance : \(next.label) dans \(Engine.clock(next.inMs))")
-                .font(.digits(15, .regular)).foregroundColor(.ink2).multilineTextAlignment(.center)
+                .font(.digits(15, .regular)).foregroundColor(.ink2).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
@@ -131,7 +131,7 @@ struct TeamCard: View {
             Text(team.label(of: w)).font(.eca(18, .bold)).lineLimit(1)
             Spacer()
             if w.exitedAt != nil { Text("SORTI").font(.eca(13, .heavy)) }
-            Text((low ? "⚠︎ " : "") + (w.initialPressure.map(String.init) ?? "???") + " bar" + (low ? " (< \(Engine.lowStartPressure))" : ""))
+            Text(pressureText(w.initialPressure, low: low))
                 .font(.digits(15, low ? .bold : .regular)).foregroundColor(low ? Color(hex: 0x8a4b00) : .ink2)
         }
         .padding(.leading, 17).padding(.trailing, 12).padding(.vertical, 8)
@@ -141,6 +141,11 @@ struct TeamCard: View {
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line))
         .opacity(w.exitedAt == nil ? 1 : 0.45)
         .accessibilityElement(children: .combine)
+    }
+
+    private func pressureText(_ value: Int?, low: Bool) -> String {
+        let number: String = value.map { String($0) } ?? "???"
+        return low ? "⚠︎ \(number) bar (< \(Engine.lowStartPressure))" : "\(number) bar"
     }
 
     private var actions: some View {

@@ -36,7 +36,8 @@ final class Alarmes {
     var volume: Float { audio.outputVolume }
     var output: (name: String, isSpeaker: Bool) {
         guard let o = audio.currentRoute.outputs.first else { return ("Aucune", false) }
-        return (o.portName, o.portType == .builtInSpeaker)
+        let isSpeaker = o.portType == .builtInSpeaker
+        return (isSpeaker ? "Haut-parleur" : o.portName, isSpeaker)
     }
 
     /// Appelé à chaque battement de l'app : applique l'état voulu et relance le son s'il s'est arrêté.
