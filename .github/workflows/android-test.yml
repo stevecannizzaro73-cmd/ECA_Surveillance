@@ -16,6 +16,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # Sans cela, Gradle range la clé de débogage dans ~/.config et le cache ci-dessous ne la conserve pas.
+      ANDROID_USER_HOME: /home/runner/.android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,7 +52,9 @@ jobs:
           gradle-version: '8.11.1'
       - name: Construire l'APK
         working-directory: android-test
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon assembleDebug
+          test -f ~/.android/debug.keystore # la clé doit être là pour être conservée
       - name: Nommer l'APK
         id: apk
         run: |
@@ -78,3 +83,48 @@ jobs:
             gh release create "$TAG" "$F" --prerelease --target "$GITHUB_SHA" \
               --title "ECA Surveillance – APK de test V$V" --notes "$NOTES"
           fi
+
+  # Son écran éteint, volume, service et notification de secours : essayés sur un Android virtuel.
+  essai:
+    needs: apk
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-test
+          path: apk
+      - name: Démarrer l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          IMG='system-images;android-34;google_apis;x86_64'
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null || true
+          # Même dossier pour avdmanager et l'émulateur, qui n'ont pas la même valeur par défaut.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n essai -k "$IMG" -d pixel_tablet
+          nohup emulator -avd essai -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          for i in $(seq 1 120); do
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            pgrep -f qemu-system > /dev/null || [ "$i" -lt 10 ] || break
+            sleep 2
+          done
+          cat emulateur.log
+          exit 1
+      - name: Essai
+        run: node android-test/essai/emulateur.mjs apk/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-emulateur
+          path: |
+            essai-*.png
+            emulateur.log

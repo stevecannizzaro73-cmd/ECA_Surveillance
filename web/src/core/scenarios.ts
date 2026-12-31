@@ -44,8 +44,8 @@ export const buildScenario = (id: ScenarioId, now: number): Session => {
       s = engage(s, 0, [n[0], n[1]], 30.6, now);
       s = engage(s, 1, [n[2], n[3]], 12.6, now, 'Feu 2', '1er étage');
       s = tick(s, now - 1000).session;
-      // L'équipe 2 a acquitté son alarme 1/3 : contrôle attendu, puis mi-temps
-      s = acknowledge(s, s.teams[1].id, now - 2000);
+      // L'équipe 2 a acquitté son alarme de 10 min : contrôle attendu
+      s = acknowledge(s, s.teams[1].id, now - 500);
       s = tick(s, now).session;
       break;
     case 'four':

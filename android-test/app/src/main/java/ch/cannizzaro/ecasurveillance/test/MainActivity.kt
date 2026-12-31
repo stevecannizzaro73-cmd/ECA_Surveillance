@@ -1,32 +1,31 @@
 package ch.cannizzaro.ecasurveillance.test
 
 import android.annotation.SuppressLint
+import android.Manifest
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioTrack
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
+import android.os.SystemClock
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
-import org.json.JSONArray
 import java.io.File
 
 /**
@@ -36,17 +35,44 @@ import java.io.File
  */
 class MainActivity : Activity() {
 
+    companion object {
+        /** L'app (et donc son moteur) tourne : les notifications de secours sont inutiles. */
+        @Volatile var alive = false
+            private set
+    }
+
     private lateinit var webView: WebView
+    private val alarmes by lazy { Alarmes(applicationContext) }
+    private val handler = Handler(Looper.getMainLooper())
+    private var watching = false
+    private var pageLost = false
+
+    /**
+     * App masquée ou écran verrouillé : Android ralentit les minuteries de la page.
+     * Le moteur est alors appelé chaque seconde d'ici (le service garde l'appareil éveillé).
+     */
+    private val beat = object : Runnable {
+        override fun run() {
+            if (!watching || pageLost) return
+            webView.evaluateJavascript("window.ecaBattement&&window.ecaBattement()", null)
+            handler.postDelayed(this, 1000)
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        alive = true
+        Notifications.createChannels(this)
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
 
         // Origine https stable : les données (localStorage) sont conservées d'un lancement à l'autre.
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
+        // Inspection par câble USB, dans les versions d'essai uniquement (utilisée par essai/emulateur.mjs).
+        WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -54,6 +80,8 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.textZoom = 100
+            // Page aussi importante que l'app, même masquée : Android ne doit pas l'arrêter pour gagner de la mémoire.
+            setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                     loader.shouldInterceptRequest(request.url)
@@ -64,17 +92,42 @@ class MainActivity : Activity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                     return true
                 }
+
+                /** La page s'est arrêtée : l'app est rechargée, l'engagement enregistré est repris. */
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    pageLost = true
+                    recreate()
+                    return true
+                }
             }
             addJavascriptInterface(Bridge(), "ECAAndroid")
         }
         setContentView(webView)
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState)
-        else webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        // Toujours recharger la page, aussi quand Android recrée l'écran : l'engagement est relu dans les données enregistrées.
+        // (Restaurer l'état de la WebView laissait un écran vide quand cet état manquait.)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        webView.saveState(outState)
+    override fun onStart() {
+        super.onStart()
+        handler.removeCallbacks(beat)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        handler.removeCallbacks(beat)
+        beat.run()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(beat)
+        alarmes.stop()
+        webView.destroy()
+        if (!isChangingConfigurations) {
+            alive = false
+            stopService(Intent(this, SurveillanceService::class.java))
+        }
+        super.onDestroy()
     }
 
     // Les chronomètres et alarmes continuent si l'app passe en arrière-plan : on ne met
@@ -86,102 +139,68 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Pour quitter, utilisez le bouton Accueil.", Toast.LENGTH_SHORT).show()
     }
 
-    // ------------------------------------------------------------------ son
-    // Les bips sont joués par Android sur le canal ALARME (pas le canal média) :
-    // ils suivent le volume des alarmes, porté au maximum au premier bip, et sonnent
-    // en mode silencieux / vibreur (seul « Ne pas déranger » total peut les couper).
+    private fun service(alarm: String) = Intent(this, SurveillanceService::class.java).putExtra("alarm", alarm)
 
-    private val sampleRate = 44_100
-    private val audio by lazy { getSystemService(AudioManager::class.java) }
-    private val soundHandler = Handler(Looper.getMainLooper())
-    private var alarmVolumeRaised = false
-
-    private val alarmAttributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
-
-    private fun raiseAlarmVolume() {
-        if (alarmVolumeRaised) return
-        alarmVolumeRaised = true
-        runCatching {
-            val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-            if (audio.getStreamVolume(AudioManager.STREAM_ALARM) < max)
-                audio.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
-        }
-    }
-
-    /** Onde carrée (comme le prototype web), avec rampes de 10 ms pour éviter les clics. */
-    private fun playTone(freq: Double, ms: Int, gain: Double) {
-        val n = sampleRate * ms / 1000
-        if (n <= 0) return
-        val ramp = sampleRate / 100
-        val pcm = ShortArray(n)
-        val period = sampleRate / freq
-        for (i in 0 until n) {
-            val env = minOf(1.0, i / ramp.toDouble(), (n - i) / ramp.toDouble())
-            val v = if ((i % period) < period / 2) 1.0 else -1.0
-            pcm[i] = (v * env * gain.coerceIn(0.0, 1.0) * Short.MAX_VALUE * 0.8).toInt().toShort()
-        }
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(alarmAttributes)
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(sampleRate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build()
-            )
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(n * 2)
-            .build()
-        track.write(pcm, 0, n)
-        track.play()
-        soundHandler.postDelayed({ runCatching { track.stop() }; track.release() }, ms + 200L)
-    }
-
-    private fun vibrator(): Vibrator =
-        if (Build.VERSION.SDK_INT >= 31) (getSystemService(VibratorManager::class.java)).defaultVibrator
-        else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
-
+    /** Fonctions appelées par la page (web/src/platform/android.ts), hors du fil principal. */
     private inner class Bridge {
         @JavascriptInterface
-        fun vibrate(patternJson: String) {
-            val arr = JSONArray(patternJson)
-            if (arr.length() == 0) return
-            // Format web : [vibre, pause, vibre…] ; format Android : [attente, vibre, pause…]
-            val timings = LongArray(arr.length() + 1)
-            for (i in 0 until arr.length()) timings[i + 1] = arr.getLong(i).coerceAtLeast(0)
-            if (timings.drop(1).all { it == 0L }) { vibrator().cancel(); return }
-            vibrator().vibrate(VibrationEffect.createWaveform(timings, -1))
+        fun setAlarm(signal: String, vibrate: Boolean, flash: Boolean, text: String) = runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            alarmes.setAlarm(signal, vibrate, flash)
+            if (watching) Notifications.showOngoing(this@MainActivity, text)
         }
 
         @JavascriptInterface
-        fun beep(freq: Double, ms: Int, delayMs: Int, gain: Double) {
-            soundHandler.postDelayed({
-                raiseAlarmVolume()
-                runCatching { playTone(freq, ms, gain) }
-            }, delayMs.toLong().coerceAtLeast(0))
+        fun setWatching(on: Boolean) = runOnUiThread {
+            if (isDestroyed || on == watching) return@runOnUiThread
+            watching = on
+            alarmes.setWatching(on)
+            if (on) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                // Refusé seulement si l'app n'est pas à l'écran : la page est alors déjà active.
+                runCatching { ContextCompat.startForegroundService(this@MainActivity, service("")) }
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                stopService(service(""))
+            }
         }
 
-        /** Volume des alarmes, ex. « 7 / 7 ». */
         @JavascriptInterface
-        fun alarmVolume(): String = runCatching {
-            "${audio.getStreamVolume(AudioManager.STREAM_ALARM)} / ${audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)}"
-        }.getOrDefault("inconnu")
-
-        /** Faux sur les tablettes sans vibreur (Android renvoie alors un service factice). */
-        @JavascriptInterface
-        fun hasVibrator(): Boolean = vibrator().hasVibrator()
+        fun playOnce(sound: String, repeats: Int) = runOnUiThread { alarmes.playOnce(sound, repeats) }
 
         @JavascriptInterface
-        fun cancelVibration() = vibrator().cancel()
+        fun buzz(times: Int) = runOnUiThread { alarmes.buzz(times) }
 
         @JavascriptInterface
-        fun setKeepScreenOn(on: Boolean) = runOnUiThread {
-            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        fun testFlash() = runOnUiThread { alarmes.testFlash() }
+
+        @JavascriptInterface
+        fun hasVibrator(): Boolean = alarmes.hasVibrator
+
+        @JavascriptInterface
+        fun hasFlash(): Boolean = alarmes.hasFlash
+
+        @JavascriptInterface
+        fun volumePercent(): Int = alarmes.volumePercent
+
+        @JavascriptInterface
+        fun headphones(): Boolean = alarmes.headphones
+
+        @JavascriptInterface
+        fun soundFailed(): Boolean = alarmes.failed
+
+        @JavascriptInterface
+        fun notificationsAllowed(): Boolean = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+        @SuppressLint("HardwareIds") // jamais transmis : lie un essai confirmé à cet appareil
+        @JavascriptInterface
+        fun deviceId(): String = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+
+        @JavascriptInterface
+        fun schedule(json: String) = runOnUiThread { Notifications.schedule(applicationContext, json) }
+
+        @JavascriptInterface
+        fun elapsedRealtime(): Double = SystemClock.elapsedRealtime().toDouble()
 
         @JavascriptInterface
         fun sharePdf(base64: String, fileName: String, subject: String, body: String) {

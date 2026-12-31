@@ -70,15 +70,17 @@ export const HoldButton = ({
   );
 };
 
-export const Sheet = ({ title, onClose, children, footer, alarmBanner }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; alarmBanner?: React.ReactNode }) => (
+export const Sheet = ({ title, onClose, children, footer, alarmBanner }: { title: string; /** Absent : la fenêtre ne se ferme que par son bouton du bas. */ onClose?: () => void; children: React.ReactNode; footer?: React.ReactNode; alarmBanner?: React.ReactNode }) => (
   <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={title}>
     <div className="sheet">
       {alarmBanner}
       <div className="sheet-head">
         <h2>{title}</h2>
-        <button type="button" className="btn btn-ghost btn-min sheet-close" onClick={onClose} aria-label="Fermer">
-          <IconClose size={28} />
-        </button>
+        {onClose && (
+          <button type="button" className="btn btn-ghost btn-min sheet-close" onClick={onClose} aria-label="Fermer">
+            <IconClose size={28} />
+          </button>
+        )}
       </div>
       <div className="sheet-body">{children}</div>
       {footer && <div className="sheet-foot">{footer}</div>}

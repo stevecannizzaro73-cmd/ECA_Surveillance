@@ -1,7 +1,7 @@
 // Moteur de surveillance : fonctions pures, sans dépendance à l'interface.
 // La même logique (et les mêmes jeux de tests) sera reproduite en Kotlin.
 import { profileById, thresholdAtMs } from './profiles';
-import type { Alarm, JournalEvent, Session, Team, TeamStatus, Wearer } from './types';
+import type { Alarm, AlarmLevel, AlarmSignal, JournalEvent, Session, Team, TeamStatus, Wearer } from './types';
 
 /** Capacité provisoire. À confirmer par des essais ergonomiques (REGIS 500 : 3 équipes). */
 export const MAX_TEAMS = 6;
@@ -9,6 +9,9 @@ export const MAX_WEARERS = 3;
 export const DEFAULT_WEARERS = 2;
 /** Équipes affichées au démarrage (Steve, 18.12.2026 : une seule suffit). */
 export const DEFAULT_TEAMS = 1;
+/** Rappel tant que l'équipe n'est pas libérée après la fin du temps (Steve, 31.12.2026, D-40). */
+export const REMINDER_MS = 2 * 60_000;
+export const REMINDER_ID = 'rappel';
 
 let seq = 0;
 export const uid = (prefix = 'id') =>
@@ -92,12 +95,15 @@ export const nextThreshold = (t: Team, now: number, speed: number) => {
 // ---------------------------------------------------------------- états
 
 export const namedWearers = (t: Team) => t.wearers.filter((w) => w.name.trim());
-/** Porteurs suivis : avant engagement, les porteurs nommés ; après, tous les porteurs de l'équipe. */
-export const listedWearers = (t: Team) => (t.phase === 'idle' ? namedWearers(t) : t.wearers);
+/**
+ * Porteurs affichés : tous dès qu'un nom est saisi ou que l'équipe est engagée.
+ * Un porteur sans nom ne disparaît jamais du suivi (D-39).
+ */
+export const listedWearers = (t: Team) => (t.phase === 'idle' && !namedWearers(t).length ? [] : t.wearers);
 /** Porteurs encore engagés (non sortis). */
 export const activeWearers = (t: Team) => listedWearers(t).filter((w) => w.exitedAt === null);
 /** Nom affiché : le nom saisi, sinon « Porteur N » (engagement possible sans nom, Steve 18.12.2026). */
-export const wearerLabel = (t: Team, w: Wearer) => w.name.trim() || `Porteur ${t.wearers.indexOf(w) + 1}`;
+export const wearerLabel = (t: Team, w: Wearer) => w.name.trim() || `Porteur ${t.wearers.findIndex((x) => x.id === w.id) + 1}`;
 
 /** Pression de départ par défaut (Steve, 18.12.2026), modifiable avant le démarrage. */
 export const DEFAULT_START_PRESSURE = 300;
@@ -111,7 +117,7 @@ export const openAlarms = (t: Team) => t.alarms.filter((a) => a.resolvedAt === n
 export const unackedAlarms = (t: Team) => t.alarms.filter((a) => a.acknowledgedAt === null && a.resolvedAt === null);
 
 export const teamStatus = (t: Team): TeamStatus => {
-  if (t.phase === 'exited') return 'exited';
+  if (t.phase === 'exited') return unackedAlarms(t).length ? 'alarm' : 'exited';
   if (t.phase === 'idle') return namedWearers(t).length ? 'preparation' : 'available';
   if (unackedAlarms(t).length) return 'alarm';
   if (openAlarms(t).some((a) => a.level === 'critical')) return 'alarm';
@@ -126,6 +132,19 @@ export const teamAlarmLevel = (t: Team) => {
   if (open.length) return 'intermediate' as const;
   return null;
 };
+
+/** Fin du temps (30 min) atteinte et équipe pas encore libérée : des rappels sont dus (D-40). */
+export const awaitsRelease = (t: Team) => t.phase !== 'idle' && t.alarms.some((a) => a.level === 'critical');
+/** Équipe dont les alarmes doivent être surveillées, écran verrouillé compris. */
+export const isWatched = (t: Team) => isRunning(t) || awaitsRelease(t);
+/** Départ du prochain rappel : dernier acquittement ou sortie. Null si une alarme sonne encore. */
+export const reminderReference = (t: Team): number | null => {
+  if (!awaitsRelease(t) || unackedAlarms(t).length) return null;
+  const refs = [...t.alarms.filter((a) => a.level === 'critical').map((a) => a.acknowledgedAt), t.exitedAt].filter((x): x is number => x !== null);
+  return refs.length ? Math.max(...refs) : null;
+};
+export const reminderText = (t: Team) =>
+  t.phase === 'exited' ? 'Équipe sortie : libérez-la.' : 'Équipe non libérée. Si elle est sortie, confirmez la sortie, puis libérez-la.';
 
 export const statusLabel: Record<TeamStatus, string> = {
   available: 'Disponible',
@@ -203,9 +222,35 @@ export const prepareTeam = (
     ...x,
     wearers,
     profileId: input.profileId,
-    radioChannel: input.radioChannel,
-    sector: input.sector
+    radioChannel: input.radioChannel.trim(),
+    sector: input.sector.trim()
   }));
+};
+
+/** Équipe où ce nom est déjà pris, pour un porteur donné. Null si le nom est libre ou vide. */
+export const nameConflict = (s: Session, t: Team, wearerId: string, name: string): string | null => {
+  if (!norm(name)) return null;
+  if (t.wearers.some((w) => w.id !== wearerId && norm(w.name) === norm(name))) return 'cette équipe';
+  // Porteur déjà sorti : la personne peut être engagée ailleurs depuis.
+  if (t.phase === 'exited' || t.wearers.some((w) => w.id === wearerId && w.exitedAt !== null)) return null;
+  const d = duplicateOf(s, name, wearerId);
+  return d === t.label ? null : d;
+};
+
+/**
+ * Inscrit ou corrige le nom d'un porteur, même pendant la surveillance (Steve, 31.12.2026, D-41).
+ * Chronomètre, pressions et alarmes ne changent pas. Un nom vide redevient « Porteur N ».
+ */
+export const renameWearer = (s: Session, teamId: string, wearerId: string, input: string, now: number): Session => {
+  const t = findTeam(s, teamId);
+  const w = t?.wearers.find((x) => x.id === wearerId);
+  const name = input.trim();
+  if (!t || !w || w.name === name || nameConflict(s, t, wearerId, name)) return s;
+  const directory = !name || s.directory.some((p) => norm(p.name) === norm(name)) ? s.directory : [...s.directory, { id: uid('p'), name }];
+  const next = mapTeam({ ...s, directory }, teamId, (x) => ({ ...x, wearers: x.wearers.map((y) => (y.id === wearerId ? { ...y, name } : y)) }));
+  if (t.phase === 'idle') return next;
+  const after = wearerLabel(findTeam(next, teamId)!, { ...w, name });
+  return log(next, now, t, 'renamed', w.name ? `Nom ${name ? 'corrigé' : 'retiré'} : ${w.name} devient ${after}` : `Nom inscrit : ${wearerLabel(t, w)} est ${after}`);
 };
 
 /**
@@ -230,7 +275,7 @@ export const startTeam = (s: Session, teamId: string, now: number): Session => {
   const p = profileById(t.profileId);
   const next = mapTeam(s, teamId, (x) => ({
     ...x,
-    wearers: (namedWearers(x).length ? namedWearers(x) : x.wearers).map((w) =>
+    wearers: x.wearers.map((w) =>
       initialPressure(w) ? w : { ...w, pressures: [{ value: DEFAULT_START_PRESSURE, at: now, kind: 'initial' as const }, ...w.pressures] }
     ),
     phase: 'engaged',
@@ -280,6 +325,21 @@ export const tick = (s: Session, now: number): { session: Session; fired: Alarm[
       alarms: [...x.alarms, ...alarms]
     }));
     for (const a of alarms) next = log(next, now, t, 'alarm', `Alarme ${a.level === 'critical' ? 'CRITIQUE' : 'intermédiaire'} : ${a.label}`);
+  }
+  for (const t of next.teams) {
+    const ref = reminderReference(t);
+    if (ref === null || (now - ref) * s.speed < REMINDER_MS) continue;
+    const a: Alarm = {
+      id: uid('al'), teamId: t.id, thresholdId: REMINDER_ID, level: 'critical', label: reminderText(t),
+      triggeredAt: now, acknowledgedAt: null, resolvedAt: null
+    };
+    fired.push(a);
+    // Le rappel précédent est remplacé, l'alarme de fin du temps reste ouverte.
+    next = mapTeam(next, t.id, (x) => ({
+      ...x,
+      alarms: [...x.alarms.map((o) => (o.thresholdId === REMINDER_ID && o.resolvedAt === null ? { ...o, resolvedAt: now } : o)), a]
+    }));
+    next = log(next, now, t, 'alarm', `Rappel : ${a.label}`);
   }
   return { session: next, fired };
 };
@@ -382,11 +442,45 @@ export const setSpeed = (s: Session, speed: number, now: number): Session => {
 export const markTimeAnomaly = (s: Session, now: number, deltaMs: number): Session =>
   log({ ...s, timeAnomaly: true }, now, null, 'time-anomaly', `Incohérence de l'horloge système détectée (${Math.round(deltaMs / 1000)} s). Vérifier les chronomètres avec un moyen de secours.`);
 
+/** Incohérence constatée à l'ouverture (redémarrage ou heure modifiée) : aucun recalage possible. */
+export const markClockUnsure = (s: Session, now: number): Session =>
+  engagedCount(s) ? log({ ...s, timeAnomaly: true }, now, null, 'time-anomaly', "Incohérence de l'horloge depuis la fermeture de l'app : durées à vérifier avec un moyen de secours.") : s;
+
+/**
+ * L'heure de l'appareil a été modifiée de `delta` : les chronomètres sont recalés pour conserver le temps
+ * réellement écoulé, et l'anomalie est signalée. À n'utiliser qu'avec une horloge qui continue en veille
+ * (APK Android : elapsedRealtime), sinon une mise en veille serait prise pour un changement d'heure.
+ */
+export const shiftClock = (s: Session, delta: number, now: number): Session => {
+  if (!isWatching(s)) return s;
+  const mv = (x: number | null) => (x === null ? null : x + delta);
+  const teams = s.teams.map((t) => ({
+    ...t,
+    runningSince: mv(t.runningSince),
+    exitedAt: mv(t.exitedAt),
+    alarms: t.alarms.map((a) => ({ ...a, triggeredAt: a.triggeredAt + delta, acknowledgedAt: mv(a.acknowledgedAt) }))
+  }));
+  return log({ ...s, teams, timeAnomaly: true }, now, null, 'time-anomaly', `Heure de l'appareil modifiée de ${Math.round(delta / 1000)} s : chronomètres recalés. Vérifier avec un moyen de secours.`);
+};
+
 export const clearTimeAnomaly = (s: Session): Session => ({ ...s, timeAnomaly: false });
 
 // ---------------------------------------------------------------- vue globale
 
 export const engagedCount = (s: Session) => s.teams.filter(isRunning).length;
+
+export const isWatching = (s: Session) => s.teams.some(isWatched);
+
+const signalOrder: AlarmSignal[] = ['first', 'second', 'critical'];
+/** Signal à émettre : le plus urgent parmi les alarmes non acquittées, toutes équipes confondues. */
+export const alarmSignal = (s: Session): AlarmSignal | null => {
+  const ranks = s.teams.flatMap((t) =>
+    unackedAlarms(t).map((a) => signalOrder.indexOf(
+      profileById(t.profileId).thresholds.find((th) => th.id === a.thresholdId)?.signal ?? (a.level === 'critical' ? 'critical' : 'first')
+    ))
+  );
+  return ranks.length ? signalOrder[Math.max(...ranks)] : null;
+};
 
 /** Niveau sonore global : la plus haute alarme non acquittée, toutes équipes confondues. */
 export const soundLevel = (s: Session): 'critical' | 'intermediate' | null => {
@@ -402,3 +496,34 @@ export const globalAlarmLevel = (s: Session) => {
   if (levels.includes('intermediate')) return 'intermediate' as const;
   return null;
 };
+
+// ---------------------------------------------------------------- notifications de secours
+
+export type PlannedNotification = { title: string; body: string; level: AlarmLevel; at: number };
+
+/**
+ * Notifications à programmer dans le système au cas où l'app serait fermée (mêmes règles que l'iPhone).
+ * Alarme critique non acquittée : répétée chaque minute pendant 5 min.
+ * Alarme de fin acquittée : 5 rappels, toutes les 2 min, tant que l'équipe n'est pas libérée.
+ */
+export const plannedNotifications = (s: Session, now: number): PlannedNotification[] =>
+  s.teams.filter(isWatched).flatMap((t) => {
+    const plan = (label: string, level: AlarmLevel, times: number[]): PlannedNotification[] =>
+      times.filter((at) => at > now).map((at) => ({
+        title: `${level === 'critical' ? 'ALARME CRITIQUE' : 'ALARME'} — ${t.label}`,
+        body: `${label} Ouvrir l’app pour répondre.`, level, at
+      }));
+    const everyMinute = (first: number) => [0, 1, 2, 3, 4, 5].map((k) => first + k * 60_000);
+    const out: PlannedNotification[] = [];
+    if (isRunning(t)) {
+      for (const th of profileById(t.profileId).thresholds.filter((x) => !t.firedThresholds.includes(x.id))) {
+        const at = now + (thresholdAtMs(th, durationMs(t)) - elapsedMs(t, now, s.speed)) / s.speed;
+        out.push(...plan(`${th.label}.`, th.level, th.level === 'critical' ? everyMinute(at) : [at]));
+      }
+    }
+    const ringing = unackedAlarms(t).filter((a) => a.level === 'critical').pop();
+    const ref = reminderReference(t);
+    if (ringing) out.push(...plan(ringing.label, 'critical', everyMinute(ringing.triggeredAt)));
+    else if (ref !== null) out.push(...plan(reminderText(t), 'critical', [1, 2, 3, 4, 5].map((k) => ref + (k * REMINDER_MS) / s.speed)));
+    return out;
+  });

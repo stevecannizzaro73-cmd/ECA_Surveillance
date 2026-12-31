@@ -8,6 +8,6 @@ describe('numéro de version', () => {
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
   it('a une entrée dans CHANGELOG.md', () => {
-    expect(changelog).toContain(`ECA Surveillance V${pkg.version} `);
+    expect(changelog).toContain(`ECA Surveillance Android V${pkg.version} `);
   });
 });

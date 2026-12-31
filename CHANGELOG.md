@@ -8,22 +8,44 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance Android V1.3.0 — 31 décembre 2026 (prototype, non validé)
+
+- **premier lancement** : la déclaration juridique s'affiche avec un bouton « J'accepte », comme sur l'iPhone ; la date et le numéro du texte acceptés sont gardés sur l'appareil, l'accord n'est redemandé que si le texte change (D-47) ;
+- elle ne s'affiche jamais pendant une surveillance, une alarme ou tant qu'une équipe doit être libérée ;
+- **corrigé** : l'écran pouvait rester vide quand Android recréait l'app ou arrêtait sa page ; la page se recharge maintenant toujours, avec l'engagement en cours.
+
 ## ECA Surveillance iPhone V1.3.0 — 31 décembre 2026 (prototype, non validé)
 
 - **premier lancement** : la déclaration juridique s'affiche avec un bouton « J'accepte » ; la date et le numéro du texte acceptés sont gardés sur l'iPhone, l'accord n'est redemandé que si le texte change (D-47) ;
 - elle ne s'affiche jamais pendant une surveillance, une alarme ou tant qu'une équipe doit être libérée.
 
+## ECA Surveillance Android V1.2.3 — 31 décembre 2026 (prototype, non validé)
+
+- Réglages : une ligne **« Déclaration juridique »** ouvre le texte complet dans sa propre fenêtre ; le journal PDF n'en garde qu'un rappel court, comme sur l'iPhone (D-46).
+
 ## ECA Surveillance iPhone V1.2.3 — 31 décembre 2026 (prototype, non validé)
 
 - Réglages : une ligne **« Déclaration juridique »** ouvre le texte complet dans sa propre fenêtre ; le journal PDF n'en garde qu'un rappel court (D-46).
+
+## ECA Surveillance Android V1.2.2 — 31 décembre 2026 (prototype, non validé)
+
+- Réglages et journal PDF : le mot « prototype » est remplacé par le **texte de responsabilité de l'utilisateur**, mot pour mot comme sur l'iPhone (D-45). Les règles métier restent non validées.
 
 ## ECA Surveillance iPhone V1.2.2 — 31 décembre 2026 (prototype, non validé)
 
 - Réglages et journal PDF : le mot « prototype » est remplacé par un **texte de responsabilité de l'utilisateur** (D-45). Les règles métier restent non validées.
 
+## ECA Surveillance Android V1.2.1 — 31 décembre 2026 (prototype, non validé)
+
+- **scénarios de démonstration retirés** des Réglages, comme sur l'iPhone ; le mode démo garde l'accélération du temps et ses données séparées (D-44).
+
 ## ECA Surveillance iPhone V1.2.1 — 31 décembre 2026 (prototype, non validé)
 
 - Réglages, démonstration : les cinq scénarios sont supprimés ; le mode démo garde l'accélération du temps et ses données séparées (D-44).
+
+## ECA Surveillance Android V1.2.0 — 31 décembre 2026 (prototype, non validé)
+
+- **panneau de contrôle** : « Mode silencieux » et « Écran verrouillé » passent à OK, avec la date, quand l'utilisateur confirme l'essai sur son appareil ; confirmation annulable, comme sur l'iPhone (D-42).
 
 ## ECA Surveillance iPhone V1.2.0 — 31 décembre 2026 (prototype, non validé)
 
@@ -31,10 +53,27 @@ Le projet suit le versionnement sémantique :
 - volume, sortie du son, notifications et batterie se mettent à jour pendant que le panneau est ouvert ;
 - petits iPhone : carte resserrée pour afficher tout le bouton ACQUITTER.
 
+## ECA Surveillance Android V1.1.0 — 31 décembre 2026 (prototype, non validé)
+
+- **toucher un porteur sur le tableau** pour inscrire ou corriger son nom, même pendant la surveillance : identique à l'iPhone (D-41).
+
 ## ECA Surveillance iPhone V1.1.0 — 31 décembre 2026 (prototype, non validé)
 
 - **toucher un porteur sur le tableau** pour inscrire ou corriger son nom, même pendant la surveillance : le chronomètre, les pressions et les alarmes ne changent pas (D-41) ;
 - le journal garde les lignes déjà écrites et note le changement (« Nom inscrit : Porteur 2 est … »).
+
+## ECA Surveillance Android V1.0.2 — 31 décembre 2026 (prototype, non validé)
+
+L'APK de test (et l'aperçu web qu'il contient) est aligné sur l'app iPhone et porte le même numéro (demande de Steve, D-43) :
+
+- **porteur sans nom** : un seul nom saisi, l'autre s'affiche « Porteur 2 » et reste suivi ; une ligne en trop se retire dans la préparation (D-39) ;
+- **dernière pression contrôlée** sur la carte, avec son heure et la pression de départ ;
+- rythme des alarmes : **10 min toutes les 4 s, 20 min toutes les 2 s, 30 min en continu** (D-37), puis **rappel toutes les 2 min** tant que l'équipe n'est pas libérée (D-40) ;
+- **temps réel par défaut**, mode démo dans les Réglages avec des données séparées (D-35) ;
+- **volume des alarmes au maximum**, sauf avec des écouteurs ; **flash et vibreur** activés par défaut (D-36) ;
+- **alarme écran verrouillé** ou dans une autre app, notification de surveillance, et notifications de secours si l'app est fermée ;
+- chronomètres conservés si l'heure de l'appareil change ;
+- règles des sonneries dans les Réglages ; seul le numéro de version y est affiché.
 
 ## ECA Surveillance iPhone V1.0.2 — 31 décembre 2026 (prototype, non validé)
 
