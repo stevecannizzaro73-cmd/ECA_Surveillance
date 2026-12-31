@@ -463,13 +463,13 @@ struct SettingsSheet: View {
             ForEach(Profile.all, id: \.id) { p in ProfileRules(profile: p) }
 
             FieldLabel("Démonstration")
-            SwitchRow(title: "Mode démo", text: "Accélère le temps et donne accès aux scénarios. Désactivé : temps réel.",
+            SwitchRow(title: "Mode démo", text: "Accélère le temps, avec des données séparées. Désactivé : temps réel.",
                       isOn: Binding(get: { model.demo }, set: { model.setDemo($0) }))
                 .disabled(engaged > 0)
             if engaged > 0 {
-                Note("**\(engaged) équipe(s) engagée(s) :** changer de mode, charger un scénario ou effacer les données est impossible tant que des équipes ne sont pas sorties.")
+                Note("**\(engaged) équipe(s) engagée(s) :** changer de mode ou effacer les données est impossible tant que des équipes ne sont pas sorties.")
             }
-            if model.demo { demoOptions(engaged: engaged) }
+            if model.demo { demoOptions }
 
             FieldLabel("Données")
             HoldButton(title: model.demo ? "Effacer les données de démo" : "Effacer les équipes et le journal", tone: .danger, height: Touch.min) { model.eraseAll() }
@@ -479,14 +479,10 @@ struct SettingsSheet: View {
         } footer: { EmptyView() }
     }
 
-    @ViewBuilder private func demoOptions(engaged: Int) -> some View {
+    private var demoOptions: some View {
         HStack(spacing: Touch.gap) {
             ForEach([1.0, 30, 60], id: \.self) { v in speedButton(v) }
         }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Touch.gap)], spacing: Touch.gap) {
-            ForEach(Scenario.allCases) { s in Btn(title: s.label, height: Touch.min) { model.load(s) } }
-        }
-        .disabled(engaged > 0)
     }
 
     private func speedButton(_ v: Double) -> some View {

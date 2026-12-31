@@ -18,7 +18,7 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | App iPhone **V1.2.0** (`ios/VERSION`) ; prototype web et APK de test V0.0.10 (`web/package.json`). **Non validés** : V1.x est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
+| Version | App iPhone **V1.2.1** (`ios/VERSION`) ; prototype web et APK de test V0.0.10 (`web/package.json`). **Non validés** : V1.x est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | APK de test | `android-test/` : coque WebView qui embarque le prototype web (tests sur tablette, D-31) ; publiée en pré-version GitHub par `.github/workflows/android-test.yml`. **Ce n'est pas l'app native.** |
 | App iPhone native | `ios/` : Swift / SwiftUI, portage du moteur web (D-34). Compilée et testée par `.github/workflows/ios.yml` ; installée par Steve avec Xcode (`docs/INSTALLATION_IPHONE.md`). Essais uniquement. |
