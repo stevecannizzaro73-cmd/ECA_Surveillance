@@ -227,6 +227,32 @@ export const prepareTeam = (
   }));
 };
 
+/** Équipe où ce nom est déjà pris, pour un porteur donné. Null si le nom est libre ou vide. */
+export const nameConflict = (s: Session, t: Team, wearerId: string, name: string): string | null => {
+  if (!norm(name)) return null;
+  if (t.wearers.some((w) => w.id !== wearerId && norm(w.name) === norm(name))) return 'cette équipe';
+  // Porteur déjà sorti : la personne peut être engagée ailleurs depuis.
+  if (t.phase === 'exited' || t.wearers.some((w) => w.id === wearerId && w.exitedAt !== null)) return null;
+  const d = duplicateOf(s, name, wearerId);
+  return d === t.label ? null : d;
+};
+
+/**
+ * Inscrit ou corrige le nom d'un porteur, même pendant la surveillance (Steve, 31.12.2026, D-41).
+ * Chronomètre, pressions et alarmes ne changent pas. Un nom vide redevient « Porteur N ».
+ */
+export const renameWearer = (s: Session, teamId: string, wearerId: string, input: string, now: number): Session => {
+  const t = findTeam(s, teamId);
+  const w = t?.wearers.find((x) => x.id === wearerId);
+  const name = input.trim();
+  if (!t || !w || w.name === name || nameConflict(s, t, wearerId, name)) return s;
+  const directory = !name || s.directory.some((p) => norm(p.name) === norm(name)) ? s.directory : [...s.directory, { id: uid('p'), name }];
+  const next = mapTeam({ ...s, directory }, teamId, (x) => ({ ...x, wearers: x.wearers.map((y) => (y.id === wearerId ? { ...y, name } : y)) }));
+  if (t.phase === 'idle') return next;
+  const after = wearerLabel(findTeam(next, teamId)!, { ...w, name });
+  return log(next, now, t, 'renamed', w.name ? `Nom ${name ? 'corrigé' : 'retiré'} : ${w.name} devient ${after}` : `Nom inscrit : ${wearerLabel(t, w)} est ${after}`);
+};
+
 /**
  * Conditions de démarrage (Steve, 18.12.2026) : la surveillance peut démarrer sans nom.
  * Seuls les doublons de personne bloquent le démarrage.

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { activeWearers, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, duplicateOf, repeatedNames, wearerLabel, initialPressure, makeWearer, MAX_WEARERS, type WearerInput } from '../core/engine';
+import { activeWearers, nameConflict, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, duplicateOf, repeatedNames, wearerLabel, initialPressure, makeWearer, MAX_WEARERS, type WearerInput } from '../core/engine';
 import { profiles, signalRules, thresholdAtMs } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
-import type { Session, Team } from '../core/types';
+import type { Session, Team, Wearer } from '../core/types';
 import { androidBridge } from '../platform/android';
 import { audioState, buzz, canVibrate, hasFlash, isNative, playOnce, screenLockActive, testFlash, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { IconMinus } from './icons';
@@ -11,6 +11,30 @@ import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
 
 type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
+
+/** Noms déjà saisis qui correspondent au texte tapé. */
+const suggest = (session: Session, q: string) => {
+  const k = q.trim().toLocaleLowerCase('fr');
+  if (!k) return [];
+  return session.directory.filter((p) => p.name.toLocaleLowerCase('fr').includes(k) && p.name.toLocaleLowerCase('fr') !== k).slice(0, 4);
+};
+
+// ------------------------------------------------------------ nom d'un porteur
+
+export const NameSheet = ({ team, wearer, session, onSave, onClose, alarmBanner }: Base & { team: Team; wearer: Wearer; session: Session; onSave: (name: string) => void }) => {
+  const [name, setName] = useState(wearer.name);
+  const anonymous = wearerLabel(team, { ...wearer, name: '' });
+  const conflict = nameConflict(session, team, wearer.id, name);
+  const save = () => { if (!conflict) onSave(name); };
+  return (
+    <Sheet title={`${team.label} — ${anonymous.toLowerCase()}`} onClose={onClose} alarmBanner={alarmBanner} footer={<Btn tone="primary" wide disabled={!!conflict} onClick={save}>ENREGISTRER LE NOM</Btn>}>
+      <input className="input" autoFocus placeholder="Nom du porteur" value={name} autoComplete="off" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+      {conflict && <div className="field-error">Déjà inscrit dans {conflict}</div>}
+      {suggest(session, name).map((p) => <Btn key={p.id} tone="neutral" size="min" onClick={() => setName(p.name)}>{p.name}</Btn>)}
+      <p className="note">La surveillance continue pendant la saisie. Sans nom, le porteur s’affiche « {anonymous} ».</p>
+    </Sheet>
+  );
+};
 
 // ------------------------------------------------------------ préparation
 
@@ -40,11 +64,7 @@ export const PrepareSheet = ({ team, session, onSave, onStart, onClose, alarmBan
   });
   const ready = dupes.every((d) => !d);
 
-  const suggestions = (q: string) => {
-    const k = q.trim().toLocaleLowerCase('fr');
-    if (k.length < 1) return [];
-    return session.directory.filter((p) => p.name.toLocaleLowerCase('fr').includes(k) && p.name.toLocaleLowerCase('fr') !== k).slice(0, 4);
-  };
+  const suggestions = (q: string) => suggest(session, q);
 
   return (
     <Sheet

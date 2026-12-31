@@ -18,6 +18,7 @@ import {
   prepareTeam,
   recordControl,
   releaseTeam,
+  renameWearer,
   remainingMs,
   removeTeam,
   setSpeed,
@@ -49,11 +50,12 @@ import type { Session } from '../core/types';
 import { androidBridge } from '../platform/android';
 import { buzz, isNative, monoNow, outputFault, playOnce, readBattery, setAlarm, setWatching, unlockAudio, type BatteryInfo } from '../platform/feedback';
 import { IconBell, IconGear, IconList, IconPlus, StatusIcon } from './icons';
-import { ControlSheet, ExitSheet, HistoryPanel, PrepareSheet, SettingsPanel, TestPanel } from './sheets';
+import { ControlSheet, ExitSheet, HistoryPanel, NameSheet, PrepareSheet, SettingsPanel, TestPanel } from './sheets';
 import { TeamCard, type DesignId, type TeamAction } from './TeamCard';
 
 type SheetState =
   | { kind: 'prepare' | 'control' | 'exit'; teamId: string }
+  | { kind: 'name'; teamId: string; wearerId: string }
   | { kind: 'test' | 'history' | 'settings' }
   | null;
 
@@ -217,6 +219,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
   ) : undefined;
 
   const sheetTeam = sheet && 'teamId' in sheet ? findTeam(session, sheet.teamId) : undefined;
+  const sheetWearer = sheet?.kind === 'name' ? sheetTeam?.wearers.find((w) => w.id === sheet.wearerId) : undefined;
 
   return (
     <div
@@ -287,7 +290,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
         style={flow ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(max-content, 1fr))` }}
       >
         {session.teams.map((t) => (
-          <TeamCard key={t.id} team={t} session={session} now={now} design={design} narrow={flow || session.teams.length > 2} onAction={(a) => onAction(t.id, a)} />
+          <TeamCard key={t.id} team={t} session={session} now={now} design={design} narrow={flow || session.teams.length > 2} onAction={(a) => onAction(t.id, a)} onWearer={(wearerId) => setSheet(t.phase === 'idle' ? { kind: 'prepare', teamId: t.id } : { kind: 'name', teamId: t.id, wearerId })} />
         ))}
         {flow && canAddTeam(session) && (
           <button type="button" className="btn btn-primary btn-main add-tile" onClick={() => update(addTeam)}>
@@ -308,6 +311,9 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
           onSave={(v) => { update((s, t) => prepareTeam(s, sheetTeam.id, v, t)); setSheet(null); }}
           onStart={(v) => { update((s, t) => startTeam(prepareTeam(s, sheetTeam.id, v, t), sheetTeam.id, t)); started(); setSheet(null); }}
         />
+      )}
+      {sheet?.kind === 'name' && sheetTeam && sheetWearer && (
+        <NameSheet team={sheetTeam} wearer={sheetWearer} session={session} alarmBanner={alarmBanner} onClose={() => setSheet(null)} onSave={(name) => { update((s, t) => renameWearer(s, sheetTeam.id, sheetWearer.id, name, t)); setSheet(null); }} />
       )}
       {sheet?.kind === 'control' && sheetTeam && (
         <ControlSheet team={sheetTeam} alarmBanner={alarmBanner} onClose={() => setSheet(null)} onValidate={(p) => { update((s, t) => recordControl(s, sheetTeam.id, p, t)); setSheet(null); }} />

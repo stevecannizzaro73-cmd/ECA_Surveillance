@@ -97,6 +97,7 @@ export type JournalEvent = {
     | 'alarm'
     | 'acknowledged'
     | 'control'
+    | 'renamed'
     | 'exit-partial'
     | 'exit'
     | 'released'

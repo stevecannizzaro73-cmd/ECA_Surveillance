@@ -24,7 +24,7 @@ import {
 import { profileById, thresholdAtMs } from '../core/profiles';
 import type { Session, Team, Wearer } from '../core/types';
 import { Btn, HoldButton } from './controls';
-import { IconClose, StatusIcon } from './icons';
+import { IconClose, IconPreparation, StatusIcon } from './icons';
 
 export type DesignId = 'A' | 'B' | 'C';
 export type TeamAction = 'prepare' | 'start' | 'ack' | 'control' | 'exit' | 'release' | 'remove';
@@ -36,6 +36,8 @@ type Props = {
   design: DesignId;
   narrow: boolean;
   onAction: (a: TeamAction) => void;
+  /** Toucher un porteur : inscrire ou corriger son nom. */
+  onWearer: (wearerId: string) => void;
 };
 
 const age = (at: number, now: number, speed: number) => {
@@ -51,7 +53,7 @@ const pressureDetail = (w: Wearer, running: boolean) => {
   return `${last.kind === 'final' ? 'sortie' : 'contrôle'} ${formatTimeOfDay(last.at)}${init ? ` · départ ${init.value}` : ''}`;
 };
 
-const WearerLine = ({ w, label, now, speed, design, running }: { w: Wearer; label: string; now: number; speed: number; design: DesignId; running: boolean }) => {
+const WearerLine = ({ w, label, now, speed, design, running, onTap }: { w: Wearer; label: string; now: number; speed: number; design: DesignId; running: boolean; onTap: () => void }) => {
   const last = lastPressure(w);
   const init = initialPressure(w);
   const exited = w.exitedAt !== null;
@@ -59,8 +61,8 @@ const WearerLine = ({ w, label, now, speed, design, running }: { w: Wearer; labe
     const low = last?.kind === 'initial' && isLowStart(last.value);
     const detail = pressureDetail(w, running);
     return (
-      <div className={`tag${exited ? ' tag-out' : ''}`}>
-        <span className="tag-name">{label}</span>
+      <button type="button" className={`tag${exited ? ' tag-out' : ''}`} onClick={onTap}>
+        <span className="tag-name">{label} <IconPreparation size={16} /></span>
         {exited && <span className="tag-out-label">SORTI</span>}
         <span className="tag-values">
           <span className={`tag-p tabnum${low ? ' is-low' : ''}`} title={low ? `Pression de départ inférieure à ${LOW_START_PRESSURE} bar` : undefined}>
@@ -68,7 +70,7 @@ const WearerLine = ({ w, label, now, speed, design, running }: { w: Wearer; labe
           </span>
           {detail && <span className="tag-detail tabnum">{detail}</span>}
         </span>
-      </div>
+      </button>
     );
   }
   return (
@@ -108,7 +110,7 @@ const ProgressTicks = ({ team, now, speed }: { team: Team; now: number; speed: n
   );
 };
 
-export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props) => {
+export const TeamCard = ({ team, session, now, design, narrow, onAction, onWearer }: Props) => {
   const st = teamStatus(team);
   const level = teamAlarmLevel(team);
   const unacked = unackedAlarms(team);
@@ -220,9 +222,9 @@ export const TeamCard = ({ team, session, now, design, narrow, onAction }: Props
 
       <div className="wearers">
         {wearers.length ? (
-          wearers.map((w) => <WearerLine key={w.id} w={w} label={wearerLabel(team, w)} now={now} speed={session.speed} design={design} running={running} />)
+          wearers.map((w) => <WearerLine key={w.id} w={w} label={wearerLabel(team, w)} now={now} speed={session.speed} design={design} running={running} onTap={() => onWearer(w.id)} />)
         ) : (
-          <div className="wearers-empty">Sans nom : {team.wearers.length} porteurs à {DEFAULT_START_PRESSURE} bar par défaut</div>
+          <button type="button" className="wearers-empty" onClick={() => onAction('prepare')}>Sans nom : {team.wearers.length} porteurs à {DEFAULT_START_PRESSURE} bar par défaut</button>
         )}
         {team.phase === 'idle' && blockers.length > 0 && wearers.length > 0 && <div className="blockers">{blockers[0]}</div>}
         {running && activeWearers(team).length < wearers.length && <div className="blockers">Sortie partielle : {activeWearers(team).length} porteur(s) encore engagé(s)</div>}

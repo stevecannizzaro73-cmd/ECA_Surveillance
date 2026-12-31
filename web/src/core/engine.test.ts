@@ -8,6 +8,7 @@ import {
   openAlarms,
   plannedNotifications,
   REMINDER_ID,
+  renameWearer,
   shiftClock,
   acknowledge,
   addTeam,
@@ -225,6 +226,31 @@ describe('identique à l’app iPhone', () => {
   it('nom saisi sur la 2e ligne : l’autre est « Porteur 1 »', () => {
     const s = prepared(createSession(), 0, ['', 'Muller']);
     expect(listedWearers(s.teams[0]).map((w) => wearerLabel(s.teams[0], w))).toEqual(['Porteur 1', 'Muller']);
+  });
+
+  it('nom inscrit pendant la surveillance : chronomètre, pressions et alarmes inchangés', () => {
+    let s = createSession();
+    s = startTeam(s, s.teams[0].id, T0);
+    s = tick(s, T0 + 10 * MIN).session;
+    const before = s.teams[0];
+    const [a, b] = before.wearers;
+    s = renameWearer(s, before.id, b.id, ' Rochat ', T0 + 11 * MIN);
+    const t = s.teams[0];
+    expect(t.wearers.map((w) => wearerLabel(t, w))).toEqual(['Porteur 1', 'Rochat']);
+    expect({ ...t, wearers: before.wearers }).toEqual(before);
+    expect(t.wearers[1].pressures).toEqual(b.pressures);
+    expect(s.journal[s.journal.length - 1].text).toBe('Nom inscrit : Porteur 2 est Rochat');
+    expect(renameWearer(s, t.id, a.id, 'rochat', T0 + 12 * MIN)).toBe(s); // doublon refusé
+    s = renameWearer(s, t.id, b.id, '', T0 + 12 * MIN);
+    expect(wearerLabel(s.teams[0], s.teams[0].wearers[1])).toBe('Porteur 2');
+    expect(s.journal[s.journal.length - 1].text).toBe('Nom retiré : Rochat devient Porteur 2');
+  });
+
+  it('nom déjà engagé dans une autre équipe : refusé', () => {
+    let s = prepared(two(), 0, ['Muller', '']);
+    s = startTeam(s, s.teams[0].id, T0);
+    s = startTeam(s, s.teams[1].id, T0);
+    expect(renameWearer(s, s.teams[1].id, s.teams[1].wearers[0].id, 'muller', T0 + MIN)).toBe(s);
   });
 
   it('dernière pression contrôlée et pression de départ conservées', () => {

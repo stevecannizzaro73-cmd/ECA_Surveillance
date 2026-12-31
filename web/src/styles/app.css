@@ -491,3 +491,8 @@ body { background: #fff; }
 .is-short .wearers { grid-row: 2; grid-column: 2; }
 .is-short .card-actions { grid-row: 3; grid-column: 2; align-self: end; }
 .eca-app.is-short .card .timer-value { font-size: 76px; }
+
+/* Porteur : toute la ligne se touche pour inscrire ou corriger le nom. */
+button.tag { width: 100%; min-height: var(--touch-min); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.tag-name svg { color: var(--text-2); vertical-align: -1px; margin-left: 4px; }
+button.wearers-empty { min-height: 48px; border: 0; background: none; font: inherit; font-style: italic; text-align: left; cursor: pointer; }
