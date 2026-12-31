@@ -25,7 +25,12 @@ const page = async (expression) => {
   const [target] = await (await fetch('http://127.0.0.1:9222/json')).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
-  const answer = new Promise((ok) => { ws.onmessage = (m) => ok(JSON.parse(m.data)); });
+  // Page remplacée pendant l'ouverture de l'app : sans réponse, échouer (et réessayer) au lieu d'attendre toujours.
+  const answer = new Promise((ok, ko) => {
+    ws.onmessage = (m) => ok(JSON.parse(m.data));
+    ws.onclose = () => ko(new Error('page fermée sans réponse'));
+    setTimeout(() => ko(new Error('page sans réponse après 10 s')), 10000).unref();
+  });
   ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
   const r = await answer;
   ws.close();
