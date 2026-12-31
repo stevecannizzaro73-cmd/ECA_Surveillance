@@ -17,7 +17,7 @@ Avec un identifiant gratuit, l'app cesse de s'ouvrir après **7 jours**. Rebranc
 
 ## Quoi tester
 
-Les chronomètres sont accélérés ×30 par défaut : les alarmes sonnent après 20, 40 et 60 secondes. Réglages (dans l'app) > ×1 pour le temps réel.
+L'app fonctionne en temps réel. Pour un essai rapide : Réglages (dans l'app) > **Mode démo**. Le temps est alors accéléré ×30 et les alarmes sonnent après 20, 40 et 60 secondes.
 
 - Démarrer une équipe, puis verrouiller l'iPhone : l'alarme doit sonner.
 - Recommencer avec le bouton silencieux activé.
@@ -28,5 +28,6 @@ Les chronomètres sont accélérés ×30 par défaut : les alarmes sonnent aprè
 
 - Prototype **non validé pour une utilisation en intervention**.
 - Ne pas fermer l'app en la balayant vers le haut : il ne reste alors que des notifications, muettes en mode silencieux.
-- Une app ne peut pas monter elle-même le volume de l'iPhone. Elle affiche un avertissement s'il est trop bas.
+- L'app met le volume au maximum au démarrage d'une équipe et à chaque alarme, sauf avec des écouteurs. Écran verrouillé, il peut rester au niveau choisi avec les boutons.
+- Le flash ne fonctionne que si l'app est à l'écran.
 - Un appel téléphonique peut interrompre l'alarme.

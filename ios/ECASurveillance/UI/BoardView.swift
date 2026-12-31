@@ -54,6 +54,7 @@ struct BoardView: View {
         }
         .foregroundColor(.ink)
         .background(Color.white.ignoresSafeArea())
+        .background(VolumeHost().frame(width: 1, height: 1))
         .sheet(item: $model.sheet) { SheetView(sheet: $0).environmentObject(model) }
     }
 
@@ -99,6 +100,10 @@ struct BoardView: View {
 
     /// Une défaillance n'est jamais masquée.
     @ViewBuilder private var banners: some View {
+        if model.demo {
+            Text("MODE DÉMO · temps ×\(Int(model.session.speed)) · données fictives")
+                .font(.eca(14, .heavy)).frame(maxWidth: .infinity).padding(.vertical, 5).background(Color(hex: 0xffd400))
+        }
         if model.session.timeAnomaly {
             banner("Heure de l’iPhone modifiée : contrôler les durées avec le moyen de secours.", button: "J’ai vérifié") { model.perform { s, _ in s.timeAnomaly = false } }
         }
@@ -109,7 +114,7 @@ struct BoardView: View {
         if model.soundFailed {
             banner("Son interrompu (appel en cours ?) : l’alarme risque de ne pas sonner.")
         } else if model.lowVolume {
-            banner("Volume de l’iPhone trop bas : l’augmenter avec les boutons latéraux.")
+            banner("Volume de l’iPhone trop bas : l’augmenter avec les boutons latéraux avant de verrouiller l’écran.")
         }
     }
 

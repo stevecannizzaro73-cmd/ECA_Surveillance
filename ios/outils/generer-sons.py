@@ -39,7 +39,8 @@ def save(name, samples):
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-save("intermediaire", render(INTERMEDIATE, 8000))   # salve répétée toutes les 8 s
+save("alarme1", render(INTERMEDIATE, 4000))         # 10 min : salve toutes les 4 s (D-37)
+save("alarme2", render(INTERMEDIATE, 2000))         # 20 min : salve toutes les 2 s (D-37)
 save("critique", render(CRITICAL, 850))             # signal persistant
 save("demarrage", render(START, 400))
 save("defaillance", render(FAILURE, 1600))

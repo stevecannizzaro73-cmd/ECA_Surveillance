@@ -214,6 +214,8 @@ struct TestSheet: View {
     @EnvironmentObject private var model: Surveillance
     @State private var heard: Bool?
     @State private var notifications: Bool?
+    @AppStorage(Alarmes.flashKey) private var flashOn = true
+    @AppStorage(Alarmes.vibrationKey) private var vibrationOn = true
 
     private enum Etat { case ok, check, missing }
 
@@ -224,9 +226,11 @@ struct TestSheet: View {
         SheetFrame(title: "Tester les alarmes") {
             Note("**Un test réussi ne prouve pas que le signal est assez puissant sur le terrain.** Confirmez ce que vous percevez réellement, dans le bruit ambiant.")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Touch.gap)], spacing: Touch.gap) {
-                Btn(title: "SON INTERMÉDIAIRE", tone: .warning) { a.playOnce(.intermediaire); a.buzz(times: 3) }
-                Btn(title: "SON CRITIQUE", tone: .danger) { a.testCritical() }
+                Btn(title: "ALARME 1 (10 MIN)", tone: .warning) { a.playOnce(.alarme1, loops: 1); a.buzz(times: 3) }
+                Btn(title: "ALARME 2 (20 MIN)", tone: .warning) { a.playOnce(.alarme2, loops: 2); a.buzz(times: 2) }
+                Btn(title: "FIN DU TEMPS (30 MIN)", tone: .danger) { a.testCritical() }
                 Btn(title: "VIBRATION") { a.buzz(times: 2) }.disabled(!a.canVibrate)
+                Btn(title: "FLASH") { a.flash.test() }.disabled(!a.flash.isAvailable)
                 Btn(title: "AFFICHAGE") { model.runVisualTest() }
                 Btn(title: "DÉFAILLANCE") { a.playOnce(.defaillance) }
             }
@@ -241,15 +245,15 @@ struct TestSheet: View {
                     .background(Color.black).clipShape(RoundedRectangle(cornerRadius: 10))
             }
             FieldLabel("Panneau de contrôle")
-            row("Volume de l’iPhone", "\(volume) %. À régler avec les boutons latéraux.", volume >= 50 ? .ok : .check)
+            row("Volume de l’iPhone", "\(volume) %. Mis au maximum au démarrage d’une équipe et à chaque alarme, sauf avec des écouteurs. Écran verrouillé, il peut rester au niveau choisi avec les boutons.", volume >= 50 ? .ok : .check)
             row("Sortie du son", a.output.name, a.output.isSpeaker ? .ok : .check)
             row("Bouton silencieux", "L’alarme de l’app sonne même en mode silencieux.", .check)
             row("Écran verrouillé", "Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.", .check)
             row("Notification de secours", notifications == false ? "Refusée : à autoriser dans Réglages > Notifications > ECA Surv." : "S’affiche aux échéances, même si l’app est fermée. Muette en mode silencieux.", notifications == true ? .ok : .missing)
-            row("Vibration", a.canVibrate ? "Disponible" : "Indisponible sur cet appareil", a.canVibrate ? .ok : .missing)
+            row("Vibration", !a.canVibrate ? "Indisponible sur cet appareil" : vibrationOn ? "Activée. Si rien ne vibre : Réglages de l’iPhone > Sons et vibrations > Vibrations." : "Désactivée dans les réglages de l’app", !a.canVibrate ? .missing : vibrationOn ? .ok : .check)
+            row("Flash", !a.flash.isAvailable ? "Indisponible sur cet appareil" : flashOn ? "Activé quand l’app est à l’écran. iOS le bloque écran verrouillé." : "Désactivé dans les réglages de l’app", !a.flash.isAvailable ? .missing : flashOn ? .ok : .check)
             row("Écran maintenu allumé", UIApplication.shared.isIdleTimerDisabled ? "Actif (équipe engagée)" : "Actif dès qu’une équipe est engagée", .ok)
             row("Batterie", level < 0 ? "Inconnue" : "\(Int((level * 100).rounded())) %", level >= 0.2 ? .ok : .check)
-            row("Flash", "Non utilisé dans cette version", .missing)
         } footer: { EmptyView() }
         .task { notifications = await Notifications.shared.isAuthorized() }
     }
@@ -285,7 +289,7 @@ struct JournalSheet: View {
     }
 
     private func export(mail: Bool) {
-        let r = JournalReport(session: model.session, generatedAt: Horloge.wall(), version: Surveillance.version)
+        let r = JournalReport(session: model.session, generatedAt: Horloge.wall(), version: Surveillance.version, demo: model.demo)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(r.fileName)
         do {
             try JournalPDF.data(r).write(to: url, options: .atomic)
@@ -360,42 +364,76 @@ private struct MailView: UIViewControllerRepresentable {
 
 struct SettingsSheet: View {
     @EnvironmentObject private var model: Surveillance
+    @AppStorage(Alarmes.flashKey) private var flashOn = true
+    @AppStorage(Alarmes.vibrationKey) private var vibrationOn = true
 
     var body: some View {
         let engaged = model.session.engagedCount
-        SheetFrame(title: "Réglages du prototype") {
-            FieldLabel("Vitesse des chronomètres (démonstration)")
-            HStack(spacing: Touch.gap) {
-                ForEach([1.0, 30, 60], id: \.self) { v in
-                    let on = model.session.speed == v
-                    Button { model.perform { $0.setSpeed(v, now: $1) } } label: {
-                        VStack(spacing: 2) {
-                            Text("×\(Int(v))").font(.digits(22))
-                            Text(v == 1 ? "temps réel" : "accéléré").font(.eca(13)).foregroundColor(.ink2)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: Touch.main)
-                        .background(on ? Color.white : .surface2).clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(on ? Color.ink : .line, lineWidth: on ? 4 : 2))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
-            FieldLabel("Scénarios de démonstration (données fictives)")
+        SheetFrame(title: "Réglages") {
+            FieldLabel("Alarmes")
+            SwitchRow(title: "Flash", text: "La lampe clignote quand l’app est à l’écran.", isOn: $flashOn)
+            SwitchRow(title: "Vibreur", text: "L’iPhone vibre à chaque alarme.", isOn: $vibrationOn)
+
+            FieldLabel("Démonstration")
+            SwitchRow(title: "Mode démo", text: "Accélère le temps et donne accès aux scénarios. Désactivé : temps réel.",
+                      isOn: Binding(get: { model.demo }, set: { model.setDemo($0) }))
+                .disabled(engaged > 0)
             if engaged > 0 {
-                Note("**\(engaged) équipe(s) engagée(s) :** charger un scénario ou effacer les données est impossible tant que des équipes ne sont pas sorties.")
+                Note("**\(engaged) équipe(s) engagée(s) :** changer de mode, charger un scénario ou effacer les données est impossible tant que des équipes ne sont pas sorties.")
             }
-            Group {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Touch.gap)], spacing: Touch.gap) {
-                    ForEach(Scenario.allCases) { s in Btn(title: s.label, height: Touch.min) { model.load(s) } }
-                }
-                HoldButton(title: "Effacer toutes les données du prototype", tone: .danger, height: Touch.min) { model.load(nil) }
-            }
-            .disabled(engaged > 0)
-            FieldLabel("Profil de surveillance")
-            ForEach(Profile.all, id: \.id) { p in Note("**\(p.name) · \(p.shortName)** — \(p.source)") }
-            Note("Prototype iPhone V\(Surveillance.version) · **non validé pour une utilisation en intervention** · données fictives. Les données restent sur cet iPhone.")
+            if model.demo { demoOptions(engaged: engaged) }
+
+            FieldLabel("Données")
+            HoldButton(title: model.demo ? "Effacer les données de démo" : "Effacer les équipes et le journal", tone: .danger, height: Touch.min) { model.eraseAll() }
+                .disabled(engaged > 0)
+            ForEach(Profile.all, id: \.id) { p in Note("Profil **\(p.name) · \(p.shortName)** — \(p.source)") }
+            Note("Prototype iPhone V\(Surveillance.version) · **non validé pour une utilisation en intervention**. Les données restent sur cet iPhone.")
         } footer: { EmptyView() }
+    }
+
+    @ViewBuilder private func demoOptions(engaged: Int) -> some View {
+        HStack(spacing: Touch.gap) {
+            ForEach([1.0, 30, 60], id: \.self) { v in speedButton(v) }
+        }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Touch.gap)], spacing: Touch.gap) {
+            ForEach(Scenario.allCases) { s in Btn(title: s.label, height: Touch.min) { model.load(s) } }
+        }
+        .disabled(engaged > 0)
+    }
+
+    private func speedButton(_ v: Double) -> some View {
+        let on = model.session.speed == v
+        return Button { model.perform { $0.setSpeed(v, now: $1) } } label: {
+            VStack(spacing: 2) {
+                Text("×\(Int(v))").font(.digits(22))
+                Text(v == 1 ? "temps réel" : "accéléré").font(.eca(13)).foregroundColor(.ink2)
+            }
+            .frame(maxWidth: .infinity, minHeight: Touch.main)
+            .background(on ? Color.white : .surface2).clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(on ? Color.ink : .line, lineWidth: on ? 4 : 2))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+private struct SwitchRow: View {
+    let title: String
+    let text: String
+    @Binding var isOn: Bool
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.eca(18, .bold))
+                Text(text).font(.eca(14)).foregroundColor(.ink2)
+            }
+        }
+        .tint(.stEngaged)
+        .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: Touch.main)
+        .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
+        .opacity(enabled ? 1 : 0.45)
     }
 }

@@ -11,6 +11,6 @@ struct ECASurveillanceApp: App {
                 .environmentObject(model)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
-        .onChange(of: phase) { p in if p == .active { model.becameActive() } }
+        .onChange(of: phase) { p in model.phaseChanged(p) }
     }
 }

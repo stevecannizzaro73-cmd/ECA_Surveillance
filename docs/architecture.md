@@ -37,7 +37,8 @@ volume ni de la sortie audio, pas d'exécution garantie en arrière-plan.
 - Temps : heure murale contrôlée par `CLOCK_MONOTONIC` ; heure modifiée → chronomètres recalés et anomalie signalée ;
   app rouverte après un redémarrage ou un changement d'heure → anomalie signalée.
 - Alarme : `AVAudioSession` en lecture + mode arrière-plan audio ; notifications locales aux échéances en secours.
-- Limites iOS : volume non forçable, appel téléphonique prioritaire, notifications muettes en mode silencieux.
+- Volume : curseur système (non officiel), limité à la sortie haut-parleur. Flash : seulement app à l'écran.
+- Limites iOS : appel téléphonique prioritaire, notifications muettes en mode silencieux.
 
 ## Application Android (phase 3, proposition)
 

@@ -10,14 +10,24 @@ let minuteMs: Ms = 60_000
 
 enum AlarmLevel: String, Codable { case intermediate, critical }
 
+/// Rythme du signal, en secondes RÉELLES (même en mode démo).
+/// Alarme 1 (10 min) : toutes les 4 s ; alarme 2 (20 min) : toutes les 2 s (Steve, 31.12.2026, D-37).
+/// Fin du temps (30 min) : signal continu, inchangé (Q-07).
+enum AlarmSignal: Int, Comparable {
+    case first, second, critical
+    static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+}
+
 struct Threshold: Equatable {
     enum Kind { case elapsed, remaining }
     let id: String
     let kind: Kind
     /// Minutes écoulées ou minutes restantes, selon `kind`.
     let value: Double
-    let level: AlarmLevel
+    let signal: AlarmSignal
     let label: String
+
+    var level: AlarmLevel { signal == .critical ? .critical : .intermediate }
 
     /// Temps écoulé auquel le seuil se déclenche.
     func atMs(duration: Ms) -> Ms {
@@ -38,9 +48,9 @@ struct Profile: Equatable {
     static let standard = Profile(
         id: "std30", name: "Standard", shortName: "30 min", durationMin: 30,
         thresholds: [
-            Threshold(id: "e10", kind: .elapsed, value: 10, level: .intermediate, label: "10 min écoulées"),
-            Threshold(id: "e20", kind: .elapsed, value: 20, level: .intermediate, label: "20 min écoulées"),
-            Threshold(id: "r0", kind: .remaining, value: 0, level: .critical, label: "Fin du temps de surveillance (30 min)")
+            Threshold(id: "e10", kind: .elapsed, value: 10, signal: .first, label: "10 min écoulées"),
+            Threshold(id: "e20", kind: .elapsed, value: 20, signal: .second, label: "20 min écoulées"),
+            Threshold(id: "r0", kind: .remaining, value: 0, signal: .critical, label: "Fin du temps de surveillance (30 min)")
         ],
         source: "Temps fournis par Steve le 18.12.2026 (10, 20, 30 min) — validation formelle à confirmer"
     )
@@ -196,6 +206,14 @@ struct Session: Codable, Equatable {
     var canAddTeam: Bool { teams.count < Engine.maxTeams }
     /// Niveau sonore global : la plus haute alarme NON acquittée, toutes équipes confondues.
     var soundLevel: AlarmLevel? { teams.flatMap(\.unackedAlarms).highestLevel }
+    /// Signal à émettre : le plus urgent parmi les alarmes non acquittées.
+    var signal: AlarmSignal? {
+        teams.flatMap { t in
+            t.unackedAlarms.map { a in
+                t.profile.thresholds.first { $0.id == a.thresholdId }?.signal ?? (a.level == .critical ? .critical : .first)
+            }
+        }.max()
+    }
     var globalAlarmLevel: AlarmLevel? { teams.flatMap(\.openAlarms).highestLevel }
     func team(_ id: String) -> Team? { teams.first { $0.id == id } }
 }

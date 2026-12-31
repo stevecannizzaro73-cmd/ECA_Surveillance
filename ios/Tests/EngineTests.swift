@@ -1,4 +1,5 @@
 // Mêmes cas de test que web/src/core/engine.test.ts et journalReport.test.ts, plus les cas propres à l'iPhone.
+import AVFoundation
 import XCTest
 @testable import ECASurveillance
 
@@ -208,19 +209,58 @@ final class EngineTests: XCTestCase {
     func testJournalPDF() {
         var s = Scenario.alarm.build(now: 1_797_598_800_000)
         for _ in 0..<80 { s.journal += s.journal.prefix(1) }
-        let r = JournalReport(session: s, generatedAt: 1_797_598_800_000, version: "0.0.10")
+        let r = JournalReport(session: s, generatedAt: 1_797_598_800_000, version: "0.0.11", demo: true)
         XCTAssertEqual(r.rows.count, s.journal.count)
-        XCTAssertTrue(r.meta.joined().contains("V0.0.10"))
+        XCTAssertTrue(r.meta.joined().contains("V0.0.11"))
         XCTAssertTrue(r.meta.joined().contains("NON VALIDÉ"))
         let pdf = CGPDFDocument(CGDataProvider(data: JournalPDF.data(r) as CFData)!)
         XCTAssertGreaterThan(pdf?.numberOfPages ?? 0, 1)
+    }
+
+    func testDemoEtNormalSepares() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        XCTAssertTrue(Enregistrement(demo: true, directory: dir).save(SavedState(session: engaged(), mono: 1, offset: 2)))
+        guard case .none = Enregistrement(directory: dir).load() else { return XCTFail("la démo ne doit pas apparaître en mode normal") }
+        let r = JournalReport(session: engaged(), generatedAt: t0, version: "1", demo: false)
+        XCTAssertFalse(r.meta.joined().contains("FICTIVES"))
+    }
+
+    func testTempsReelParDefaut() { XCTAssertEqual(Session().speed, 1) }
+
+    // MARK: sorties d'alarme
+
+    func testFlash() {
+        XCTAssertEqual((0..<16).filter { Flash.isLit(step: $0, signal: .first) }, [0, 1, 8, 9]) // toutes les 4 s
+        XCTAssertEqual((0..<8).filter { Flash.isLit(step: $0, signal: .second) }, [0, 1, 4, 5]) // toutes les 2 s
+        XCTAssertEqual((0..<4).filter { Flash.isLit(step: $0, signal: .critical) }, [0, 2])
+    }
+
+    func testRythmeSelonAlarme() throws {
+        var s = engaged()
+        XCTAssertNil(s.signal)
+        s.tick(now: t0 + 10 * min)
+        XCTAssertEqual(s.signal, .first)
+        s.tick(now: t0 + 20 * min) // alarme 1 non acquittée : la plus urgente l'emporte
+        XCTAssertEqual(s.signal, .second)
+        s.tick(now: t0 + 30 * min)
+        XCTAssertEqual(s.signal, .critical)
+        s.acknowledge(s.teams[0].id, now: t0 + 30 * min)
+        XCTAssertNil(s.signal)
+        for (name, seconds) in [("alarme1", 4.0), ("alarme2", 2.0)] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "wav"))
+            XCTAssertEqual(try AVAudioPlayer(contentsOf: url).duration, seconds, accuracy: 0.01)
+        }
+    }
+
+    func testFlashEtVibreurActifsParDefaut() {
+        XCTAssertTrue(Alarmes.isOn("cleJamaisReglee"))
     }
 
     // MARK: ressources embarquées
 
     func testRessources() {
         for f in ["Manrope-Medium", "Manrope-Bold", "Manrope-ExtraBold"] { XCTAssertNotNil(UIFont(name: f, size: 12), f) }
-        for s in ["intermediaire", "critique", "demarrage", "defaillance", "silence", "notif-critique", "notif-intermediaire"] {
+        for s in ["alarme1", "alarme2", "critique", "demarrage", "defaillance", "silence", "notif-critique", "notif-intermediaire"] {
             XCTAssertNotNil(Bundle.main.url(forResource: s, withExtension: "wav"), s)
         }
     }

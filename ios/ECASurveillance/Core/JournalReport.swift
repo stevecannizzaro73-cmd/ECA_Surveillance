@@ -15,7 +15,7 @@ struct JournalReport {
         return f.string(from: Date(timeIntervalSince1970: ms / 1000))
     }
 
-    init(session: Session, generatedAt: Ms, version: String) {
+    init(session: Session, generatedAt: Ms, version: String, demo: Bool) {
         let date = "dd.MM.yyyy", time = "HH:mm:ss", both = "dd.MM.yyyy HH:mm:ss"
         // Tri stable : deux événements au même instant restent dans l'ordre d'enregistrement.
         let events = session.journal.enumerated()
@@ -27,7 +27,7 @@ struct JournalReport {
         } else {
             meta.append("Aucun événement enregistré.")
         }
-        meta.append("PROTOTYPE NON VALIDÉ POUR UNE UTILISATION EN INTERVENTION · DONNÉES FICTIVES")
+        meta.append("PROTOTYPE NON VALIDÉ POUR UNE UTILISATION EN INTERVENTION" + (demo ? " · MODE DÉMO, DONNÉES FICTIVES" : ""))
         if session.speed != 1 {
             meta.append("Chronomètres accélérés ×\(Int(session.speed)) (démonstration) : les heures affichées sont réelles, les durées sont accélérées.")
         }

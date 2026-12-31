@@ -19,8 +19,9 @@ struct Enregistrement {
 
     let url: URL
 
-    init(directory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]) {
-        url = directory.appendingPathComponent("surveillance.json")
+    /// Mode normal et mode démo sont enregistrés séparément : les données fictives ne se mélangent jamais aux autres.
+    init(demo: Bool = false, directory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]) {
+        url = directory.appendingPathComponent(demo ? "demonstration.json" : "surveillance.json")
     }
 
     func load() -> Loaded {
