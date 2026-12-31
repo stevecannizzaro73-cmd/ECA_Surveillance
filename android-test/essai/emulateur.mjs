@@ -39,6 +39,19 @@ const page = async (expression) => {
 };
 const button = (text) => `[...document.querySelectorAll('button')].find((b) => b.textContent.includes(${JSON.stringify(text)}))`;
 
+/** Tablette Samsung de 11 pouces (1920 × 1200, densité 240), dans les deux sens : tout doit tenir à l'écran. */
+const onSamsung11 = async (what, selector) => {
+  for (const [sense, size, w] of [['paysage', '1920x1200', 1280], ['portrait', '1200x1920', 800]]) {
+    sh(`wm size ${size}`); sh('wm density 240');
+    await until(`11 pouces ${sense} : ${what}`, () => page(`innerWidth === ${w} && (() => {
+      const all = [...document.querySelectorAll(${JSON.stringify(selector)})].map((e) => e.getBoundingClientRect());
+      return all.length > 0 && all.every((r) => r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight);
+    })()`), 15);
+    shot(`essai-11-pouces-${sense}-${what.split(' ')[0]}`);
+  }
+  sh('wm size reset'); sh('wm density reset');
+};
+
 /** Son actif sur le canal alarme (lecteur de l'app en cours). */
 const ringing = () => sh('dumpsys audio').split('\n').some((l) => l.includes('AudioPlaybackConfiguration') && l.includes('USAGE_ALARM') && l.includes('state:started'));
 
@@ -51,6 +64,7 @@ sh(`am start -W -n ${PKG}/.MainActivity`);
 try {
   await until('app ouverte, version affichée', () => page("document.querySelector('.app-foot')?.textContent"), 60);
   await until('déclaration juridique au premier lancement', () => page(`!!${button('J’ACCEPTE')} && !document.querySelector('.sheet-close')`), 10);
+  await onSamsung11('déclaration et J’ACCEPTE', '.sheet-head, .sheet-foot button');
   await page(`${button('J’ACCEPTE')}.click()`);
   // Un seul nom saisi, comme le ferait la fiche de préparation, puis démarrage par appui maintenu.
   await page("localStorage.setItem('eca-mode-demo','1'); location.reload()");
@@ -95,6 +109,7 @@ try {
   sh(`am start -W -n ${PKG}/.MainActivity`);
   await until('engagement repris à la réouverture', () => page("document.body.textContent.includes('Rochat')"), 40);
   shot('essai-reprise');
+  await onSamsung11('tableau, porteurs et commandes', '.app-head button, .card, .tag, .card button');
   await page("document.querySelector('[aria-label=\"Tester les alarmes\"]').click()");
   await until('panneau : 2 essais à confirmer', () => page("[...document.querySelectorAll('.caps button')].filter((b) => b.textContent.includes('ENTENDU')).length === 2"), 5);
   await page(`${button('ENTENDU')}.click()`);

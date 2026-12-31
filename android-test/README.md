@@ -33,3 +33,6 @@ cd android-test && gradle assembleDebug
 
 `essai/emulateur.mjs` installe l'APK sur un Android virtuel et vérifie : « Porteur 2 », alarme écran éteint,
 volume, rappel de 2 min, notification de secours et reprise de l'engagement.
+Il vérifie aussi l'affichage aux dimensions d'une tablette Samsung de 11 pouces, en portrait et en paysage.
+
+Installation sur la tablette : [docs/INSTALLATION_TABLETTE_SAMSUNG.md](../docs/INSTALLATION_TABLETTE_SAMSUNG.md).
