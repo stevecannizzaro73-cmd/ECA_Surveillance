@@ -8,6 +8,10 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance iPhone V1.2.2 — 31 décembre 2026 (prototype, non validé)
+
+- Réglages et journal PDF : le mot « prototype » est remplacé par un **texte de responsabilité de l'utilisateur** (D-45). Les règles métier restent non validées.
+
 ## ECA Surveillance iPhone V1.2.1 — 31 décembre 2026 (prototype, non validé)
 
 - Réglages, démonstration : les cinq scénarios sont supprimés ; le mode démo garde l'accélération du temps et ses données séparées (D-44).
