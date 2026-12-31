@@ -99,9 +99,45 @@ extension Session {
         }
         teams[i].radioChannel = input.radioChannel.trimmingCharacters(in: .whitespacesAndNewlines)
         teams[i].sector = input.sector.trimmingCharacters(in: .whitespacesAndNewlines)
-        for n in teams[i].namedWearers.map(\.name) where !directory.contains(where: { Engine.key($0) == Engine.key(n) }) {
-            directory.append(n)
-        }
+        teams[i].namedWearers.map(\.name).forEach { remember($0) }
+    }
+
+    private mutating func remember(_ name: String) {
+        if !directory.contains(where: { Engine.key($0) == Engine.key(name) }) { directory.append(name) }
+    }
+
+    /// Noms déjà saisis qui contiennent ce texte.
+    func nameSuggestions(_ text: String) -> [String] {
+        let k = Engine.key(text)
+        guard !k.isEmpty else { return [] }
+        return Array(directory.filter { Engine.key($0).contains(k) && Engine.key($0) != k }.prefix(4))
+    }
+
+    /// Où ce nom est déjà pris, sinon nil. Un porteur déjà sorti peut être inscrit ailleurs entre-temps.
+    func renameConflict(_ id: String, wearerId: String, name: String) -> String? {
+        guard let t = team(id), let w = t.wearers.first(where: { $0.id == wearerId }) else { return nil }
+        let k = Engine.key(name)
+        guard !k.isEmpty else { return nil }
+        if t.wearers.contains(where: { $0.id != wearerId && Engine.key($0.name) == k }) { return "cette équipe" }
+        return w.exitedAt == nil ? duplicateOf(name, exceptWearer: wearerId) : nil
+    }
+
+    /// Inscrit ou corrige le nom d'un porteur après le démarrage (D-41). Ne touche ni au chronomètre, ni aux
+    /// pressions, ni aux alarmes. Le journal garde les lignes déjà écrites et note le changement.
+    mutating func rename(_ id: String, wearerId: String, name: String, now: Ms) {
+        guard let i = index(id), teams[i].phase != .idle,
+              let j = teams[i].wearers.firstIndex(where: { $0.id == wearerId }),
+              renameConflict(id, wearerId: wearerId, name: name) == nil else { return }
+        let new = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let old = teams[i].wearers[j]
+        guard new != old.trimmedName else { return }
+        let before = teams[i].label(of: old)
+        teams[i].wearers[j].name = new
+        let after = teams[i].label(of: teams[i].wearers[j])
+        if !new.isEmpty { remember(new) }
+        let text = old.trimmedName.isEmpty ? "Nom inscrit : \(before) est \(after)"
+            : new.isEmpty ? "Nom retiré : \(before) devient \(after)" : "Nom corrigé : \(before) devient \(after)"
+        log(now, teams[i], .renamed, text)
     }
 
     /// Démarrage possible sans nom (D-20) ; seuls les doublons de personne bloquent.

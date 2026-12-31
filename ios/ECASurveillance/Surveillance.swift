@@ -3,11 +3,12 @@ import SwiftUI
 import UIKit
 
 enum Sheet: Identifiable, Equatable {
-    case prepare(String), control(String), exit(String), test, journal, settings
+    case prepare(String), rename(team: String, wearer: String), control(String), exit(String), test, journal, settings
 
     var id: String {
         switch self {
         case .prepare(let t): return "prepare-\(t)"
+        case .rename(let t, let w): return "rename-\(t)-\(w)"
         case .control(let t): return "control-\(t)"
         case .exit(let t): return "exit-\(t)"
         case .test: return "test"
@@ -117,6 +118,7 @@ final class Surveillance: ObservableObject {
         let id = s.teams[0].id
         switch name {
         case "preparation": return .prepare(id)
+        case "nom": return .rename(team: id, wearer: s.teams[0].wearers[0].id)
         case "controle": return .control(id)
         case "sortie": return .exit(id)
         case "test": return .test

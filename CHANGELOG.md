@@ -8,6 +8,11 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance iPhone V1.1.0 — 31 décembre 2026 (prototype, non validé)
+
+- **toucher un porteur sur le tableau** pour inscrire ou corriger son nom, même pendant la surveillance : le chronomètre, les pressions et les alarmes ne changent pas (D-41) ;
+- le journal garde les lignes déjà écrites et note le changement (« Nom inscrit : Porteur 2 est … »).
+
 ## ECA Surveillance iPhone V1.0.2 — 31 décembre 2026 (prototype, non validé)
 
 - **chronomètre lisible pendant une alarme** : les chiffres ne se superposent plus au changement de seconde ;

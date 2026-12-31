@@ -119,9 +119,18 @@ struct TeamCard: View {
         VStack(alignment: .leading, spacing: 8) {
             let list = team.listedWearers
             if list.isEmpty {
-                Text("Sans nom : \(team.wearers.count) porteurs à \(Engine.defaultStartPressure) bar par défaut").font(.eca(15)).foregroundColor(.ink2)
+                Button { model.sheet = .prepare(team.id) } label: {
+                    Text("Sans nom : \(team.wearers.count) porteurs à \(Engine.defaultStartPressure) bar par défaut").font(.eca(15)).foregroundColor(.ink2)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            ForEach(list) { w in wearerRow(w) }
+            ForEach(list) { w in
+                // Toucher un porteur : inscrire ou corriger son nom, même pendant la surveillance (D-41).
+                Button { model.sheet = team.phase == .idle ? .prepare(team.id) : .rename(team: team.id, wearer: w.id) } label: { wearerRow(w) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Inscrire ou corriger le nom")
+            }
             if team.phase == .idle, let b = model.session.startBlockers(team).first {
                 Text(b).font(.eca(14, .bold)).foregroundColor(.stControl)
             }
@@ -136,6 +145,7 @@ struct TeamCard: View {
         let low = Engine.isLowStart(w.initialPressure)
         return HStack {
             Text(team.label(of: w)).font(.eca(18, .bold)).lineLimit(1)
+            Image(systemName: "pencil").font(.system(size: 14, weight: .bold)).foregroundColor(.ink2).accessibilityHidden(true)
             Spacer()
             if w.exitedAt != nil { Text("SORTI").font(.eca(13, .heavy)) }
             VStack(alignment: .trailing, spacing: 1) {
@@ -145,6 +155,7 @@ struct TeamCard: View {
             }
         }
         .padding(.leading, 17).padding(.trailing, 12).padding(.vertical, 8)
+        .frame(minHeight: 48)
         .background(Color.white)
         .overlay(alignment: .leading) { Color.ecaRed.frame(width: 5) }
         .clipShape(RoundedRectangle(cornerRadius: 10))

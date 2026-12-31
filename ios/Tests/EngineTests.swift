@@ -158,6 +158,39 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(s.teams[0].phase, .engaged, "le porteur sans nom est toujours engagé")
     }
 
+    func testNomInscritPendantLaSurveillance() {
+        var s = two()
+        s.start(s.teams[0].id, now: t0)
+        s.tick(now: t0 + 10 * min)
+        let before = s.teams[0], w = before.wearers.map(\.id), lines = s.journal
+        s.rename(before.id, wearerId: w[1], name: " Rochat ", now: t0 + 11 * min)
+        var expected = before
+        expected.wearers[1].name = "Rochat"
+        XCTAssertEqual(s.teams[0], expected, "seul le nom change : ni chronomètre, ni pressions, ni alarmes")
+        XCTAssertEqual(Array(s.journal.dropLast()), lines, "les lignes déjà écrites ne changent pas")
+        XCTAssertEqual(s.journal.last?.text, "Nom inscrit : Porteur 2 est Rochat")
+        XCTAssertEqual(s.directory, ["Rochat"])
+
+        s.rename(before.id, wearerId: w[1], name: "Rochaz", now: t0 + 12 * min)
+        XCTAssertEqual(s.journal.last?.text, "Nom corrigé : Rochat devient Rochaz")
+        s.rename(before.id, wearerId: w[1], name: "", now: t0 + 13 * min)
+        XCTAssertEqual(s.journal.last?.text, "Nom retiré : Rochaz devient Porteur 2")
+        XCTAssertEqual(s.teams[0].activeWearers.count, 2)
+    }
+
+    func testNomDejaPrisRefuse() {
+        var s = two()
+        prepare(&s, 0, ["Muller", ""])
+        s.start(s.teams[0].id, now: t0)
+        s.start(s.teams[1].id, now: t0)
+        let a = s.teams[0], b = s.teams[1], before = s
+        s.rename(a.id, wearerId: a.wearers[1].id, name: "muller", now: t0 + min)
+        s.rename(b.id, wearerId: b.wearers[0].id, name: "Muller ", now: t0 + min)
+        XCTAssertEqual(s, before)
+        XCTAssertEqual(s.renameConflict(a.id, wearerId: a.wearers[1].id, name: "muller"), "cette équipe")
+        XCTAssertEqual(s.renameConflict(b.id, wearerId: b.wearers[0].id, name: "Muller"), "Équipe 1")
+    }
+
     func testDernierePression() {
         var s = engaged()
         let w = s.teams[0].wearers.map(\.id)
