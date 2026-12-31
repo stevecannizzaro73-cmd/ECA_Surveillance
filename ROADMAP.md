@@ -10,7 +10,7 @@
 | 5 — Rapports | PDF, CSV, JSON, archivage, statistiques (hors ligne) | V1.1.0 | ⬜ |
 | 6 — Mobilisation | Interface fournisseur, API réelle après documentation et autorisations | V1.2.0 | ⬜ |
 
-Hors phases : application iPhone native d'essai (V0.0.10, D-34).
+Hors phases : application iPhone native d'essai (V1.0.0, D-34 et D-38 ; ce numéro n'est pas celui de la phase 4).
 
 ## Prochaines étapes
 

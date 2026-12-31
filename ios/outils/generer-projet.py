@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Régénère ios/ECASurveillance.xcodeproj à partir des fichiers présents (utile sans Mac).
 
-À relancer après avoir ajouté ou supprimé un fichier. La version vient de web/package.json.
+À relancer après avoir ajouté ou supprimé un fichier. La version vient de ios/VERSION.
+Refuse de continuer si la version n'a pas son entrée dans CHANGELOG.md et dans Historique.swift.
 Usage : python3 ios/outils/generer-projet.py
 """
 import hashlib
-import json
 import pathlib
+import re
 
 IOS = pathlib.Path(__file__).resolve().parent.parent
-VERSION = json.loads((IOS.parent / "web/package.json").read_text())["version"]
-BUILD = VERSION.split(".")[-1]
+VERSION = (IOS / "VERSION").read_text().strip()
 APP, TESTS = "ECASurveillance", "ECASurveillanceTests"
 BUNDLE = "ch.cannizzaro.ecasurveillance.test"
 TYPES = {".swift": "sourcecode.swift", ".wav": "audio.wav", ".ttf": "file", ".xcassets": "folder.assetcatalog", ".plist": "text.plist.xml", ".txt": "text"}
+
+latest = re.search(r'VersionNote\(version: "([^"]+)"', (IOS / APP / "Core/Historique.swift").read_text()).group(1)
+if latest != VERSION or f"## ECA Surveillance iPhone V{VERSION} " not in (IOS.parent / "CHANGELOG.md").read_text():
+    raise SystemExit(f"Version {VERSION} : compléter Historique.swift et CHANGELOG.md avant de générer le projet.")
 
 
 def uid(key):
@@ -84,7 +88,7 @@ def phases(key, sources, resources):
 
 base = {
     "SDKROOT": "iphoneos", "IPHONEOS_DEPLOYMENT_TARGET": "16.0", "TARGETED_DEVICE_FAMILY": "1,2", "SWIFT_VERSION": "5.0",
-    "MARKETING_VERSION": VERSION, "CURRENT_PROJECT_VERSION": BUILD, "CODE_SIGN_STYLE": "Automatic",
+    "MARKETING_VERSION": VERSION, "CURRENT_PROJECT_VERSION": VERSION, "CODE_SIGN_STYLE": "Automatic",
     "ALWAYS_SEARCH_USER_PATHS": "NO", "CLANG_ENABLE_MODULES": "YES", "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
 }
 project_configs = configs(

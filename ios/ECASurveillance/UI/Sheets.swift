@@ -374,6 +374,9 @@ struct SettingsSheet: View {
             SwitchRow(title: "Flash", text: "La lampe clignote quand l’app est à l’écran.", isOn: $flashOn)
             SwitchRow(title: "Vibreur", text: "L’iPhone vibre à chaque alarme.", isOn: $vibrationOn)
 
+            FieldLabel("Profil de surveillance")
+            ForEach(Profile.all, id: \.id) { p in ProfileRules(profile: p) }
+
             FieldLabel("Démonstration")
             SwitchRow(title: "Mode démo", text: "Accélère le temps et donne accès aux scénarios. Désactivé : temps réel.",
                       isOn: Binding(get: { model.demo }, set: { model.setDemo($0) }))
@@ -386,7 +389,9 @@ struct SettingsSheet: View {
             FieldLabel("Données")
             HoldButton(title: model.demo ? "Effacer les données de démo" : "Effacer les équipes et le journal", tone: .danger, height: Touch.min) { model.eraseAll() }
                 .disabled(engaged > 0)
-            ForEach(Profile.all, id: \.id) { p in Note("Profil **\(p.name) · \(p.shortName)** — \(p.source)") }
+            FieldLabel("Historique des versions")
+            ForEach(VersionNote.all) { v in VersionRow(note: v) }
+
             Note("Prototype iPhone V\(Surveillance.version) · **non validé pour une utilisation en intervention**. Les données restent sur cet iPhone.")
         } footer: { EmptyView() }
     }
@@ -435,5 +440,68 @@ private struct SwitchRow: View {
         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: Touch.main)
         .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
         .opacity(enabled ? 1 : 0.45)
+    }
+}
+
+/// Règles des sonneries du profil, en lecture seule.
+private struct ProfileRules: View {
+    let profile: Profile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("\(profile.name) · \(profile.shortName)").font(.eca(18, .bold))
+            ForEach(profile.thresholds, id: \.id) { t in
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(Int(t.atMs(duration: profile.durationMin * minuteMs) / minuteMs)) min")
+                        .font(.digits(17)).foregroundColor(t.level == .critical ? .white : .ink)
+                        .frame(width: 72, height: 40)
+                        .background(t.level == .critical ? Color.stCritical : .stIntermediate)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t.signal.rule).font(.eca(16, .bold))
+                        Text(t.signal.ending).font(.eca(14)).foregroundColor(.ink2)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text("Le flash et le vibreur suivent les alarmes. Rythmes en secondes réelles, même en mode démo.").font(.eca(14)).foregroundColor(.ink2)
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private struct VersionRow: View {
+    let note: VersionNote
+    @State private var open: Bool
+
+    init(note: VersionNote) {
+        self.note = note
+        _open = State(initialValue: note.version == Surveillance.version)
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(note.changes, id: \.self) { c in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("•")
+                        Text(c).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(.eca(15))
+                }
+            }
+            .padding(.top, 8)
+        } label: {
+            HStack {
+                Text("V\(note.version)").font(.eca(17, .bold))
+                Spacer()
+                Text(note.date).font(.digits(14, .regular)).foregroundColor(.ink2)
+            }
+            .foregroundColor(.ink).frame(minHeight: 44)
+        }
+        .tint(.ink)
+        .padding(.horizontal, 14).padding(.vertical, 6)
+        .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }

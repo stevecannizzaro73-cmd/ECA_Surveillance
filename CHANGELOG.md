@@ -8,14 +8,16 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
-## ECA Surveillance V0.0.11 — 31 décembre 2026 (prototype, non validé)
+## ECA Surveillance iPhone V1.0.0 — 31 décembre 2026 (prototype, non validé)
 
-App iPhone, demandes de Steve :
+Demandes de Steve. L'app iPhone a désormais sa propre numérotation (D-38) :
 
 - **mode démo** dans les Réglages, désactivé par défaut : l'app fonctionne en temps réel ; l'accélération et les scénarios n'apparaissent qu'en mode démo, signalé par un bandeau, avec des données séparées (D-35) ;
 - **volume mis au maximum** au démarrage d'une équipe et à chaque alarme, sauf avec des écouteurs (D-36) ;
 - **flash et vibreur** activés par défaut, désactivables dans les Réglages (D-36) ;
 - rythme des alarmes : **10 min toutes les 4 s, 20 min toutes les 2 s** ; 30 min inchangé (D-37) ;
+- **règles des sonneries** affichées dans le profil de surveillance (Réglages) ;
+- **historique des versions** consultable dans les Réglages ;
 - trois retouches d'affichage.
 
 ## ECA Surveillance V0.0.10 — 30 décembre 2026 (prototype, non validé)

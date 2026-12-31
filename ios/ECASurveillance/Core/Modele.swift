@@ -16,6 +16,18 @@ enum AlarmLevel: String, Codable { case intermediate, critical }
 enum AlarmSignal: Int, Comparable {
     case first, second, critical
     static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+
+    var rule: String {
+        switch self {
+        case .first: return "Sonne toutes les 4 secondes"
+        case .second: return "Sonne toutes les 2 secondes"
+        case .critical: return "Sonne en continu"
+        }
+    }
+    /// Quand l'alarme se termine (H-05, D-12).
+    var ending: String {
+        self == .critical ? "jusqu’à l’acquittement. L’alarme reste affichée jusqu’à la sortie." : "jusqu’à l’acquittement, puis contrôle des pressions."
+    }
 }
 
 struct Threshold: Equatable {
