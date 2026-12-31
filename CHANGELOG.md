@@ -8,6 +8,12 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance iPhone V1.2.0 — 31 décembre 2026 (prototype, non validé)
+
+- **panneau de contrôle** : « Bouton silencieux » et « Écran verrouillé » passent à OK, avec la date, quand l'utilisateur confirme l'essai sur son iPhone ; confirmation annulable (D-42) ;
+- volume, sortie du son, notifications et batterie se mettent à jour pendant que le panneau est ouvert ;
+- petits iPhone : carte resserrée pour afficher tout le bouton ACQUITTER.
+
 ## ECA Surveillance iPhone V1.1.0 — 31 décembre 2026 (prototype, non validé)
 
 - **toucher un porteur sur le tableau** pour inscrire ou corriger son nom, même pendant la surveillance : le chronomètre, les pressions et les alarmes ne changent pas (D-41) ;
