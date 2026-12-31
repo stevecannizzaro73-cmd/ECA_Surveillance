@@ -20,7 +20,7 @@ const until = async (what, fn, seconds = 30) => {
 const shot = (name) => writeFileSync(`${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
 
 /** Exécute du JavaScript dans la page de l'app (inspection autorisée : APK de débogage). */
-const page = async (expression) => {
+const page = async (expression, method = 'Runtime.evaluate') => {
   const pid = sh(`pidof ${PKG}`).trim();
   adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
   const [target] = await (await fetch('http://127.0.0.1:9222/json')).json();
@@ -32,7 +32,7 @@ const page = async (expression) => {
     ws.onclose = () => ko(new Error('page fermée sans réponse'));
     setTimeout(() => ko(new Error('page sans réponse après 10 s')), 10000).unref();
   });
-  ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+  ws.send(JSON.stringify({ id: 1, method, params: method !== 'Runtime.evaluate' ? {} : { expression, awaitPromise: true, returnByValue: true } }));
   const r = await answer;
   ws.close();
   if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
@@ -110,6 +110,10 @@ try {
   sh(`am start -W -n ${PKG}/.MainActivity`);
   await until('engagement repris à la réouverture', () => page("document.body.textContent.includes('Rochat')"), 40);
   shot('essai-reprise');
+  // Page arrêtée par Android (mémoire) : l'app doit se recharger seule, sans écran vide.
+  await page("window.avantArret = true");
+  await page('', 'Page.crash').catch(() => null);
+  await until('page rechargée après son arrêt, engagement repris', () => page("!window.avantArret && document.body.textContent.includes('Rochat')"), 40);
   await onSamsung11('tableau, porteurs et commandes', '.app-head button, .card, .tag, .card button');
   await page("document.querySelector('[aria-label=\"Tester les alarmes\"]').click()");
   await until('panneau : 2 essais à confirmer', () => page("[...document.querySelectorAll('.caps button')].filter((b) => b.textContent.includes('ENTENDU')).length === 2"), 5);

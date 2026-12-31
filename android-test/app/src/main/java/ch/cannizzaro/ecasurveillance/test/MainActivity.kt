@@ -103,13 +103,9 @@ class MainActivity : Activity() {
             addJavascriptInterface(Bridge(), "ECAAndroid")
         }
         setContentView(webView)
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState)
-        else webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        if (!pageLost) webView.saveState(outState)
+        // Toujours recharger la page, aussi quand Android recrée l'écran : l'engagement est relu dans les données enregistrées.
+        // (Restaurer l'état de la WebView laissait un écran vide quand cet état manquait.)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
     override fun onStart() {

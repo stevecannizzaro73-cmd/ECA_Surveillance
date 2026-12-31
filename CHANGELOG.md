@@ -11,7 +11,8 @@ Le projet suit le versionnement sémantique :
 ## ECA Surveillance Android V1.3.0 — 31 décembre 2026 (prototype, non validé)
 
 - **premier lancement** : la déclaration juridique s'affiche avec un bouton « J'accepte », comme sur l'iPhone ; la date et le numéro du texte acceptés sont gardés sur l'appareil, l'accord n'est redemandé que si le texte change (D-47) ;
-- elle ne s'affiche jamais pendant une surveillance, une alarme ou tant qu'une équipe doit être libérée.
+- elle ne s'affiche jamais pendant une surveillance, une alarme ou tant qu'une équipe doit être libérée ;
+- **corrigé** : l'écran pouvait rester vide quand Android recréait l'app ou arrêtait sa page ; la page se recharge maintenant toujours, avec l'engagement en cours.
 
 ## ECA Surveillance iPhone V1.3.0 — 31 décembre 2026 (prototype, non validé)
 
