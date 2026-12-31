@@ -29,7 +29,7 @@ import {
   tick,
   unackedAlarms
 } from '../core/engine';
-import { clockChanged, loadDemoMode, loadSession, loadSwitch, moveAcceleratedSession, saveDemoMode, saveSession, saveSwitch, type ClockRef } from '../core/persistence';
+import { clockChanged, loadDemoMode, loadSession, loadAcceptance, saveAcceptance, loadSwitch, moveAcceleratedSession, saveDemoMode, saveSession, saveSwitch, type ClockRef } from '../core/persistence';
 import { buildScenario, type ScenarioId } from '../core/scenarios';
 import ecaLogo from '../assets/eca-logo.png';
 
@@ -105,6 +105,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
   const [fault, setFault] = useState<ReturnType<typeof outputFault>>(null);
   const [now, setNow] = useState(() => Date.now());
   const [sheet, setSheet] = useState<SheetState>(null);
+  const [accepted, setAccepted] = useState(loadAcceptance);
   const [battery, setBattery] = useState<BatteryInfo>(null);
   const [visualTest, setVisualTest] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -325,7 +326,11 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
         <TestPanel battery={battery} alarmBanner={alarmBanner} flashOn={flashOn} vibrationOn={vibrationOn} onClose={() => setSheet(null)} onVisualTest={() => { setSheet(null); setVisualTest(true); window.setTimeout(() => setVisualTest(false), 4000); }} />
       )}
       {sheet?.kind === 'history' && <HistoryPanel session={session} demo={demoMode} alarmBanner={alarmBanner} onClose={() => setSheet(null)} />}
-      {sheet?.kind === 'legal' && <LegalSheet alarmBanner={alarmBanner} onClose={() => setSheet({ kind: 'settings' })} />}
+      {/* Déclaration à accepter (D-47) : jamais par-dessus une surveillance, une alarme ou une autre fenêtre. */}
+      {live && !accepted && !sheet && !visualTest && !watching && (
+        <LegalSheet onAccept={() => { const at = Date.now(); saveAcceptance(at); setAccepted(at); }} />
+      )}
+      {sheet?.kind === 'legal' && <LegalSheet accepted={accepted} alarmBanner={alarmBanner} onClose={() => setSheet({ kind: 'settings' })} />}
       {sheet?.kind === 'settings' && (
         <SettingsPanel
           speed={session.speed}

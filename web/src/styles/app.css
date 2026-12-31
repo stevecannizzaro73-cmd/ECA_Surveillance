@@ -503,3 +503,4 @@ button.wearers-empty { min-height: 48px; border: 0; background: none; font: inhe
 /* Déclaration juridique (D-46) */
 .legal h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
 .legal p { margin: 0; font-size: 16px; line-height: 1.45; }
+.sheet-head { min-height: 80px; }

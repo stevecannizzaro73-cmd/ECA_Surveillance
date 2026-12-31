@@ -1,5 +1,9 @@
-// Texte ouvert depuis Réglages > Déclaration juridique (demande de Steve, D-46). Portée juridique non vérifiée.
+// Texte à accepter au premier lancement (D-47), relisible dans Réglages > Déclaration juridique (D-46).
+// Texte validé par Steve, portée juridique non vérifiée.
 // Mot pour mot celui de l'iPhone (ios/ECASurveillance/Core/DeclarationJuridique.swift), vérifié par un test.
+
+/** À augmenter à chaque changement du texte (même numéro que l'iPhone) : l'accord est alors redemandé. */
+export const LEGAL_VERSION = 1;
 
 export const LEGAL_TITLE = 'Déclaration juridique';
 
@@ -32,3 +36,11 @@ export const LEGAL_SECTIONS: { title: string; text: string }[] = [
 
 /** Rappel court imprimé dans le journal PDF. */
 export const LEGAL_REMINDER = 'Aide à la surveillance : l’utilisateur est responsable de son utilisation et des décisions prises. Voir Réglages > Déclaration juridique.';
+
+export const acceptance = (at: number, version = LEGAL_VERSION) => `${version}|${at}`;
+
+/** Date de l'accord, ou null si le texte actuel n'a pas été accepté. */
+export const acceptedAt = (saved: string | null, version = LEGAL_VERSION): number | null => {
+  const [v, at] = (saved ?? '').split('|');
+  return Number(v) === version && Number(at) > 0 ? Number(at) : null;
+};

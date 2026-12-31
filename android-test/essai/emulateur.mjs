@@ -50,9 +50,12 @@ sh(`am start -W -n ${PKG}/.MainActivity`);
 
 try {
   await until('app ouverte, version affichée', () => page("document.querySelector('.app-foot')?.textContent"), 60);
+  await until('déclaration juridique au premier lancement', () => page(`!!${button('J’ACCEPTE')} && !document.querySelector('.sheet-close')`), 10);
+  await page(`${button('J’ACCEPTE')}.click()`);
   // Un seul nom saisi, comme le ferait la fiche de préparation, puis démarrage par appui maintenu.
   await page("localStorage.setItem('eca-mode-demo','1'); location.reload()");
   await until('mode démo', () => page("!!document.querySelector('.proto-bar')"));
+  if (await page(`!!${button('J’ACCEPTE')}`)) throw new Error('ÉCHEC : déclaration redemandée après accord');
   await page(`${button('INSCRIRE')}.click()`);
   await wait(500);
   await page(`(() => { const i = document.querySelector('.input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Muller'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);

@@ -1,5 +1,6 @@
 // Persistance locale (localStorage, écriture synchrone à chaque action).
 // Android natif (phase 3) : Room (voir docs/architecture.md).
+import { acceptance, acceptedAt } from './declarationJuridique';
 import type { Session } from './types';
 
 /** Mode normal et mode démo sont enregistrés séparément : les données fictives ne se mélangent jamais aux autres (D-35). */
@@ -79,6 +80,15 @@ export const saveTrial = (t: Trial, device: string, at: number | null) => {
     if (at === null || !device) localStorage.removeItem(`eca-essai-${t}`);
     else localStorage.setItem(`eca-essai-${t}`, `${device}|${at}`);
   } catch { /* reste « À vérifier » */ }
+};
+
+/** Accord sur la déclaration juridique (D-47), hors des données de session : effacer les équipes le conserve. */
+const ACCEPTED_KEY = 'eca-declaration-acceptee';
+export const loadAcceptance = (): number | null => {
+  try { return acceptedAt(localStorage.getItem(ACCEPTED_KEY)); } catch { return null; }
+};
+export const saveAcceptance = (at: number) => {
+  try { localStorage.setItem(ACCEPTED_KEY, acceptance(at)); } catch { /* sera redemandé au prochain lancement */ }
 };
 
 /** Réglages activés par défaut (flash, vibreur : demande de Steve, D-36). */

@@ -3,7 +3,7 @@ import { buildJournalReport } from './journalReport';
 import { journalPdf, toWinAnsi, wrap } from '../platform/pdf';
 import { buildScenario } from './scenarios';
 import swift from '../../../ios/ECASurveillance/Core/DeclarationJuridique.swift?raw';
-import { LEGAL_REMINDER, LEGAL_SECTIONS, LEGAL_TITLE } from './declarationJuridique';
+import { acceptance, acceptedAt, LEGAL_REMINDER, LEGAL_SECTIONS, LEGAL_TITLE, LEGAL_VERSION } from './declarationJuridique';
 
 describe('journal PDF', () => {
   const at = new Date(2026, 11, 18, 14, 5, 0).getTime();
@@ -21,8 +21,19 @@ describe('journal PDF', () => {
   });
 
   it('reprend mot pour mot la déclaration juridique de l’iPhone', () => {
-    const texts = [...swift.matchAll(/"([^"]*)"/g)].map((m) => m[1]);
-    expect(texts).toEqual([LEGAL_TITLE, ...LEGAL_SECTIONS.flatMap((s) => [s.title, s.text]), LEGAL_REMINDER]);
+    const sections = [...swift.matchAll(/\("([^"]*)",\s*"([^"]*)"\)/g)].map((m) => ({ title: m[1], text: m[2] }));
+    expect(sections).toEqual(LEGAL_SECTIONS);
+    expect(swift).toContain(`title = "${LEGAL_TITLE}"`);
+    expect(swift).toContain(`reminder = "${LEGAL_REMINDER}"`);
+    expect(swift).toContain(`static let version = ${LEGAL_VERSION}\n`);
+  });
+
+  it('redemande l’accord seulement si le texte change', () => {
+    const saved = acceptance(at, 1);
+    expect(acceptedAt(saved, 1)).toBe(at);
+    expect(acceptedAt(saved, 2)).toBeNull();
+    expect(acceptedAt(null)).toBeNull();
+    expect(acceptedAt('n’importe quoi')).toBeNull();
   });
 
   it('produit un PDF bien formé', () => {

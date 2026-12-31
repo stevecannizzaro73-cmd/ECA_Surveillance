@@ -1,5 +1,6 @@
 // Mêmes cas de test que web/src/core/engine.test.ts et journalReport.test.ts, plus les cas propres à l'iPhone.
 import AVFoundation
+import CryptoKit
 import XCTest
 @testable import ECASurveillance
 
@@ -360,6 +361,18 @@ final class EngineTests: XCTestCase {
         XCTAssertNil(Essais.date(saved, device: "B"), "sauvegarde restaurée sur un autre iPhone")
         XCTAssertNil(Essais.date("", device: "A"))
         XCTAssertNil(Essais.date(Essais.confirmation(at: t0, device: ""), device: ""))
+    }
+
+    func testAccordRedemandeSiLeTexteChange() {
+        let saved = DeclarationJuridique.acceptance(at: t0, version: 1)
+        XCTAssertEqual(DeclarationJuridique.acceptedAt(saved, version: 1), t0)
+        XCTAssertNil(DeclarationJuridique.acceptedAt(saved, version: 2))
+        XCTAssertNil(DeclarationJuridique.acceptedAt(nil))
+        // Texte modifié : augmenter DeclarationJuridique.version, puis mettre à jour cette empreinte.
+        let text = DeclarationJuridique.sections.flatMap { [$0.title, $0.text] }.joined(separator: "\n")
+        let digest = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(digest, "66abb2d45d9bbc091f8dafac4549a5d78f0cbbf51bb730fbf68d17fcb9293514")
+        XCTAssertEqual(DeclarationJuridique.version, 1)
     }
 
     // MARK: ressources embarquées

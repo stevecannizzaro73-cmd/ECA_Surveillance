@@ -7,7 +7,7 @@ import { androidBridge } from '../platform/android';
 import { audioState, buzz, canVibrate, hasFlash, isNative, playOnce, screenLockActive, testFlash, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { IconDocument, IconMinus } from './icons';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
-import { LEGAL_SECTIONS, LEGAL_TITLE } from '../core/declarationJuridique';
+import { LEGAL_SECTIONS, LEGAL_TITLE, LEGAL_VERSION } from '../core/declarationJuridique';
 import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
 
@@ -395,10 +395,12 @@ export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alar
   </Sheet>
 );
 
-export const LegalSheet = ({ onClose, alarmBanner }: Base) => (
-  <Sheet title={LEGAL_TITLE} onClose={onClose} alarmBanner={alarmBanner}>
+/** `onAccept` : premier lancement ou texte modifié, seule issue « J'accepte » (D-47). */
+export const LegalSheet = ({ accepted, onAccept, onClose, alarmBanner }: { accepted?: number | null; onAccept?: () => void; onClose?: () => void; alarmBanner?: React.ReactNode }) => (
+  <Sheet title={LEGAL_TITLE} onClose={onClose} alarmBanner={alarmBanner} footer={onAccept && <Btn tone="primary" wide onClick={onAccept}>J’ACCEPTE</Btn>}>
     {LEGAL_SECTIONS.map((s) => (
       <section key={s.title} className="legal"><h3>{s.title}</h3><p>{s.text}</p></section>
     ))}
+    {accepted && <p className="note">Acceptée sur cet appareil le {new Date(accepted).toLocaleDateString('fr-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })} à {new Date(accepted).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })} (texte n° {LEGAL_VERSION}).</p>}
   </Sheet>
 );

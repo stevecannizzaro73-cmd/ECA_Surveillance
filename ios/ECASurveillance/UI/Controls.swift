@@ -244,6 +244,7 @@ struct SheetFrame<Content: View, Footer: View>: View {
     let title: String
     /// Fenêtre à rouvrir à la fermeture ; nil : retour au tableau.
     var back: Sheet?
+    var closable = true
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 
@@ -263,12 +264,15 @@ struct SheetFrame<Content: View, Footer: View>: View {
             HStack {
                 Text(title).font(.eca(21, .bold))
                 Spacer()
-                Button { model.sheet = back } label: {
-                    Image(systemName: "xmark").font(.system(size: 20, weight: .bold)).frame(width: Touch.min, height: Touch.min).contentShape(Rectangle())
+                if closable {
+                    Button { model.sheet = back } label: {
+                        Image(systemName: "xmark").font(.system(size: 20, weight: .bold)).frame(width: Touch.min, height: Touch.min).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Fermer")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Fermer")
             }
+            .frame(minHeight: Touch.min)
             .padding(.leading, 16).padding(.vertical, 4)
             Divider()
             ScrollView { VStack(spacing: 12) { content }.padding(16) }

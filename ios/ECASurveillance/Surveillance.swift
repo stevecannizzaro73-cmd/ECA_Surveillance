@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 enum Sheet: Identifiable, Equatable {
-    case prepare(String), rename(team: String, wearer: String), control(String), exit(String), test, journal, settings, legal
+    case prepare(String), rename(team: String, wearer: String), control(String), exit(String), test, journal, settings, legal, accept
 
     var id: String {
         switch self {
@@ -15,6 +15,7 @@ enum Sheet: Identifiable, Equatable {
         case .journal: return "journal"
         case .settings: return "settings"
         case .legal: return "legal"
+        case .accept: return "accept"
         }
     }
 }
@@ -126,6 +127,7 @@ final class Surveillance: ObservableObject {
         case "journal": return .journal
         case "reglages": return .settings
         case "juridique": return .legal
+        case "acceptation": return .accept
         default: return nil
         }
     }
@@ -167,6 +169,20 @@ final class Surveillance: ObservableObject {
             if !preview { save() }
         }
         applyOutputs()
+        askAcceptance()
+    }
+
+    /// Déclaration juridique à accepter (D-47). Jamais par-dessus une surveillance, une alarme ou une autre fenêtre :
+    /// après une mise à jour pendant un engagement, elle attend la libération de l'équipe.
+    private func askAcceptance() {
+        guard !preview, sheet == nil, !visualTest, !session.isWatching,
+              DeclarationJuridique.acceptedAt(UserDefaults.standard.string(forKey: DeclarationJuridique.acceptedKey)) == nil else { return }
+        sheet = .accept
+    }
+
+    func acceptDeclaration() {
+        UserDefaults.standard.set(DeclarationJuridique.acceptance(at: Horloge.wall()), forKey: DeclarationJuridique.acceptedKey)
+        sheet = nil
     }
 
     func phaseChanged(_ phase: ScenePhase) {
