@@ -6,6 +6,8 @@ struct TeamCard: View {
     let team: Team
     /// iPhone en paysage : chronomètre à gauche, porteurs et commandes à droite.
     let compact: Bool
+    /// Petit iPhone en portrait : chronomètre réduit pour garder ACQUITTER à l'écran.
+    let small: Bool
 
     private var tone: Tone { Tone(team) }
     private var ringing: Bool { !team.unackedAlarms.isEmpty }
@@ -38,14 +40,19 @@ struct TeamCard: View {
             RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(model.visualTest ? .stCritical : tone.isAlarm ? tone.color : .line, lineWidth: tone.isAlarm || model.visualTest ? 4 : 1)
         }
-        .shadow(color: pulse ? (model.visualTest ? .stCritical : tone.color) : .black.opacity(0.06), radius: pulse ? 10 : 5)
-        .animation(.easeInOut(duration: 0.5), value: pulse)
+        .background {
+            // L'animation reste sur ce fond : sur toute la carte, elle superposait les chiffres du chronomètre.
+            RoundedRectangle(cornerRadius: 18).fill(Color.white)
+                .shadow(color: pulse ? (model.visualTest ? .stCritical : tone.color) : .black.opacity(0.06), radius: pulse ? 10 : 5)
+                .animation(.easeInOut(duration: 0.5), value: pulse)
+        }
     }
 
     private var head: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 Circle().fill(team.status == .available ? Color.line : tone.color).frame(width: 22, height: 22).opacity(pulse ? 0.3 : 1)
+                    .animation(.easeInOut(duration: 0.5), value: pulse)
                 Text("\(team.number)").font(.eca(38, .heavy))
                 Label(tone.label, systemImage: tone.icon)
                     .font(.eca(18, .heavy)).lineLimit(1).minimumScaleFactor(0.7)
@@ -83,14 +90,14 @@ struct TeamCard: View {
             Text(over ? "DÉPASSEMENT" : team.phase == .idle ? "Durée \(team.profile.shortName)" : "RESTANT")
                 .font(.eca(15, .heavy)).foregroundColor(over ? .stCritical : .ink2)
             Text(Engine.clock(rem))
-                .font(.digits(model.session.teams.count > 2 || compact ? 76 : 92, .heavy)).lineLimit(1).minimumScaleFactor(0.4)
+                .font(.digits(small ? 68 : model.session.teams.count > 2 || compact ? 76 : 92, .heavy)).lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundColor(over ? .stCritical : .ink)
             if team.phase != .idle {
                 Text("Écoulé \(Engine.clock(team.elapsed(model.now, speed: speed))) · Départ \(team.engagedAt.map { JournalReport.format($0, "HH:mm") } ?? "--:--")")
                     .font(.digits(15, .regular)).foregroundColor(.ink2)
             }
         }
-        .padding(12).frame(maxWidth: .infinity)
+        .padding(small ? 8 : 12).frame(maxWidth: .infinity)
         .background(tone.isAlarm ? Color.white : .surface2).clipShape(RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .combine)
     }

@@ -57,11 +57,11 @@ struct PrepareSheet: View {
             .padding(12).background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
 
             FieldLabel("Porteurs")
-            Note("Chaque ligne compte comme un porteur, même sans nom. Retirer les lignes en trop.")
+            Note("Nom facultatif : chaque ligne compte comme un porteur, même sans nom. Retirer les lignes en trop.")
             ForEach(Array($input.wearers.enumerated()), id: \.element.id) { i, $w in
                 VStack(spacing: 6) {
                     HStack(spacing: Touch.gap) {
-                        field("Porteur \(i + 1) (facultatif)", text: $w.name).focused($focus, equals: w.id)
+                        field("Porteur \(i + 1)", text: $w.name).focused($focus, equals: w.id)
                         if input.wearers.count > 1 {
                             Button { input.wearers.removeAll { $0.id == w.id } } label: {
                                 Image(systemName: "minus.circle").font(.system(size: 24, weight: .bold)).foregroundColor(.ink2)

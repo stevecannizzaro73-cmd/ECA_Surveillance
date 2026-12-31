@@ -36,7 +36,7 @@ struct BoardView: View {
                         ScrollView {
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: inner.cols), spacing: 16) {
                                 ForEach(model.session.teams) { t in
-                                    TeamCard(team: t, compact: layout.short)
+                                    TeamCard(team: t, compact: layout.short, small: layout.narrow && screen.size.height < 800)
                                         .frame(minHeight: inner.cardHeight)
                                         .id(t.id)
                                 }
