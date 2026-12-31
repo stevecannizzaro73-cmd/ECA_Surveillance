@@ -10,6 +10,10 @@
 | 5 — Rapports | PDF, CSV, JSON, archivage, statistiques (hors ligne) | V1.1.0 | ⬜ |
 | 6 — Mobilisation | Interface fournisseur, API réelle après documentation et autorisations | V1.2.0 | ⬜ |
 
+Hors phases : application iPhone native d'essai (V1.0.0, D-34 et D-38 ; ce numéro n'est pas celui de la phase 4).
+
+Idée pour une version ultérieure (Steve, 31.12.2026) : modifier les temps d'alarme dans l'app. Pas maintenant : le profil reste en lecture seule.
+
 ## Prochaines étapes
 
 1. ✅ Design A retenu (18.12.2026). Affiner A : lisibilité au soleil, cibles tactiles, essai avec gants.
