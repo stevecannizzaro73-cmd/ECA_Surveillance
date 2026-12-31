@@ -389,10 +389,8 @@ struct SettingsSheet: View {
             FieldLabel("Données")
             HoldButton(title: model.demo ? "Effacer les données de démo" : "Effacer les équipes et le journal", tone: .danger, height: Touch.min) { model.eraseAll() }
                 .disabled(engaged > 0)
-            FieldLabel("Historique des versions")
-            ForEach(VersionNote.all) { v in VersionRow(note: v) }
-
-            Note("Prototype iPhone V\(Surveillance.version) · **non validé pour une utilisation en intervention**. Les données restent sur cet iPhone.")
+            FieldLabel("Version")
+            Note("Prototype iPhone **V\(Surveillance.version)** · **non validé pour une utilisation en intervention**. Les données restent sur cet iPhone.")
         } footer: { EmptyView() }
     }
 
@@ -467,41 +465,6 @@ private struct ProfileRules: View {
             Text("Le flash et le vibreur suivent les alarmes. Rythmes en secondes réelles, même en mode démo.").font(.eca(14)).foregroundColor(.ink2)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-}
-
-private struct VersionRow: View {
-    let note: VersionNote
-    @State private var open: Bool
-
-    init(note: VersionNote) {
-        self.note = note
-        _open = State(initialValue: note.version == Surveillance.version)
-    }
-
-    var body: some View {
-        DisclosureGroup(isExpanded: $open) {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(note.changes, id: \.self) { c in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("•")
-                        Text(c).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .font(.eca(15))
-                }
-            }
-            .padding(.top, 8)
-        } label: {
-            HStack {
-                Text("V\(note.version)").font(.eca(17, .bold))
-                Spacer()
-                Text(note.date).font(.digits(14, .regular)).foregroundColor(.ink2)
-            }
-            .foregroundColor(.ink).frame(minHeight: 44)
-        }
-        .tint(.ink)
-        .padding(.horizontal, 14).padding(.vertical, 6)
         .background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }

@@ -256,12 +256,6 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(Alarmes.isOn("cleJamaisReglee"))
     }
 
-    func testHistoriqueDesVersions() {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        XCTAssertEqual(VersionNote.all.first?.version, version, "chaque version doit avoir son entrée")
-        XCTAssertEqual(Set(VersionNote.all.map(\.version)).count, VersionNote.all.count)
-    }
-
     func testReglesAfficheesDansLeProfil() {
         XCTAssertEqual(Profile.standard.thresholds.map(\.signal.rule),
                        ["Sonne toutes les 4 secondes", "Sonne toutes les 2 secondes", "Sonne en continu"])

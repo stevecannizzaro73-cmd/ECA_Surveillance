@@ -2,12 +2,11 @@
 """Régénère ios/ECASurveillance.xcodeproj à partir des fichiers présents (utile sans Mac).
 
 À relancer après avoir ajouté ou supprimé un fichier. La version vient de ios/VERSION.
-Refuse de continuer si la version n'a pas son entrée dans CHANGELOG.md et dans Historique.swift.
+Refuse de continuer si la version n'a pas son entrée dans CHANGELOG.md.
 Usage : python3 ios/outils/generer-projet.py
 """
 import hashlib
 import pathlib
-import re
 
 IOS = pathlib.Path(__file__).resolve().parent.parent
 VERSION = (IOS / "VERSION").read_text().strip()
@@ -15,9 +14,8 @@ APP, TESTS = "ECASurveillance", "ECASurveillanceTests"
 BUNDLE = "ch.cannizzaro.ecasurveillance.test"
 TYPES = {".swift": "sourcecode.swift", ".wav": "audio.wav", ".ttf": "file", ".xcassets": "folder.assetcatalog", ".plist": "text.plist.xml", ".txt": "text"}
 
-latest = re.search(r'VersionNote\(version: "([^"]+)"', (IOS / APP / "Core/Historique.swift").read_text()).group(1)
-if latest != VERSION or f"## ECA Surveillance iPhone V{VERSION} " not in (IOS.parent / "CHANGELOG.md").read_text():
-    raise SystemExit(f"Version {VERSION} : compléter Historique.swift et CHANGELOG.md avant de générer le projet.")
+if f"## ECA Surveillance iPhone V{VERSION} " not in (IOS.parent / "CHANGELOG.md").read_text():
+    raise SystemExit(f"Version {VERSION} : compléter CHANGELOG.md avant de générer le projet.")
 
 
 def uid(key):

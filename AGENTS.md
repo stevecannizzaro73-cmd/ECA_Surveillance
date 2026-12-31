@@ -18,7 +18,7 @@ dans `docs/registre-decisions.md`.
 | Élément | État |
 |---|---|
 | Phase | **0 terminée / 1 en cours** : design **A (tableau type REGIS), version épurée** retenu ; 1 équipe au démarrage ; profil Standard seul, alarmes 10 / 20 / 30 min ; démarrage sans nom, 300 bar par défaut, message < 270 bar ; affichage standard unique (pas de jour/nuit) |
-| Version | App iPhone **V1.0.0** (`ios/VERSION`) ; prototype web et APK de test V0.0.10 (`web/package.json`). **Non validés** : V1.0.0 est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
+| Version | App iPhone **V1.0.1** (`ios/VERSION`) ; prototype web et APK de test V0.0.10 (`web/package.json`). **Non validés** : V1.x est un numéro voulu par Steve, pas une validation opérationnelle (D-38). |
 | Prototype web | `web/` (React + TypeScript + Vite), build = un seul fichier HTML hors ligne |
 | APK de test | `android-test/` : coque WebView qui embarque le prototype web (tests sur tablette, D-31) ; publiée en pré-version GitHub par `.github/workflows/android-test.yml`. **Ce n'est pas l'app native.** |
 | App iPhone native | `ios/` : Swift / SwiftUI, portage du moteur web (D-34). Compilée et testée par `.github/workflows/ios.yml` ; installée par Steve avec Xcode (`docs/INSTALLATION_IPHONE.md`). Essais uniquement. |
@@ -55,8 +55,8 @@ npm run dev       # serveur local (accessible depuis la tablette sur le même Wi
 
 App iPhone (`ios/`) : après un ajout ou une suppression de fichier, ou un changement de version,
 relancer `python3 ios/outils/generer-projet.py` (régénère le projet Xcode, fonctionne sans Mac).
-À CHAQUE modification de l'app iPhone (demande de Steve) : nouvelle version dans `ios/VERSION`, entrée dans
-`CHANGELOG.md` (« ECA Surveillance iPhone VX.Y.Z ») et dans `ios/ECASurveillance/Core/Historique.swift`.
+À CHAQUE modification de l'app iPhone (demande de Steve) : nouvelle version dans `ios/VERSION` et entrée dans
+`CHANGELOG.md` (« ECA Surveillance iPhone VX.Y.Z »). L'app n'affiche que le numéro, l'historique reste sur GitHub.
 Toute règle métier modifiée dans `web/src/core/` doit l'être aussi dans `ios/ECASurveillance/Core/`, tests compris.
 
 ## 5. Règles permanentes de développement

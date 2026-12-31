@@ -8,6 +8,10 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
+## ECA Surveillance iPhone V1.0.1 — en préparation (prototype, non validé)
+
+- Réglages : seul le numéro de version est affiché ; l'historique est conservé ici, sur GitHub (demande de Steve).
+
 ## ECA Surveillance iPhone V1.0.0 — 31 décembre 2026 (prototype, non validé)
 
 Demandes de Steve. L'app iPhone a désormais sa propre numérotation (D-38) :
