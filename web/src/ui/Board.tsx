@@ -97,7 +97,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
     return { ...o, unreadable: o.unreadable || damaged, demoMode };
   });
   const [session, setSession] = useState<Session>(initial.session);
-  /** Mode démo : accélération et scénarios. Désactivé par défaut (demande de Steve, D-35). */
+  /** Mode démo : accélération du temps. Désactivé par défaut (demande de Steve, D-35). */
   const [demoMode, setDemoMode] = useState(initial.demoMode);
   const [unreadable, setUnreadable] = useState(initial.unreadable);
   const [flashOn, setFlashOn] = useState(() => loadSwitch('flash'));
@@ -338,13 +338,6 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
           onDemo={switchDemo}
           onClose={() => setSheet(null)}
           onSpeed={(n) => update((s, t) => setSpeed(s, n, t))}
-          onScenario={(sc) => {
-            if (engagedCount(session) > 0 || !demoMode) return; // ne jamais écraser un engagement actif
-            const t = Date.now();
-            const built = buildScenario(sc, t);
-            setSession({ ...setSpeed(built, session.speed, t), journal: built.journal });
-            setSheet(null);
-          }}
           onErase={() => {
             if (engagedCount(session) > 0) return;
             setSession(fresh(demoMode, Date.now()));

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { activeWearers, nameConflict, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, duplicateOf, repeatedNames, wearerLabel, initialPressure, makeWearer, MAX_WEARERS, type WearerInput } from '../core/engine';
 import { loadTrial, saveTrial, type Trial } from '../core/persistence';
 import { profiles, signalRules, thresholdAtMs } from '../core/profiles';
-import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team, Wearer } from '../core/types';
 import { androidBridge } from '../platform/android';
 import { audioState, buzz, canVibrate, hasFlash, isNative, playOnce, screenLockActive, testFlash, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
@@ -352,10 +351,10 @@ const Switch = ({ title, text, on, disabled, onChange }: { title: string; text: 
   </button>
 );
 
-export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alarmBanner, onFlash, onVibration, onDemo, onSpeed, onScenario, onErase, onClose }: Base & {
+export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alarmBanner, onFlash, onVibration, onDemo, onSpeed, onErase, onClose }: Base & {
   speed: number; engaged: number; demo: boolean; flashOn: boolean; vibrationOn: boolean;
   onFlash: (on: boolean) => void; onVibration: (on: boolean) => void; onDemo: (on: boolean) => void;
-  onSpeed: (n: number) => void; onScenario: (s: ScenarioId) => void; onErase: () => void;
+  onSpeed: (n: number) => void; onErase: () => void;
 }) => (
   <Sheet title="Réglages" onClose={onClose} alarmBanner={alarmBanner}>
     <div className="field-label">Alarmes</div>
@@ -377,21 +376,14 @@ export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alar
     ))}
 
     <div className="field-label">Démonstration</div>
-    <Switch title="Mode démo" text="Accélère le temps et donne accès aux scénarios. Désactivé : temps réel." on={demo} disabled={engaged > 0} onChange={onDemo} />
-    {engaged > 0 && <p className="note"><strong>{engaged} équipe(s) engagée(s) :</strong> changer de mode, charger un scénario ou effacer les données est impossible tant que des équipes ne sont pas sorties.</p>}
+    <Switch title="Mode démo" text="Accélère le temps, avec des données séparées. Désactivé : temps réel." on={demo} disabled={engaged > 0} onChange={onDemo} />
+    {engaged > 0 && <p className="note"><strong>{engaged} équipe(s) engagée(s) :</strong> changer de mode ou effacer les données est impossible tant que des équipes ne sont pas sorties.</p>}
     {demo && (
-      <>
-        <div className="segmented">
-          {[1, 30, 60].map((n) => (
-            <button key={n} type="button" className={`seg${n === speed ? ' is-on' : ''}`} onClick={() => onSpeed(n)}><strong>×{n}</strong><small>{n === 1 ? 'temps réel' : 'accéléré'}</small></button>
-          ))}
-        </div>
-        <div className="test-grid">
-          {(Object.keys(scenarioLabels) as ScenarioId[]).map((s) => (
-            <Btn key={s} tone="neutral" size="min" disabled={engaged > 0} onClick={() => onScenario(s)}>{scenarioLabels[s]}</Btn>
-          ))}
-        </div>
-      </>
+      <div className="segmented">
+        {[1, 30, 60].map((n) => (
+          <button key={n} type="button" className={`seg${n === speed ? ' is-on' : ''}`} onClick={() => onSpeed(n)}><strong>×{n}</strong><small>{n === 1 ? 'temps réel' : 'accéléré'}</small></button>
+        ))}
+      </div>
     )}
 
     <div className="field-label">Données</div>
