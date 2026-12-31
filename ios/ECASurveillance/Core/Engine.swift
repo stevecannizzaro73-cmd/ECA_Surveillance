@@ -8,6 +8,9 @@ enum Engine {
     static let defaultWearers = 2
     static let defaultTeams = 1
     static let defaultStartPressure = 300
+    /// Rappel tant que l'équipe n'est pas libérée après la fin du temps (Steve, 31.12.2026, D-40).
+    static let reminderMs: Ms = 2 * minuteMs
+    static let reminderId = "rappel"
     /// Sous cette pression de départ, un message demande d'annoncer la pression (D-21).
     static let lowStartPressure = 270
 
@@ -116,7 +119,7 @@ extension Session {
     mutating func start(_ id: String, now: Ms) {
         guard let i = index(id), startBlockers(teams[i]).isEmpty else { return }
         var t = teams[i]
-        t.wearers = (t.namedWearers.isEmpty ? t.wearers : t.namedWearers).map { w in
+        t.wearers = t.wearers.map { w in
             var w = w
             if w.initialPressure == nil {
                 w.pressures.insert(PressureReading(value: Engine.defaultStartPressure, at: now, kind: .initial), at: 0)
@@ -154,6 +157,17 @@ extension Session {
                 fired.append(a)
                 log(now, t, .alarm, "Alarme \(a.level == .critical ? "CRITIQUE" : "intermédiaire") : \(a.label)")
             }
+        }
+        for i in teams.indices {
+            guard let ref = teams[i].reminderReference, (now - ref) * speed >= Engine.reminderMs else { continue }
+            // Le rappel précédent est remplacé, l'alarme de fin du temps reste ouverte.
+            for j in teams[i].alarms.indices where teams[i].alarms[j].thresholdId == Engine.reminderId && teams[i].alarms[j].isOpen {
+                teams[i].alarms[j].resolvedAt = now
+            }
+            let a = Alarm(teamId: teams[i].id, thresholdId: Engine.reminderId, level: .critical, label: teams[i].reminderText, triggeredAt: now)
+            teams[i].alarms.append(a)
+            fired.append(a)
+            log(now, teams[i], .alarm, "Rappel : \(a.label)")
         }
         return fired
     }
@@ -240,8 +254,15 @@ extension Session {
     /// L'heure de l'iPhone a été modifiée de `delta` : les chronomètres sont recalés pour conserver
     /// le temps réellement écoulé, et l'anomalie est signalée (jamais masquée).
     mutating func shiftClock(by delta: Ms, now: Ms) {
-        guard engagedCount > 0 else { return }
-        for i in teams.indices { teams[i].runningSince = teams[i].runningSince.map { $0 + delta } }
+        guard isWatching else { return }
+        for i in teams.indices {
+            teams[i].runningSince = teams[i].runningSince.map { $0 + delta }
+            teams[i].exitedAt = teams[i].exitedAt.map { $0 + delta }
+            for j in teams[i].alarms.indices {
+                teams[i].alarms[j].triggeredAt += delta
+                teams[i].alarms[j].acknowledgedAt = teams[i].alarms[j].acknowledgedAt.map { $0 + delta }
+            }
+        }
         timeAnomaly = true
         log(now, nil, .timeAnomaly, "Heure de l'iPhone modifiée de \(Int((delta / 1000).rounded())) s : chronomètres recalés. Vérifier avec un moyen de secours.")
     }
@@ -255,23 +276,33 @@ extension Session {
 
     // MARK: notifications de secours
 
-    /// Notifications à programmer dans iOS au cas où l'app serait fermée. Une alarme critique non
-    /// acquittée est répétée chaque minute pendant 5 min (limite iOS : 64 notifications programmées).
+    /// Notifications à programmer dans iOS au cas où l'app serait fermée (limite iOS : 64).
+    /// Alarme critique non acquittée : répétée chaque minute pendant 5 min.
+    /// Alarme de fin acquittée : 5 rappels, toutes les 2 min, tant que l'équipe n'est pas libérée.
     func plannedNotifications(now: Ms) -> [PlannedNotification] {
-        teams.filter(\.isRunning).flatMap { t -> [PlannedNotification] in
-            t.profile.thresholds.flatMap { th -> [PlannedNotification] in
-                let alarm = t.alarms.first { $0.thresholdId == th.id }
-                if let alarm, !alarm.isUnacked { return [] }
-                let first = alarm?.triggeredAt ?? now + (th.atMs(duration: t.duration) - t.elapsed(now, speed: speed)) / speed
-                return (0...(th.level == .critical ? 5 : 0)).compactMap { k in
-                    let at = first + Double(k) * minuteMs
-                    guard at > now else { return nil }
-                    return PlannedNotification(
-                        id: "\(t.id)-\(th.id)-\(k)", teamId: t.id,
-                        title: "\(th.level == .critical ? "ALARME CRITIQUE" : "ALARME") — \(t.label)",
-                        body: "\(th.label). Ouvrir l’app pour acquitter.", level: th.level, at: at)
+        teams.filter(\.isWatched).flatMap { t -> [PlannedNotification] in
+            func plan(_ id: String, _ label: String, _ level: AlarmLevel, _ times: [Ms]) -> [PlannedNotification] {
+                times.enumerated().filter { $0.element > now }.map { k, at in
+                    PlannedNotification(id: "\(t.id)-\(id)-\(k)", teamId: t.id,
+                                        title: "\(level == .critical ? "ALARME CRITIQUE" : "ALARME") — \(t.label)",
+                                        body: "\(label) Ouvrir l’app pour répondre.", level: level, at: at)
                 }
             }
+            func everyMinute(_ first: Ms) -> [Ms] { (0...5).map { first + Double($0) * minuteMs } }
+
+            var out: [PlannedNotification] = []
+            if t.isRunning {
+                for th in t.profile.thresholds where !t.firedThresholds.contains(th.id) {
+                    let at = now + (th.atMs(duration: t.duration) - t.elapsed(now, speed: speed)) / speed
+                    out += plan(th.id, th.label + ".", th.level, th.level == .critical ? everyMinute(at) : [at])
+                }
+            }
+            if let ringing = t.unackedAlarms.last(where: { $0.level == .critical }) {
+                out += plan(ringing.thresholdId, ringing.label, .critical, everyMinute(ringing.triggeredAt))
+            } else if let ref = t.reminderReference {
+                out += plan(Engine.reminderId, t.reminderText, .critical, (1...5).map { ref + Double($0) * Engine.reminderMs / speed })
+            }
+            return out
         }
     }
 }

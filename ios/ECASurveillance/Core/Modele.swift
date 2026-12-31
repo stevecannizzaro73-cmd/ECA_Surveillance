@@ -26,7 +26,7 @@ enum AlarmSignal: Int, Comparable {
     }
     /// Quand l'alarme se termine (H-05, D-12).
     var ending: String {
-        self == .critical ? "jusqu’à l’acquittement. L’alarme reste affichée jusqu’à la sortie." : "jusqu’à l’acquittement, puis contrôle des pressions."
+        self == .critical ? "jusqu’à l’acquittement, puis rappel toutes les 2 minutes tant que l’équipe n’est pas libérée." : "jusqu’à l’acquittement, puis contrôle des pressions."
     }
 }
 
@@ -159,8 +159,9 @@ struct Team: Codable, Equatable, Identifiable {
     }
 
     var namedWearers: [Wearer] { wearers.filter { !$0.trimmedName.isEmpty } }
-    /// Avant engagement : les porteurs nommés ; ensuite : tous les porteurs.
-    var listedWearers: [Wearer] { phase == .idle ? namedWearers : wearers }
+    /// Porteurs affichés : tous dès qu'un nom est saisi ou que l'équipe est engagée. Un porteur
+    /// sans nom ne disparaît jamais du suivi (D-39).
+    var listedWearers: [Wearer] { phase == .idle && namedWearers.isEmpty ? [] : wearers }
     var activeWearers: [Wearer] { listedWearers.filter { $0.exitedAt == nil } }
     /// Nom saisi, sinon « Porteur N ».
     func label(of w: Wearer) -> String {
@@ -174,12 +175,25 @@ struct Team: Codable, Equatable, Identifiable {
 
     var status: TeamStatus {
         switch phase {
-        case .exited: return .exited
+        case .exited: return unackedAlarms.isEmpty ? .exited : .alarm
         case .idle: return namedWearers.isEmpty ? .available : .preparation
         case .engaged:
             if !unackedAlarms.isEmpty || alarmLevel == .critical { return .alarm }
             return openAlarms.isEmpty ? .engaged : .control
         }
+    }
+
+    /// Fin du temps (30 min) atteinte et équipe pas encore libérée : des rappels sont dus (D-40).
+    var awaitsRelease: Bool { phase != .idle && alarms.contains { $0.level == .critical } }
+    /// Équipe dont les alarmes doivent être surveillées, écran verrouillé compris.
+    var isWatched: Bool { isRunning || awaitsRelease }
+    /// Point de départ du prochain rappel : dernier acquittement ou sortie. Nil si une alarme sonne encore.
+    var reminderReference: Ms? {
+        guard awaitsRelease, unackedAlarms.isEmpty else { return nil }
+        return (alarms.filter { $0.level == .critical }.compactMap(\.acknowledgedAt) + [exitedAt].compactMap { $0 }).max()
+    }
+    var reminderText: String {
+        phase == .exited ? "Équipe sortie : libérez-la." : "Équipe non libérée. Si elle est sortie, confirmez la sortie, puis libérez-la."
     }
 
     /// Seule une équipe non engagée peut être retirée du tableau.
@@ -215,6 +229,7 @@ struct Session: Codable, Equatable {
     var timeAnomaly = false
 
     var engagedCount: Int { teams.filter(\.isRunning).count }
+    var isWatching: Bool { teams.contains(where: \.isWatched) }
     var canAddTeam: Bool { teams.count < Engine.maxTeams }
     /// Niveau sonore global : la plus haute alarme NON acquittée, toutes équipes confondues.
     var soundLevel: AlarmLevel? { teams.flatMap(\.unackedAlarms).highestLevel }

@@ -146,6 +146,65 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(s.journal.contains { $0.kind == .exit })
     }
 
+    func testPorteurSansNomResteSuivi() {
+        var s = Session()
+        prepare(&s, 0, ["Muller", ""])
+        XCTAssertEqual(s.teams[0].listedWearers.count, 2)
+        s.start(s.teams[0].id, now: t0)
+        let t = s.teams[0]
+        XCTAssertEqual(t.wearers.map(t.label(of:)), ["Muller", "Porteur 2"])
+        XCTAssertEqual(t.activeWearers.count, 2)
+        s.exit(t.id, wearerIds: [t.wearers[0].id], finalPressures: [:], now: t0 + min)
+        XCTAssertEqual(s.teams[0].phase, .engaged, "le porteur sans nom est toujours engagé")
+    }
+
+    func testDernierePression() {
+        var s = engaged()
+        let w = s.teams[0].wearers.map(\.id)
+        s.recordControl(s.teams[0].id, pressures: [w[0]: 210, w[1]: 200], now: t0 + 5 * min)
+        XCTAssertEqual(s.teams[0].wearers.map { $0.lastPressure?.value }, [210, 200])
+        XCTAssertEqual(s.teams[0].wearers.map(\.initialPressure), [300, 300])
+    }
+
+    // MARK: rappel tant que l'équipe n'est pas libérée
+
+    func testRappelToutesLesDeuxMinutes() {
+        var s = engaged()
+        let id = s.teams[0].id
+        s.tick(now: t0 + 30 * min)
+        XCTAssertTrue(s.tick(now: t0 + 40 * min).isEmpty, "pas de rappel tant que l'alarme sonne")
+        s.acknowledge(id, now: t0 + 40 * min)
+        XCTAssertTrue(s.tick(now: t0 + 42 * min - 1000).isEmpty)
+        XCTAssertEqual(s.tick(now: t0 + 42 * min).map(\.thresholdId), [Engine.reminderId])
+        XCTAssertEqual(s.signal, .critical)
+        XCTAssertTrue(s.teams[0].openAlarms.last!.label.contains("libérez-la"))
+        s.acknowledge(id, now: t0 + 43 * min)
+        XCTAssertEqual(s.tick(now: t0 + 45 * min).count, 1)
+        XCTAssertEqual(s.teams[0].openAlarms.filter { $0.thresholdId == Engine.reminderId }.count, 1)
+    }
+
+    func testRappelApresSortieJusquALaLiberation() {
+        var s = engaged()
+        let id = s.teams[0].id
+        s.tick(now: t0 + 30 * min)
+        s.exit(id, wearerIds: Set(s.teams[0].wearers.map(\.id)), finalPressures: [:], now: t0 + 31 * min)
+        XCTAssertEqual(s.teams[0].status, .exited)
+        XCTAssertTrue(s.isWatching)
+        XCTAssertEqual(s.tick(now: t0 + 33 * min).count, 1)
+        XCTAssertEqual(s.teams[0].status, .alarm)
+        s.release(id, now: t0 + 34 * min)
+        XCTAssertNil(s.signal)
+        XCTAssertFalse(s.isWatching)
+        XCTAssertTrue(s.tick(now: t0 + 60 * min).isEmpty)
+    }
+
+    func testPasDeRappelSiSortieAvantLaFin() {
+        var s = engaged()
+        s.exit(s.teams[0].id, wearerIds: Set(s.teams[0].wearers.map(\.id)), finalPressures: [:], now: t0 + 15 * min)
+        XCTAssertFalse(s.isWatching)
+        XCTAssertTrue(s.tick(now: t0 + 60 * min).isEmpty)
+    }
+
     // MARK: temps
 
     func testVitesseSansSaut() {
@@ -181,7 +240,7 @@ final class EngineTests: XCTestCase {
         s.tick(now: t0 + 30 * min)
         XCTAssertEqual(s.plannedNotifications(now: t0 + 30 * min).count, 5)
         s.acknowledge(s.teams[0].id, now: t0 + 30 * min)
-        XCTAssertTrue(s.plannedNotifications(now: t0 + 30 * min).isEmpty)
+        XCTAssertEqual(s.plannedNotifications(now: t0 + 30 * min).map { ($0.at - t0) / min }, [32, 34, 36, 38, 40])
     }
 
     func testLimiteIOSDeSoixanteQuatreNotifications() {

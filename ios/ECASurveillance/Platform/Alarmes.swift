@@ -1,18 +1,17 @@
 // Sorties d'alarme de l'iPhone, pilotées uniquement par l'état du moteur.
 // - son : session audio « lecture », audible même avec le bouton silencieux ;
 // - tant qu'une équipe est engagée, un son muet garde l'app active écran verrouillé ;
-// - vibration : vibreur du système ;
+// - vibration : voir Vibreur.swift ;
 // - flash : LED de l'appareil photo, seulement quand l'app est à l'écran (voir Flash.swift) ;
 // - volume : porté au maximum au démarrage d'une équipe et à chaque alarme (voir Volume.swift).
 import AVFoundation
-import AudioToolbox
-import CoreHaptics
 
 final class Alarmes {
     enum Sound: String { case alarme1, alarme2, critique, demarrage, defaillance, silence }
 
     static let shared = Alarmes()
-    let canVibrate = CHHapticEngine.capabilitiesForHardware().supportsHaptics
+    private let vibrator = Vibreur()
+    var canVibrate: Bool { vibrator.isAvailable }
 
     private let audio = AVAudioSession.sharedInstance()
     private var loop: AVAudioPlayer?
@@ -105,10 +104,7 @@ final class Alarmes {
     }
 
     func buzz(times: Int = 1) {
-        guard canVibrate, times > 0 else { return }
-        AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate) { [weak self] in
-            DispatchQueue.main.async { self?.buzz(times: times - 1) }
-        }
+        vibrator.buzz(times: times)
     }
 
     private func play(loop s: Sound?) {

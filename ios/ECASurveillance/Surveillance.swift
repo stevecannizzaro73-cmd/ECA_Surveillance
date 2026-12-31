@@ -149,7 +149,7 @@ final class Surveillance: ObservableObject {
 
     private func applyOutputs() {
         guard !preview else { return }
-        let engaged = session.engagedCount > 0
+        let engaged = session.isWatching
         Alarmes.shared.update(signal: session.signal, engaged: engaged)
         if UIApplication.shared.isIdleTimerDisabled != engaged { UIApplication.shared.isIdleTimerDisabled = engaged }
     }
@@ -168,7 +168,7 @@ final class Surveillance: ObservableObject {
     func phaseChanged(_ phase: ScenePhase) {
         if phase == .active { beat() }
         // Juste avant le verrouillage : l'app peut encore remettre le volume au maximum.
-        if phase == .inactive, !preview, session.engagedCount > 0 { Alarmes.shared.raiseVolume() }
+        if phase == .inactive, !preview, session.isWatching { Alarmes.shared.raiseVolume() }
     }
 
     // MARK: actions de l'interface
@@ -212,6 +212,6 @@ final class Surveillance: ObservableObject {
     }
 
     /// Volume faible pendant un engagement : l'alarme risque de ne pas être entendue.
-    var lowVolume: Bool { !preview && session.engagedCount > 0 && Alarmes.shared.volume < 0.5 }
-    var soundFailed: Bool { !preview && session.engagedCount > 0 && Alarmes.shared.failed }
+    var lowVolume: Bool { !preview && session.isWatching && Alarmes.shared.volume < 0.5 }
+    var soundFailed: Bool { !preview && session.isWatching && Alarmes.shared.failed }
 }

@@ -57,10 +57,19 @@ struct PrepareSheet: View {
             .padding(12).background(Color.surface2).clipShape(RoundedRectangle(cornerRadius: 14))
 
             FieldLabel("Porteurs")
+            Note("Chaque ligne compte comme un porteur, même sans nom. Retirer les lignes en trop.")
             ForEach(Array($input.wearers.enumerated()), id: \.element.id) { i, $w in
                 VStack(spacing: 6) {
                     HStack(spacing: Touch.gap) {
                         field("Porteur \(i + 1) (facultatif)", text: $w.name).focused($focus, equals: w.id)
+                        if input.wearers.count > 1 {
+                            Button { input.wearers.removeAll { $0.id == w.id } } label: {
+                                Image(systemName: "minus.circle").font(.system(size: 24, weight: .bold)).foregroundColor(.ink2)
+                                    .frame(width: 44, height: Touch.main).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Retirer le porteur \(i + 1)")
+                        }
                         PressureButton(value: w.initialPressure) {
                             focus = nil
                             keypad = KeypadRequest(id: w.id, title: "Pression de départ — \(w.name.isEmpty ? "porteur \(i + 1)" : w.name)", warnLowStart: true)
@@ -82,7 +91,7 @@ struct PrepareSheet: View {
                 }
             }
             if input.wearers.count < Engine.maxWearers {
-                Btn(title: "+ Ajouter un 3e porteur", tone: .ghost, height: Touch.min) { input.wearers.append(WearerInput()) }
+                Btn(title: "+ Ajouter un porteur", tone: .ghost, height: Touch.min) { input.wearers.append(WearerInput()) }
             }
             FieldLabel("Canal radio (facultatif)")
             field("ex. Feu 3", text: $input.radioChannel)
@@ -250,7 +259,7 @@ struct TestSheet: View {
             row("Bouton silencieux", "L’alarme de l’app sonne même en mode silencieux.", .check)
             row("Écran verrouillé", "Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.", .check)
             row("Notification de secours", notifications == false ? "Refusée : à autoriser dans Réglages > Notifications > ECA Surv." : "S’affiche aux échéances, même si l’app est fermée. Muette en mode silencieux.", notifications == true ? .ok : .missing)
-            row("Vibration", !a.canVibrate ? "Indisponible sur cet appareil" : vibrationOn ? "Activée. Si rien ne vibre : Réglages de l’iPhone > Sons et vibrations > Vibrations." : "Désactivée dans les réglages de l’app", !a.canVibrate ? .missing : vibrationOn ? .ok : .check)
+            row("Vibration", !a.canVibrate ? "Indisponible sur cet appareil" : vibrationOn ? "Activée. Si rien ne vibre : Réglages de l’iPhone > Accessibilité > Toucher > Vibration." : "Désactivée dans les réglages de l’app", !a.canVibrate ? .missing : vibrationOn ? .ok : .check)
             row("Flash", !a.flash.isAvailable ? "Indisponible sur cet appareil" : flashOn ? "Activé quand l’app est à l’écran. iOS le bloque écran verrouillé." : "Désactivé dans les réglages de l’app", !a.flash.isAvailable ? .missing : flashOn ? .ok : .check)
             row("Écran maintenu allumé", UIApplication.shared.isIdleTimerDisabled ? "Actif (équipe engagée)" : "Actif dès qu’une équipe est engagée", .ok)
             row("Batterie", level < 0 ? "Inconnue" : "\(Int((level * 100).rounded())) %", level >= 0.2 ? .ok : .check)

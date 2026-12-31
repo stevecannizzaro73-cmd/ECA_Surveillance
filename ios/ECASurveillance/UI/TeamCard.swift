@@ -131,8 +131,11 @@ struct TeamCard: View {
             Text(team.label(of: w)).font(.eca(18, .bold)).lineLimit(1)
             Spacer()
             if w.exitedAt != nil { Text("SORTI").font(.eca(13, .heavy)) }
-            Text(pressureText(w.initialPressure, low: low))
-                .font(.digits(15, low ? .bold : .regular)).foregroundColor(low ? Color(hex: 0x8a4b00) : .ink2)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(pressureText(w.lastPressure?.value, low: low && w.lastPressure?.kind == .initial))
+                    .font(.digits(17, .bold)).foregroundColor(low && w.lastPressure?.kind == .initial ? Color(hex: 0x8a4b00) : .ink)
+                if let detail = pressureDetail(w) { Text(detail).font(.digits(13, .regular)).foregroundColor(.ink2) }
+            }
         }
         .padding(.leading, 17).padding(.trailing, 12).padding(.vertical, 8)
         .background(Color.white)
@@ -141,6 +144,14 @@ struct TeamCard: View {
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line))
         .opacity(w.exitedAt == nil ? 1 : 0.45)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Dernière pression annoncée : sa nature, son heure et la pression de départ (jamais d'estimation).
+    private func pressureDetail(_ w: Wearer) -> String? {
+        guard let last = w.lastPressure, last.kind != .initial else { return team.isRunning ? "départ" : nil }
+        let time = JournalReport.format(last.at, "HH:mm")
+        let start = w.initialPressure.map { " · départ \($0)" } ?? ""
+        return (last.kind == .final ? "sortie \(time)" : "contrôle \(time)") + start
     }
 
     private func pressureText(_ value: Int?, low: Bool) -> String {
@@ -157,7 +168,7 @@ struct TeamCard: View {
                 HoldButton(title: "DÉMARRER", hint: ready ? "Maintenir pour démarrer" : "Compléter", tone: .success) { model.start(team.id) }
                     .disabled(!ready)
             case .exited:
-                Btn(title: "LIBÉRER L’ÉQUIPE") { model.perform { $0.release(team.id, now: $1) } }
+                Btn(title: "LIBÉRER L’ÉQUIPE", tone: ringing ? .danger : .neutral, height: ringing ? Touch.xxl : Touch.main) { model.perform { $0.release(team.id, now: $1) } }
             case .engaged where ringing:
                 Btn(title: "ACQUITTER", tone: team.alarmLevel == .critical ? .danger : .warning, height: Touch.xxl) { model.perform { $0.acknowledge(team.id, now: $1) } }
             case .engaged:

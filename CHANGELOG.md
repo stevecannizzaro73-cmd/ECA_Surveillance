@@ -8,8 +8,12 @@ Le projet suit le versionnement sémantique :
 - `MINOR` (`3.1.0`) pour une nouvelle fonction compatible ;
 - `MAJOR` (`4.0.0`) pour une évolution importante ou incompatible.
 
-## ECA Surveillance iPhone V1.0.1 — en préparation (prototype, non validé)
+## ECA Surveillance iPhone V1.0.1 — 31 décembre 2026 (prototype, non validé)
 
+- **porteur sans nom** : il reste suivi quand un autre porteur a un nom ; une ligne en trop se retire dans la préparation (D-39) ;
+- **dernière pression contrôlée** affichée sur la carte, avec son heure et la pression de départ ;
+- **rappel toutes les 2 min** après l'alarme de 30 min, tant que l'équipe n'est pas libérée (D-40) ;
+- vibreur : vibration forte ajoutée quand l'app est à l'écran ;
 - Réglages : seul le numéro de version est affiché ; l'historique est conservé ici, sur GitHub (demande de Steve).
 
 ## ECA Surveillance iPhone V1.0.0 — 31 décembre 2026 (prototype, non validé)
