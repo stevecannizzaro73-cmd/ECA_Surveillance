@@ -10,7 +10,7 @@ Le projet suit le versionnement sémantique :
 
 ## ECA Surveillance iPhone V1.2.1 — 31 décembre 2026 (prototype, non validé)
 
-- Réglages, démonstration : les cinq scénarios sont supprimés ; le mode démo garde l'accélération du temps et ses données séparées (D-43).
+- Réglages, démonstration : les cinq scénarios sont supprimés ; le mode démo garde l'accélération du temps et ses données séparées (D-44).
 
 ## ECA Surveillance iPhone V1.2.0 — 31 décembre 2026 (prototype, non validé)
 
