@@ -16,6 +16,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # Sans cela, Gradle range la clé de débogage dans ~/.config et le cache ci-dessous ne la conserve pas.
+      ANDROID_USER_HOME: /home/runner/.android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,7 +52,9 @@ jobs:
           gradle-version: '8.11.1'
       - name: Construire l'APK
         working-directory: android-test
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon assembleDebug
+          test -f ~/.android/debug.keystore # la clé doit être là pour être conservée
       - name: Nommer l'APK
         id: apk
         run: |
