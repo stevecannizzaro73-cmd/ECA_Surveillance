@@ -50,13 +50,13 @@ import type { Session } from '../core/types';
 import { androidBridge } from '../platform/android';
 import { buzz, isNative, monoNow, outputFault, playOnce, readBattery, setAlarm, setWatching, unlockAudio, type BatteryInfo } from '../platform/feedback';
 import { IconBell, IconGear, IconList, IconPlus, StatusIcon } from './icons';
-import { ControlSheet, ExitSheet, HistoryPanel, NameSheet, PrepareSheet, SettingsPanel, TestPanel } from './sheets';
+import { ControlSheet, ExitSheet, HistoryPanel, LegalSheet, NameSheet, PrepareSheet, SettingsPanel, TestPanel } from './sheets';
 import { TeamCard, type DesignId, type TeamAction } from './TeamCard';
 
 type SheetState =
   | { kind: 'prepare' | 'control' | 'exit'; teamId: string }
   | { kind: 'name'; teamId: string; wearerId: string }
-  | { kind: 'test' | 'history' | 'settings' }
+  | { kind: 'test' | 'history' | 'settings' | 'legal' }
   | null;
 
 type Props = {
@@ -325,6 +325,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
         <TestPanel battery={battery} alarmBanner={alarmBanner} flashOn={flashOn} vibrationOn={vibrationOn} onClose={() => setSheet(null)} onVisualTest={() => { setSheet(null); setVisualTest(true); window.setTimeout(() => setVisualTest(false), 4000); }} />
       )}
       {sheet?.kind === 'history' && <HistoryPanel session={session} demo={demoMode} alarmBanner={alarmBanner} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'legal' && <LegalSheet alarmBanner={alarmBanner} onClose={() => setSheet({ kind: 'settings' })} />}
       {sheet?.kind === 'settings' && (
         <SettingsPanel
           speed={session.speed}
@@ -336,6 +337,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
           onFlash={(on) => { saveSwitch('flash', on); setFlashOn(on); }}
           onVibration={(on) => { saveSwitch('vibreur', on); setVibrationOn(on); }}
           onDemo={switchDemo}
+          onLegal={() => setSheet({ kind: 'legal' })}
           onClose={() => setSheet(null)}
           onSpeed={(n) => update((s, t) => setSpeed(s, n, t))}
           onErase={() => {

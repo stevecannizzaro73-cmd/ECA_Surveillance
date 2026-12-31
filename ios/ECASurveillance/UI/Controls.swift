@@ -242,6 +242,8 @@ struct Keypad: View {
 struct SheetFrame<Content: View, Footer: View>: View {
     @EnvironmentObject private var model: Surveillance
     let title: String
+    /// Fenêtre à rouvrir à la fermeture ; nil : retour au tableau.
+    var back: Sheet?
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 
@@ -261,7 +263,7 @@ struct SheetFrame<Content: View, Footer: View>: View {
             HStack {
                 Text(title).font(.eca(21, .bold))
                 Spacer()
-                Button { model.sheet = nil } label: {
+                Button { model.sheet = back } label: {
                     Image(systemName: "xmark").font(.system(size: 20, weight: .bold)).frame(width: Touch.min, height: Touch.min).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

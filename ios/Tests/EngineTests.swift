@@ -304,7 +304,7 @@ final class EngineTests: XCTestCase {
         let r = JournalReport(session: s, generatedAt: 1_797_598_800_000, version: "0.0.11", demo: true)
         XCTAssertEqual(r.rows.count, s.journal.count)
         XCTAssertTrue(r.meta.joined().contains("V0.0.11"))
-        XCTAssertTrue(r.meta.contains(JournalReport.responsibility))
+        XCTAssertTrue(r.meta.contains(DeclarationJuridique.reminder))
         XCTAssertFalse(r.meta.joined().lowercased().contains("prototype"))
         let pdf = CGPDFDocument(CGDataProvider(data: JournalPDF.data(r) as CFData)!)
         XCTAssertGreaterThan(pdf?.numberOfPages ?? 0, 1)

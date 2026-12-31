@@ -5,9 +5,10 @@ import { profiles, signalRules, thresholdAtMs } from '../core/profiles';
 import type { Session, Team, Wearer } from '../core/types';
 import { androidBridge } from '../platform/android';
 import { audioState, buzz, canVibrate, hasFlash, isNative, playOnce, screenLockActive, testFlash, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
-import { IconMinus } from './icons';
+import { IconDocument, IconMinus } from './icons';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
-import { buildJournalReport, RESPONSIBILITY } from '../core/journalReport';
+import { LEGAL_SECTIONS, LEGAL_TITLE } from '../core/declarationJuridique';
+import { buildJournalReport } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
 
 type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
@@ -351,10 +352,10 @@ const Switch = ({ title, text, on, disabled, onChange }: { title: string; text: 
   </button>
 );
 
-export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alarmBanner, onFlash, onVibration, onDemo, onSpeed, onErase, onClose }: Base & {
+export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alarmBanner, onFlash, onVibration, onDemo, onSpeed, onErase, onLegal, onClose }: Base & {
   speed: number; engaged: number; demo: boolean; flashOn: boolean; vibrationOn: boolean;
   onFlash: (on: boolean) => void; onVibration: (on: boolean) => void; onDemo: (on: boolean) => void;
-  onSpeed: (n: number) => void; onErase: () => void;
+  onSpeed: (n: number) => void; onErase: () => void; onLegal: () => void;
 }) => (
   <Sheet title="Réglages" onClose={onClose} alarmBanner={alarmBanner}>
     <div className="field-label">Alarmes</div>
@@ -390,7 +391,14 @@ export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alar
     <HoldButton tone="danger" size="min" disabled={engaged > 0} onConfirm={onErase} hint="Maintenir">{demo ? 'Effacer les données de démo' : 'Effacer les équipes et le journal'}</HoldButton>
     <div className="field-label">Version</div>
     <p className="note">ECA Surveillance {isNative() ? 'Android' : 'web'} <strong>V{__APP_VERSION__}</strong>. Les données restent sur cet appareil.</p>
-    <div className="field-label">Responsabilité</div>
-    <p className="note">{RESPONSIBILITY}</p>
+    <Btn tone="neutral" size="min" onClick={onLegal}><IconDocument /> {LEGAL_TITLE.toUpperCase()}</Btn>
+  </Sheet>
+);
+
+export const LegalSheet = ({ onClose, alarmBanner }: Base) => (
+  <Sheet title={LEGAL_TITLE} onClose={onClose} alarmBanner={alarmBanner}>
+    {LEGAL_SECTIONS.map((s) => (
+      <section key={s.title} className="legal"><h3>{s.title}</h3><p>{s.text}</p></section>
+    ))}
   </Sheet>
 );

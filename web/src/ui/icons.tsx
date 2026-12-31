@@ -18,6 +18,7 @@ export const IconBell = ({ size = 24 }: P) => svg(size, <><path d="M6 16V11a6 6 
 export const IconList = ({ size = 24 }: P) => svg(size, <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />);
 export const IconGear = ({ size = 24 }: P) => svg(size, <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>);
 export const IconClose = ({ size = 24 }: P) => svg(size, <path d="M6 6l12 12M18 6L6 18" />);
+export const IconDocument = ({ size = 24 }: P) => svg(size, <><path d="M6 3h8l4 4v14H6z" /><path d="M9 12h6M9 16h6" /></>);
 export const IconMinus = ({ size = 24 }: P) => svg(size, <><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></>);
 export const IconSpeaker = ({ size = 24 }: P) => svg(size, <><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M17 8a5 5 0 010 8" /></>);
 export const IconVibrate = ({ size = 24 }: P) => svg(size, <><rect x="8" y="3" width="8" height="18" rx="2" /><path d="M4 8v8M20 8v8" /></>);

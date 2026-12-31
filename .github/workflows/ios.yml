@@ -61,6 +61,7 @@ jobs:
             shoot "$U" "$N-test" engaged test
             shoot "$U" "$N-journal" alarm journal
             shoot "$U" "$N-reglages" available reglages
+            shoot "$U" "$N-juridique" available juridique
           done
           shoot "$IPAD" ipad-six six tableau
           # Vrai lancement (sans mode démonstration) : l'app doit rester ouverte.
