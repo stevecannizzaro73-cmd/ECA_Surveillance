@@ -272,6 +272,9 @@ struct TestSheet: View {
     @EnvironmentObject private var model: Surveillance
     @State private var heard: Bool?
     @State private var notifications: Bool?
+    @Environment(\.scenePhase) private var phase
+    @AppStorage(Essais.silentKey) private var silentTest = ""
+    @AppStorage(Essais.lockedKey) private var lockedTest = ""
     @AppStorage(Alarmes.flashKey) private var flashOn = true
     @AppStorage(Alarmes.vibrationKey) private var vibrationOn = true
 
@@ -303,17 +306,41 @@ struct TestSheet: View {
                     .background(Color.black).clipShape(RoundedRectangle(cornerRadius: 10))
             }
             FieldLabel("Panneau de contrôle")
+            Note("Volume, sortie du son, notifications et batterie sont lus sur cet iPhone et se mettent à jour ici. Le mode silencieux et l’écran verrouillé demandent un essai que vous confirmez.")
             row("Volume de l’iPhone", "\(volume) %. Mis au maximum au démarrage d’une équipe et à chaque alarme, sauf avec des écouteurs. Écran verrouillé, il peut rester au niveau choisi avec les boutons.", volume >= 50 ? .ok : .check)
             row("Sortie du son", a.output.name, a.output.isSpeaker ? .ok : .check)
-            row("Bouton silencieux", "L’alarme de l’app sonne même en mode silencieux.", .check)
-            row("Écran verrouillé", "Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.", .check)
+            trial("Bouton silencieux", "L’alarme de l’app sonne même en mode silencieux.",
+                  how: "Essai : activer le mode silencieux, puis attendre une alarme.", saved: $silentTest)
+            trial("Écran verrouillé", "Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.",
+                  how: "Essai : engager une équipe en mode démo, verrouiller l’écran, puis attendre l’alarme.", saved: $lockedTest)
             row("Notification de secours", notifications == false ? "Refusée : à autoriser dans Réglages > Notifications > ECA Surv." : "S’affiche aux échéances, même si l’app est fermée. Muette en mode silencieux.", notifications == true ? .ok : .missing)
             row("Vibration", !a.canVibrate ? "Indisponible sur cet appareil" : vibrationOn ? "Activée. Si rien ne vibre : Réglages de l’iPhone > Accessibilité > Toucher > Vibration." : "Désactivée dans les réglages de l’app", !a.canVibrate ? .missing : vibrationOn ? .ok : .check)
             row("Flash", !a.flash.isAvailable ? "Indisponible sur cet appareil" : flashOn ? "Activé quand l’app est à l’écran. iOS le bloque écran verrouillé." : "Désactivé dans les réglages de l’app", !a.flash.isAvailable ? .missing : flashOn ? .ok : .check)
             row("Écran maintenu allumé", UIApplication.shared.isIdleTimerDisabled ? "Actif (équipe engagée)" : "Actif dès qu’une équipe est engagée", .ok)
             row("Batterie", level < 0 ? "Inconnue" : "\(Int((level * 100).rounded())) %", level >= 0.2 ? .ok : .check)
         } footer: { EmptyView() }
-        .task { notifications = await Notifications.shared.isAuthorized() }
+        .task {
+            // L'autorisation peut changer dans les Réglages de l'iPhone pendant que la fenêtre est ouverte.
+            while !Task.isCancelled {
+                notifications = await Notifications.shared.isAuthorized()
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
+        }
+        .onAppear { a.refreshReadings() }
+        .onChange(of: phase) { p in if p == .active { Alarmes.shared.refreshReadings() } }
+    }
+
+    /// Essai que seul l'utilisateur peut constater : OK avec la date après sa confirmation, annulable.
+    private func trial(_ title: String, _ text: String, how: String, saved: Binding<String>) -> some View {
+        let date = Essais.date(saved.wrappedValue)
+        let state = date.map { "Essai confirmé sur cet iPhone le \(JournalReport.format($0, "dd.MM.yyyy"))." } ?? how
+        return VStack(spacing: 8) {
+            row(title, "\(text) \(state)", date == nil ? .check : .ok)
+            Btn(title: date == nil ? "J’AI ENTENDU L’ALARME" : "ANNULER LA CONFIRMATION", tone: date == nil ? .neutral : .ghost, height: Touch.min) {
+                saved.wrappedValue = date == nil ? Essais.confirmation(at: Horloge.wall()) : ""
+            }
+            .accessibilityHint(title)
+        }
     }
 
     private func row(_ title: String, _ text: String, _ s: Etat) -> some View {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { activeWearers, nameConflict, DEFAULT_START_PRESSURE, isLowStart, LOW_START_PRESSURE, duplicateOf, repeatedNames, wearerLabel, initialPressure, makeWearer, MAX_WEARERS, type WearerInput } from '../core/engine';
+import { loadTrial, saveTrial, type Trial } from '../core/persistence';
 import { profiles, signalRules, thresholdAtMs } from '../core/profiles';
 import { scenarioLabels, type ScenarioId } from '../core/scenarios';
 import type { Session, Team, Wearer } from '../core/types';
@@ -234,7 +235,7 @@ export const ExitSheet = ({ team, onConfirm, onClose, alarmBanner }: Base & { te
 type Check = 'ok' | 'warn' | 'ko';
 
 /** État des sorties d'alarme. Dans un navigateur (aperçu), la plupart ne sont pas vérifiables. */
-const checks = (battery: BatteryInfo, flashOn: boolean, vibrationOn: boolean): [string, string, Check][] => {
+const checks = (battery: BatteryInfo, flashOn: boolean, vibrationOn: boolean): [string, string, Check, Trial?][] => {
   const a = androidBridge();
   const web = 'Non vérifiable dans un navigateur';
   const volume = a?.volumePercent() ?? 0;
@@ -243,8 +244,8 @@ const checks = (battery: BatteryInfo, flashOn: boolean, vibrationOn: boolean): [
   return [
     ['Volume des alarmes', a ? `${volume} %. Mis au maximum au démarrage d’une équipe et à chaque alarme, sauf avec des écouteurs.` : web, a && volume >= 50 ? 'ok' : 'warn'],
     ['Sortie du son', a ? (headphones ? 'Écouteurs ou Bluetooth connectés' : 'Haut-parleur') : audioState() === 'running' ? 'Son actif' : 'Toucher l’écran pour activer le son', a ? (headphones ? 'warn' : 'ok') : 'warn'],
-    ['Mode silencieux', a ? 'L’alarme sonne même en mode silencieux ou vibreur. « Ne pas déranger » peut la couper selon ses réglages.' : web, 'warn'],
-    ['Écran verrouillé', a ? 'Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.' : 'Non garanti dans un navigateur', a ? 'warn' : 'ko'],
+    ['Mode silencieux', a ? 'L’alarme sonne même en mode silencieux ou vibreur. « Ne pas déranger » peut la couper selon ses réglages.' : web, 'warn', 'silencieux'],
+    ['Écran verrouillé', a ? 'Dès qu’une équipe est engagée, l’alarme continue écran verrouillé ou dans une autre app. Ne pas fermer l’app en la balayant.' : 'Non garanti dans un navigateur', a ? 'warn' : 'ko', 'ecran-verrouille'],
     ['Notification de secours', !a ? 'Indisponible dans un navigateur' : notif ? 'S’affiche et sonne aux échéances, même si l’app est fermée.' : 'Refusée : à autoriser dans Paramètres > Applications > ECA Surveillance > Notifications.', notif ? 'ok' : 'ko'],
     ['Vibration', !canVibrate() ? 'Indisponible sur cet appareil' : vibrationOn ? 'Activée' : 'Désactivée dans les réglages de l’app', !canVibrate() ? 'ko' : vibrationOn ? 'ok' : 'warn'],
     ['Flash', !hasFlash() ? 'Indisponible sur cet appareil' : flashOn ? 'Activé' : 'Désactivé dans les réglages de l’app', !hasFlash() ? 'ko' : flashOn ? 'ok' : 'warn'],
@@ -253,8 +254,17 @@ const checks = (battery: BatteryInfo, flashOn: boolean, vibrationOn: boolean): [
   ];
 };
 
+const howTo: Record<Trial, string> = {
+  silencieux: 'Essai : activer le mode silencieux, puis attendre une alarme.',
+  'ecran-verrouille': 'Essai : engager une équipe en mode démo, verrouiller l’écran, puis attendre l’alarme.'
+};
+const dateOf = (at: number) => new Date(at).toLocaleDateString('fr-CH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
 export const TestPanel = ({ battery, flashOn, vibrationOn, alarmBanner, onClose, onVisualTest }: Base & { battery: BatteryInfo; flashOn: boolean; vibrationOn: boolean; onVisualTest: () => void }) => {
   const [heard, setHeard] = useState<null | boolean>(null);
+  const device = androidBridge()?.deviceId() ?? '';
+  const [, refresh] = useState(0);
+  const confirm = (t: Trial, at: number | null) => { saveTrial(t, device, at); refresh((n) => n + 1); };
   const rows = checks(battery, flashOn, vibrationOn);
   return (
     <Sheet title="Tester les alarmes" onClose={onClose} alarmBanner={alarmBanner}>
@@ -275,15 +285,25 @@ export const TestPanel = ({ battery, flashOn, vibrationOn, alarmBanner, onClose,
       </div>
       {heard === false && <div className="degraded">État dégradé : ne pas s’appuyer sur le signal sonore. Appliquer la procédure de surveillance de secours (à définir, question Q-11).</div>}
       <div className="field-label">Panneau de contrôle</div>
+      {isNative() && <p className="note">Volume, sortie du son, notifications et batterie sont lus sur cet appareil et se mettent à jour ici. Le mode silencieux et l’écran verrouillé demandent un essai que vous confirmez.</p>}
       <table className="caps">
         <tbody>
-          {rows.map(([k, v, s]) => (
-            <tr key={k} className={`cap-${s}`}>
-              <th>{k}</th>
-              <td>{v}</td>
-              <td className="cap-state">{s === 'ok' ? 'OK' : s === 'warn' ? 'À vérifier' : 'Indisponible'}</td>
-            </tr>
-          ))}
+          {rows.map(([k, v, measured, trial]) => {
+            // Essai que seul l'utilisateur peut constater : OK avec la date après sa confirmation, annulable.
+            const own = isNative() ? trial : undefined;
+            const at = own ? loadTrial(own, device) : null;
+            const s = at ? 'ok' : measured;
+            return (
+              <tr key={k} className={`cap-${s}`}>
+                <th>{k}</th>
+                <td>
+                  {v}{own && ` ${at ? `Essai confirmé sur cet appareil le ${dateOf(at)}.` : howTo[own]}`}
+                  {own && <Btn tone={at ? 'ghost' : 'neutral'} size="min" wide onClick={() => confirm(own, at ? null : Date.now())}>{at ? 'ANNULER LA CONFIRMATION' : 'J’AI ENTENDU L’ALARME'}</Btn>}
+                </td>
+                <td className="cap-state">{s === 'ok' ? 'OK' : s === 'warn' ? 'À vérifier' : 'Indisponible'}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </Sheet>

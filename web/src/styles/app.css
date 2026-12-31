@@ -496,3 +496,6 @@ body { background: #fff; }
 button.tag { width: 100%; min-height: var(--touch-min); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
 .tag-name svg { color: var(--text-2); vertical-align: -1px; margin-left: 4px; }
 button.wearers-empty { min-height: 48px; border: 0; background: none; font: inherit; font-style: italic; text-align: left; cursor: pointer; }
+
+.caps .btn { margin-top: 8px; }
+.caps .btn-neutral { background: var(--surface-2); }

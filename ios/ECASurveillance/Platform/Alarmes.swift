@@ -80,6 +80,11 @@ final class Alarmes {
         }
     }
 
+    /// iOS ne met à jour le volume et la sortie du son que si la session audio est active.
+    func refreshReadings() {
+        if loop == nil, !(oneShot?.isPlaying ?? false) { activate(alarm: false) }
+    }
+
     /// Volume au maximum, sauf avec des écouteurs ou une enceinte : risque pour l'audition.
     func raiseVolume() {
         if output.isSpeaker { Volume.shared.raise() }

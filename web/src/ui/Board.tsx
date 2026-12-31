@@ -173,7 +173,7 @@ export const Board = ({ design, scenario, live = false, onLiveAlarm }: Props) =>
     if (!live) return;
     const read = () => void readBattery().then(setBattery);
     read();
-    const id = window.setInterval(read, 30_000);
+    const id = window.setInterval(read, 5000);
     return () => window.clearInterval(id);
   }, [live]);
   useEffect(() => () => { if (live) setAlarm(null, false, false, ''); }, [live]);

@@ -16,7 +16,7 @@ struct TeamCard: View {
     private var pulse: Bool { (ringing || model.visualTest) && Int(model.now / 500) % 2 == 0 }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: small ? 8 : 12) {
             head
             if compact {
                 HStack(alignment: .top, spacing: 16) {
@@ -31,7 +31,7 @@ struct TeamCard: View {
                 actions
             }
         }
-        .padding(16)
+        .padding(small ? 12 : 16)
         .background(tone.isAlarm ? tone.color.opacity(0.08) : .white)
         .background(Color.white)
         .overlay(alignment: .top) { (team.status == .available ? Color.line : tone.color).frame(height: tone.isAlarm ? 10 : 6) }

@@ -353,6 +353,14 @@ final class EngineTests: XCTestCase {
                        ["Sonne toutes les 4 secondes", "Sonne toutes les 2 secondes", "Sonne en continu"])
     }
 
+    func testEssaiConfirmeSurCeTelephoneSeulement() {
+        let saved = Essais.confirmation(at: t0, device: "A")
+        XCTAssertEqual(Essais.date(saved, device: "A"), t0)
+        XCTAssertNil(Essais.date(saved, device: "B"), "sauvegarde restaurée sur un autre iPhone")
+        XCTAssertNil(Essais.date("", device: "A"))
+        XCTAssertNil(Essais.date(Essais.confirmation(at: t0, device: ""), device: ""))
+    }
+
     // MARK: ressources embarquées
 
     func testRessources() {

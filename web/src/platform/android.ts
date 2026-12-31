@@ -18,6 +18,8 @@ type Bridge = {
   headphones: () => boolean;
   soundFailed: () => boolean;
   notificationsAllowed: () => boolean;
+  /** Identifiant de l'appareil, gardé localement : lie un essai confirmé à cet appareil. */
+  deviceId: () => string;
   /** Remplace les notifications de secours : [{title, body, critical, at}]. */
   schedule: (json: string) => void;
   /** Horloge interne (ms) : continue en veille et ignore les changements d'heure. */

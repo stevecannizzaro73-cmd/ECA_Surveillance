@@ -63,6 +63,24 @@ export const moveAcceleratedSession = (): boolean => {
   return unreadable;
 };
 
+/**
+ * Essais que seul l'utilisateur peut constater, confirmés sur CET appareil (D-42).
+ * L'identifiant de l'appareil est enregistré avec la date : des données copiées ailleurs ne valent pas essai.
+ */
+export type Trial = 'silencieux' | 'ecran-verrouille';
+export const loadTrial = (t: Trial, device: string): number | null => {
+  try {
+    const [d, at] = (localStorage.getItem(`eca-essai-${t}`) ?? '').split('|');
+    return device && d === device && Number(at) > 0 ? Number(at) : null;
+  } catch { return null; }
+};
+export const saveTrial = (t: Trial, device: string, at: number | null) => {
+  try {
+    if (at === null || !device) localStorage.removeItem(`eca-essai-${t}`);
+    else localStorage.setItem(`eca-essai-${t}`, `${device}|${at}`);
+  } catch { /* reste « À vérifier » */ }
+};
+
 /** Réglages activés par défaut (flash, vibreur : demande de Steve, D-36). */
 export const loadSwitch = (name: 'flash' | 'vibreur'): boolean => {
   try { return localStorage.getItem(`eca-${name}`) !== '0'; } catch { return true; }

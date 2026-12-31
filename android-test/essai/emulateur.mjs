@@ -87,6 +87,10 @@ try {
   sh(`am start -W -n ${PKG}/.MainActivity`);
   await until('engagement repris à la réouverture', () => page("document.body.textContent.includes('Rochat')"), 40);
   shot('essai-reprise');
+  await page("document.querySelector('[aria-label=\"Tester les alarmes\"]').click()");
+  await until('panneau : 2 essais à confirmer', () => page("[...document.querySelectorAll('.caps button')].filter((b) => b.textContent.includes('ENTENDU')).length === 2"), 5);
+  await page(`${button('ENTENDU')}.click()`);
+  await until('essai confirmé avec la date', () => page("document.querySelector('.caps').textContent.includes('Essai confirmé sur cet appareil le ') && document.querySelectorAll('.caps .cap-ok button').length === 1"), 5);
 } catch (e) {
   try { shot('essai-echec'); } catch { /* rien */ }
   console.log(adb('logcat', '-d', '-t', '400', 'AndroidRuntime:E', 'chromium:I', 'ActivityManager:W', '*:S'));

@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -194,6 +195,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun notificationsAllowed(): Boolean = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+        @SuppressLint("HardwareIds") // jamais transmis : lie un essai confirmé à cet appareil
+        @JavascriptInterface
+        fun deviceId(): String = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: ""
 
         @JavascriptInterface
         fun schedule(json: String) = runOnUiThread { Notifications.schedule(applicationContext, json) }
