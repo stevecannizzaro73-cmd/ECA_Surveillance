@@ -36,7 +36,7 @@ enum JournalPDF {
                 number += 1
                 draw(r.title, .boldSystemFont(ofSize: 15), x: margin, y: margin, w: right - margin)
                 line(margin + 24, UIColor(red: 0.894, green: 0.157, blue: 0.204, alpha: 1), 1.5)
-                draw("ECA Surveillance · prototype non validé · page \(number)", .systemFont(ofSize: 8), x: margin, y: page.height - margin, w: 400, color: .darkGray)
+                draw("ECA Surveillance · aide à la surveillance · page \(number)", .systemFont(ofSize: 8), x: margin, y: page.height - margin, w: 400, color: .darkGray)
                 y = margin + 34
             }
             func header() {

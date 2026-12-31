@@ -7,7 +7,7 @@ import { androidBridge } from '../platform/android';
 import { audioState, buzz, canVibrate, hasFlash, isNative, playOnce, screenLockActive, testFlash, wakeLockSupported, type BatteryInfo } from '../platform/feedback';
 import { IconMinus } from './icons';
 import { Btn, HoldButton, Keypad, Sheet } from './controls';
-import { buildJournalReport } from '../core/journalReport';
+import { buildJournalReport, RESPONSIBILITY } from '../core/journalReport';
 import { downloadJournalPdf, emailJournalPdf, type ShareResult } from '../platform/share';
 
 type Base = { onClose: () => void; alarmBanner?: React.ReactNode };
@@ -389,6 +389,8 @@ export const SettingsPanel = ({ speed, engaged, demo, flashOn, vibrationOn, alar
     <div className="field-label">Données</div>
     <HoldButton tone="danger" size="min" disabled={engaged > 0} onConfirm={onErase} hint="Maintenir">{demo ? 'Effacer les données de démo' : 'Effacer les équipes et le journal'}</HoldButton>
     <div className="field-label">Version</div>
-    <p className="note">Prototype {isNative() ? 'Android' : 'web'} <strong>V{__APP_VERSION__}</strong> · <strong>non validé pour une utilisation en intervention</strong>. Les données restent sur cet appareil.</p>
+    <p className="note">ECA Surveillance {isNative() ? 'Android' : 'web'} <strong>V{__APP_VERSION__}</strong>. Les données restent sur cet appareil.</p>
+    <div className="field-label">Responsabilité</div>
+    <p className="note">{RESPONSIBILITY}</p>
   </Sheet>
 );

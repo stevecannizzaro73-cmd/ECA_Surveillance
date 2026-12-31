@@ -475,7 +475,9 @@ struct SettingsSheet: View {
             HoldButton(title: model.demo ? "Effacer les données de démo" : "Effacer les équipes et le journal", tone: .danger, height: Touch.min) { model.eraseAll() }
                 .disabled(engaged > 0)
             FieldLabel("Version")
-            Note("Prototype iPhone **V\(Surveillance.version)** · **non validé pour une utilisation en intervention**. Les données restent sur cet iPhone.")
+            Note("ECA Surveillance iPhone **V\(Surveillance.version)**. Les données restent sur cet iPhone.")
+            FieldLabel("Responsabilité")
+            Note(LocalizedStringKey(JournalReport.responsibility))
         } footer: { EmptyView() }
     }
 

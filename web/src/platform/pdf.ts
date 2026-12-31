@@ -118,7 +118,7 @@ export const journalPdf = (r: JournalReport): Uint8Array => {
   const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   const kids: number[] = [];
   pages.forEach((content, i) => {
-    const foot = txt(M, footerY, toWinAnsi(`ECA Surveillance · prototype non validé · page ${i + 1} / ${pages.length}`), 8);
+    const foot = txt(M, footerY, toWinAnsi(`ECA Surveillance · aide à la surveillance · page ${i + 1} / ${pages.length}`), 8);
     const stream = content + '0.4 g\n' + foot;
     const c = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
     kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`));

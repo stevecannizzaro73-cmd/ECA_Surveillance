@@ -12,6 +12,9 @@ export type JournalReport = {
   fileName: string;
 };
 
+/** Texte affiché dans les Réglages et dans le PDF, mot pour mot celui de l'iPhone (D-45, vérifié par un test). */
+export const RESPONSIBILITY = 'Cette application est une aide à la surveillance. Elle ne remplace ni les procédures en vigueur, ni un moyen de surveillance de secours. L’utilisateur est seul responsable de son utilisation, de la vérification des temps et des alarmes, et des décisions prises. Le créateur de l’application décline toute responsabilité en cas de dysfonctionnement, d’erreur ou de mauvaise utilisation.';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const dateStr = (t: number) => { const d = new Date(t); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const timeStr = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
@@ -27,7 +30,8 @@ export const buildJournalReport = (session: Session, generatedAt: number, versio
     events.length
       ? `${events.length} événement(s), du ${dateStr(first!)} ${timeStr(first!)} au ${dateStr(last!)} ${timeStr(last!)}`
       : 'Aucun événement enregistré.',
-    `PROTOTYPE NON VALIDÉ POUR UNE UTILISATION EN INTERVENTION${demo ? ' · MODE DÉMO, DONNÉES FICTIVES' : ''}`
+    ...(demo ? ['MODE DÉMO, DONNÉES FICTIVES'] : []),
+    RESPONSIBILITY
   ];
   if (session.speed !== 1) meta.push(`Chronomètres accélérés ×${session.speed} (démonstration) : les heures affichées sont réelles, les durées sont accélérées.`);
   return {

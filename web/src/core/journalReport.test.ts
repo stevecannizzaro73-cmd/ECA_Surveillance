@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildJournalReport } from './journalReport';
+import { buildJournalReport, RESPONSIBILITY } from './journalReport';
 import { journalPdf, toWinAnsi, wrap } from '../platform/pdf';
 import { buildScenario } from './scenarios';
+import swift from '../../../ios/ECASurveillance/Core/JournalReport.swift?raw';
 
 describe('journal PDF', () => {
   const at = new Date(2026, 11, 18, 14, 5, 0).getTime();
@@ -13,8 +14,13 @@ describe('journal PDF', () => {
     const times = [...session.journal].map((e) => e.at).sort((a, b) => a - b);
     expect(r.rows[0][0]).toBe(new Date(times[0]).toTimeString().slice(0, 8));
     expect(r.meta.join(' ')).toContain('V0.0.5');
-    expect(r.meta.join(' ')).toContain('NON VALIDÉ');
+    expect(r.meta).toContain(RESPONSIBILITY);
+    expect(r.meta.join(' ').toLowerCase()).not.toContain('prototype');
     expect(r.fileName).toBe('journal-eca-surveillance-2026-12-18-1405.pdf');
+  });
+
+  it('reprend mot pour mot le texte de responsabilité de l’iPhone', () => {
+    expect(swift).toContain(`responsibility = "${RESPONSIBILITY}"`);
   });
 
   it('produit un PDF bien formé', () => {
