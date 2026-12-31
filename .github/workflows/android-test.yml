@@ -102,9 +102,18 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           IMG='system-images;android-34;google_apis;x86_64'
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null || true
+          # Même dossier pour avdmanager et l'émulateur, qui n'ont pas la même valeur par défaut.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n essai -k "$IMG" -d pixel_tablet
           nohup emulator -avd essai -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect > emulateur.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for i in $(seq 1 120); do
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            pgrep -f qemu-system > /dev/null || [ "$i" -lt 10 ] || break
+            sleep 2
+          done
+          cat emulateur.log
+          exit 1
       - name: Essai
         run: node android-test/essai/emulateur.mjs apk/*.apk
       - uses: actions/upload-artifact@v4
